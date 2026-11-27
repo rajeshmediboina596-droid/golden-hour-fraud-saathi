@@ -10,6 +10,7 @@ export const KEYS = {
   state: 'saathi.state',
   steps: 'saathi.steps',
   sound: 'saathi.sound',
+  scale: 'saathi.scale',
 } as const;
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -90,6 +91,13 @@ export function loadSound(): boolean {
 }
 
 export const saveSound = (on: boolean): boolean => write(KEYS.sound, on ? 'on' : 'off');
+
+export function loadScale(): number {
+  const v = Number(read(KEYS.scale));
+  return v >= 1 && v <= 1.5 ? v : 1;
+}
+
+export const saveScale = (v: number): boolean => write(KEYS.scale, String(v));
 
 /** Only a finished complaint (result screen) is persisted, so a reload brings the victim back to it. */
 export function saveFlow(state: FlowState): boolean {

@@ -1,15 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// Anek: one superfamily by Ek Type, drawn to match across Latin, Devanagari, Telugu and Kannada.
-// Two weights per script; each script's file is fetched only when that script is on screen (unicode-range).
+// Two Ek Type superfamilies that cover Latin, Devanagari, Telugu and Kannada with one design:
+//  - Anek (400) for reading text
+//  - Baloo 2 / Baloo Tammudu 2 / Baloo Tamma 2 (600) for headings, buttons and key numbers: rounded and friendly
+// Each file has a unicode-range, so a phone only downloads the script that is on screen.
 import '@fontsource/anek-latin/latin-400.css';
-import '@fontsource/anek-latin/latin-600.css';
 import '@fontsource/anek-devanagari/devanagari-400.css';
-import '@fontsource/anek-devanagari/devanagari-600.css';
 import '@fontsource/anek-telugu/telugu-400.css';
-import '@fontsource/anek-telugu/telugu-600.css';
 import '@fontsource/anek-kannada/kannada-400.css';
-import '@fontsource/anek-kannada/kannada-600.css';
+import '@fontsource/baloo-2/latin-600.css';
+import '@fontsource/baloo-2/devanagari-600.css';
+import '@fontsource/baloo-tammudu-2/telugu-600.css';
+import '@fontsource/baloo-tamma-2/kannada-600.css';
 import './index.css';
 import App from './App';
 

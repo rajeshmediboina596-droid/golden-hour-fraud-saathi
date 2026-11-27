@@ -22,7 +22,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
   const idle = state === 'idle' && !disabled;
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className={`flex flex-col items-center ${lg ? 'gap-6' : 'gap-3'}`}>
       <div className="relative flex items-center justify-center">
         {/* idle: a soft halo that invites a tap */}
         {idle && <span className={`pointer-events-none absolute rounded-full bg-brand-100 motion-safe:animate-breathe ${lg ? '-inset-4' : '-inset-2'}`} aria-hidden />}

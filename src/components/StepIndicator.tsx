@@ -11,7 +11,7 @@ export function StepIndicator({ lang, step }: { lang: Lang; step: 0 | 1 | 2 }) {
           const done = i < step;
           const current = i === step;
           return (
-            <li key={s} className="flex flex-1 items-center gap-2" aria-current={current ? 'step' : undefined}>
+            <li key={s} className="flex min-w-0 flex-1 items-center gap-2" aria-current={current ? 'step' : undefined}>
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                   done ? 'bg-ok-600 text-white' : current ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-700'
@@ -20,7 +20,7 @@ export function StepIndicator({ lang, step }: { lang: Lang; step: 0 | 1 | 2 }) {
                 {done ? <CheckIcon size={16} /> : i + 1}
               </span>
               <span className={`truncate text-sm font-semibold ${current ? 'text-navy-900' : 'text-slate-700'}`}>{s}</span>
-              {i < steps.length - 1 && <span className={`h-0.5 flex-1 rounded ${done ? 'bg-ok-600' : 'bg-slate-200'}`} />}
+              {i < steps.length - 1 && <span className={`h-0.5 min-w-[6px] flex-1 rounded ${done ? 'bg-ok-600' : 'bg-slate-200'}`} />}
             </li>
           );
         })}

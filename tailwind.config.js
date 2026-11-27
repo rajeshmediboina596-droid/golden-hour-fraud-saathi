@@ -11,6 +11,7 @@ export default {
         danger: { 50: '#FEF2F2', 600: '#DC2626', 700: '#B91C1C' },
       },
       fontFamily: {
+        display: ['"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Latin"', 'system-ui', 'sans-serif'],
         sans: [
           '"Anek Latin"',
           '"Anek Devanagari"',
@@ -51,6 +52,10 @@ export default {
           '0%, 100%': { transform: 'scale(1)', opacity: '0.55' },
           '50%': { transform: 'scale(1.08)', opacity: '0.9' },
         },
+        float: {
+          '0%, 100%': { translate: '0 0' },
+          '50%': { translate: '0 -6px' },
+        },
         dot: {
           '0%, 80%, 100%': { transform: 'translateY(0)', opacity: '0.35' },
           '40%': { transform: 'translateY(-4px)', opacity: '1' },
@@ -63,6 +68,7 @@ export default {
         rise: 'rise 0.3s ease-out',
         breathe: 'breathe 3.2s ease-in-out infinite',
         dot: 'dot 1.1s ease-in-out infinite',
+        float: 'float 3.6s ease-in-out infinite',
       },
     },
   },

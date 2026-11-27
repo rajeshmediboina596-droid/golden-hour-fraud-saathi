@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, MuteIcon, PhoneIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, BankIcon, ClockIcon, HashIcon, MuteIcon, PhoneIcon, RestartIcon, RupeeIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
+import { HowItWorks } from './components/HowItWorks';
+import { TextSizeToggle } from './components/TextSizeToggle';
+import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
@@ -47,6 +50,7 @@ function aiToFields(raw: Record<string, unknown>): Fields {
 export default function App() {
   const [lang, setLangState] = useState<Lang>(() => (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE) ? AUTO_SAMPLE : storage.loadLang('hi')));
   const [sound, setSound] = useState(() => storage.loadSound() && !MUTE);
+  const [scale, setScale] = useState(storage.loadScale);
   const [flow, dispatch] = useReducer(reducer, undefined, initFlow);
   const [micError, setMicError] = useState<MicError | undefined>();
   const [partial, setPartial] = useState('');
@@ -300,13 +304,13 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-gradient-to-br lg:from-slate-50 lg:via-white lg:to-brand-50 lg:px-8">
       <SidePanel lang={lang} />
       <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-slate-50 lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-slate-200 lg:bg-white lg:shadow-2xl">
-        <header className="sticky top-0 z-30 flex items-center gap-3 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:static lg:rounded-t-[28px]">
+        <header className="sticky top-0 z-30 flex items-center gap-2 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:static lg:rounded-t-[28px]">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-semibold leading-none tracking-tight">Saathi</p>
-            <p className="mt-0.5 text-[13px] leading-tight text-brand-100">{t(lang, 'app.tagline')}</p>
+            <p className="font-display text-[22px] font-semibold leading-none">Saathi</p>
+            <p className="mt-0.5 hidden text-[13px] leading-tight text-brand-100 min-[430px]:block">{t(lang, 'app.tagline')}</p>
           </div>
           <button
             type="button"
@@ -324,8 +328,18 @@ export default function App() {
           >
             {sound ? <SpeakerIcon size={22} /> : <MuteIcon size={22} />}
           </button>
+          <TextSizeToggle
+            lang={lang}
+            scale={scale}
+            onChange={(v) => {
+              setScale(v);
+              storage.saveScale(v);
+            }}
+          />
           <LanguagePicker lang={lang} onChange={setLang} variant="compact" />
         </header>
+        {/* everything below the header grows with the text-size control */}
+        <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} />
         {!online && (
           <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-navy-900">
@@ -354,45 +368,61 @@ export default function App() {
             />
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
-              <section className="relative -mx-4 -mt-4 overflow-hidden px-4 pb-1 pt-6 text-center">
+              <section className="relative overflow-hidden rounded-[28px] border border-white bg-white px-4 pb-5 pt-6 text-center shadow-card">
+                {/* soft colour wash behind the hero (gradients, not blur filters: cheap to paint on slow phones) */}
                 <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,_#DBEAFE_0%,_rgba(239,246,255,0.6)_45%,_transparent_75%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_0%,rgba(219,234,254,0.95),transparent_45%),radial-gradient(circle_at_100%_35%,rgba(245,158,11,0.12),transparent_40%),radial-gradient(circle_at_25%_100%,rgba(22,163,74,0.09),transparent_40%)]"
                   aria-hidden
                 />
                 <div className="relative">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white/80 px-3 py-1 text-[13px] font-semibold text-brand-700 shadow-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-danger-600" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-danger-600/20 bg-danger-50 px-3 py-1 font-display text-[14px] font-semibold text-danger-700">
+                    <span className="relative flex h-2 w-2" aria-hidden>
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-danger-600 opacity-60 motion-safe:animate-ping" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-danger-600" />
+                    </span>
                     {t(lang, 'home.badge')}
                   </span>
-                  <h1 className="mt-3 text-[32px] font-semibold leading-[1.15] text-navy-900">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[34ch] text-[17px] text-slate-700">{t(lang, 'home.subtitle')}</p>
+                  <h1 className="mt-3 text-balance text-[34px] leading-[1.1] text-navy-900">{t(lang, 'home.title')}</h1>
+                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-slate-700">{t(lang, 'home.subtitle')}</p>
                   <div className="mt-5">
                     <LanguagePicker lang={lang} onChange={setLang} />
                   </div>
-                  <div className="mt-6">{dock}</div>
+                  <div className="relative mt-7">
+                    {flow.phase === 'idle' && <OrbitChips lang={lang} />}
+                    {dock}
+                  </div>
+                  {flow.phase === 'listening' && <p className="mt-2 text-[16px] font-semibold text-danger-700">{t(lang, 'home.listening')}</p>}
+                  <div className="mt-5">
+                    <TrustChips lang={lang} />
+                  </div>
                 </div>
               </section>
-
-              <figure className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-                <figcaption className="text-[13px] font-semibold uppercase tracking-wide text-brand-700">{t(lang, 'home.tryHint')}</figcaption>
-                <blockquote className="mt-1 text-[17px] leading-snug text-navy-900">{t(lang, 'home.example')}</blockquote>
-              </figure>
 
               <div className="grid grid-cols-2 gap-3">
                 <SampleButton lang={lang} running={demo !== null} onClick={() => void runSample(lang)} onStop={stopSample} />
                 <a
                   href="tel:1930"
                   data-testid="home-call-1930"
-                  className="flex min-h-[88px] flex-col justify-between rounded-2xl bg-gradient-to-br from-danger-600 to-danger-700 p-3 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
+                  className="flex min-h-[96px] flex-col justify-between rounded-3xl bg-gradient-to-br from-danger-600 to-danger-700 p-4 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
                 >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20" aria-hidden>
-                    <PhoneIcon size={18} />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
+                    <PhoneIcon size={20} />
                   </span>
-                  <span className="text-left text-[16px] font-semibold leading-tight">{t(lang, 'home.callNow')}</span>
+                  <span className="text-left font-display text-[18px] font-semibold leading-tight">{t(lang, 'home.callNow')}</span>
                 </a>
               </div>
 
-              <p className="flex items-start gap-2 rounded-xl bg-warn-50 px-3 py-2.5 text-[15px] leading-snug text-navy-900">
+              <figure className="relative rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4 pl-12 shadow-sm">
+                <span className="absolute left-4 top-3 font-display text-[44px] leading-none text-brand-500/40" aria-hidden>
+                  &ldquo;
+                </span>
+                <figcaption className="font-display text-[14px] font-semibold text-brand-700">{t(lang, 'home.tryHint')}</figcaption>
+                <blockquote className="mt-0.5 text-[17px] leading-snug text-navy-900">{t(lang, 'home.example').replace(/[\u201C\u201D]/g, '')}</blockquote>
+              </figure>
+
+              <HowItWorks lang={lang} />
+
+              <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-navy-900">
                 <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
                 {t(lang, 'home.urgent')}
               </p>
@@ -402,6 +432,18 @@ export default function App() {
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">
+              <div className="-mb-2 flex justify-end">
+                <button
+                  type="button"
+                  data-testid="chat-restart"
+                  onClick={() => {
+                    if (window.confirm(`${t(lang, 'btn.startOver')}?`)) reset();
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                >
+                  <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
+                </button>
+              </div>
               <FieldChecklist lang={lang} fields={flow.fields} skipped={flow.skipped} asking={flow.asking} lastFilled={flow.lastFilled} />
               {demo && (
                 <div className="flex justify-center">
@@ -419,7 +461,32 @@ export default function App() {
             </div>
           )}
         </main>
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** Decorative chips around the mic: the details Saathi will pick out of what you say. */
+function OrbitChips({ lang }: { lang: Lang }) {
+  const chips: Array<[string, typeof RupeeIcon, string, string]> = [
+    [t(lang, 'fields.amount'), RupeeIcon, 'left-0 top-1 -rotate-6 text-ok-700', '0s'],
+    [t(lang, 'fields.bank'), BankIcon, 'right-0 top-4 rotate-6 text-brand-700', '0.6s'],
+    ['UTR', HashIcon, 'left-1 top-[104px] rotate-3 text-warn-700', '1.2s'],
+    [t(lang, 'fields.time'), ClockIcon, 'right-1 top-[110px] -rotate-3 text-danger-700', '1.8s'],
+  ];
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-40 max-[369px]:hidden" aria-hidden>
+      {chips.map(([label, Icon, pos, delay]) => (
+        <span
+          key={label}
+          className={`absolute inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 font-display text-[13px] font-semibold shadow-md motion-safe:animate-float ${pos}`}
+          style={{ animationDelay: delay }}
+        >
+          <Icon size={14} />
+          <span className="text-navy-900">{label}</span>
+        </span>
+      ))}
     </div>
   );
 }

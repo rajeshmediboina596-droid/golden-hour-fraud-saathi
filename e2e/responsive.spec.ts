@@ -23,3 +23,21 @@ test('side panel explains the product on wide screens only', async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 860 });
   await expect(page.getByRole('complementary')).toBeHidden();
 });
+
+test('text-size control enlarges the app, persists, and never overflows at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/?mute=1');
+  const frame = page.locator('[data-scale]');
+  await expect(frame).toHaveAttribute('data-scale', '1');
+  const before = (await page.locator('h1').boundingBox())!.height;
+  await page.getByTestId('text-size').click();
+  await expect(frame).toHaveAttribute('data-scale', '1.15');
+  await page.getByTestId('text-size').click();
+  await expect(frame).toHaveAttribute('data-scale', '1.3');
+  expect((await page.locator('h1').boundingBox())!.height).toBeGreaterThan(before);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.reload();
+  await expect(frame).toHaveAttribute('data-scale', '1.3');
+  await page.getByTestId('text-size').click();
+  await expect(frame).toHaveAttribute('data-scale', '1');
+});

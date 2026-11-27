@@ -3,6 +3,7 @@ import type { FlowState } from '../lib/flow';
 import { generateBankLetter } from '../lib/generate/bankLetter';
 import { generateComplaint } from '../lib/generate/complaint';
 import { generateCallScript } from '../lib/generate/script';
+import { groupDigits } from '../lib/generate/format';
 import { bankShort, formatINR } from '../lib/extract';
 import { t, type StrKey } from '../lib/i18n';
 import type { Fields, Lang } from '../lib/types';
@@ -34,7 +35,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
     [
       [t(lang, 'fields.amount'), flow.fields.amount ? formatINR(flow.fields.amount) : undefined],
       [t(lang, 'fields.bank'), flow.fields.bank ? bankShort(flow.fields.bank) : undefined],
-      ['UTR', flow.fields.utr],
+      ['UTR', flow.fields.utr && (/^\d{12}$/.test(flow.fields.utr) ? groupDigits(flow.fields.utr) : flow.fields.utr)],
     ] as Array<[string, string | undefined]>
   ).filter((g): g is [string, string] => Boolean(g[1]));
 

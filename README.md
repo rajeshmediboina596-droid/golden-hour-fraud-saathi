@@ -89,7 +89,8 @@ Design choices:
 - **Each found value is blanked out** before the next extractor runs, so a phone number or UTR can never be misread as the amount.
 - **Spoken digits are joined** ("nine eight seven six…", "6331 1234 5678") and "at the rate" becomes `@`.
 - **Performance for cheap phones**: Preact compat runtime (~58 KB gzipped JS), inlined CSS, self-hosted fonts loaded per script (so it works offline in Docker), and a language-aware static first-paint shell.
-- **One typeface for four scripts**: [Anek](https://github.com/EkType/Anek) by Ek Type is a superfamily drawn to match across Latin, Devanagari, Telugu and Kannada, so every language feels like the same product. Indic text gets extra line height for matras and conjuncts.
+- **Type that works in all four scripts**: two superfamilies by Ek Type, an Indian type foundry, each drawn to match across Latin, Devanagari, Telugu and Kannada. [Anek](https://github.com/EkType/Anek) is used for reading text and the rounded, friendly [Baloo 2](https://github.com/EkType/Baloo2) (Baloo Tammudu 2 for Telugu, Baloo Tamma 2 for Kannada) for headings, buttons and key numbers. Indic text gets extra line height for matras and conjuncts.
+- **Friendly for older users**: a text-size button (100% / 115% / 130%, remembered on the device), 44 px+ touch targets, one question at a time, a "How Saathi helps" explainer, and a "Start again" option that asks before clearing anything.
 
 ### Project layout
 
@@ -113,9 +114,9 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 |---|---|---|
 | Unit tests | `npm test` | 121 passing (54 utterances + 12 SMS formats asserted field by field) |
 | Coverage (`src/lib`) | `npm run coverage` | ~98% lines (threshold 90%) |
-| E2E (Chromium) | `npm run e2e` | 24 passing: offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
+| E2E (Chromium) | `npm run e2e` | 26 passing: text-size control, offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
-| Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 87 (5 of 5 runs), Accessibility 100, Best practices 100, SEO 100, CLS 0 |
+| Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 85–87 (median 86, 5 runs), Accessibility 100, Best practices 100, SEO 100 |
 | Docker | `docker compose up --build` on a clean clone, no `.env` | healthy; `/api/health` ok; `/api/extract` → "AI key not set" |
 
 Test hooks: `?demo=1` exposes `window.__saathi.feed(text)` and opens the typing box, `?sample=hi|te|kn|en` runs a sample on load, `?fast=1` speeds the sample up, `?mute=1` turns off speech, and `?nomic=1` simulates a browser without speech recognition.

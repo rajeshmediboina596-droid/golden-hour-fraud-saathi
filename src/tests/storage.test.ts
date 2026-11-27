@@ -52,6 +52,11 @@ describe('storage (localStorage only)', () => {
     expect(storage.loadSound()).toBe(true);
     storage.saveSound(false);
     expect(storage.loadSound()).toBe(false);
+    expect(storage.loadScale()).toBe(1);
+    storage.saveScale(1.3);
+    expect(storage.loadScale()).toBe(1.3);
+    mem.setItem(storage.KEYS.scale, '9');
+    expect(storage.loadScale()).toBe(1);
   });
 
   it('saves only finished complaints and restores them', () => {

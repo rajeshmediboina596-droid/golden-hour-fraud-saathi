@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer utilities {
+  /* Anek ships one (regular) weight here; anything bold is set in Baloo instead of a faux-bold Anek */
+  .font-semibold,
+  .font-bold {
+    font-family: theme('fontFamily.display');
+    font-weight: 600;
+  }
   /* amounts, UTRs and phone numbers line up and are easier to read out */
   .nums {
     font-variant-numeric: tabular-nums;
@@ -35,11 +41,15 @@
     line-height: 1.7;
   }
   h1, h2, h3 {
-    @apply font-semibold text-navy-900;
-    letter-spacing: -0.01em;
+    @apply font-display font-semibold text-navy-900;
+    letter-spacing: -0.005em;
   }
-  b, strong, .font-bold {
+  b, strong {
+    @apply font-display;
     font-weight: 600;
+  }
+  button, select, input, textarea {
+    font: inherit;
   }
   :focus-visible {
     outline-offset: 2px;

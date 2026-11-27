@@ -159,3 +159,8 @@ export const ChevronIcon = (p: P) => (
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
+export const RestartIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
+  </svg>
+);
