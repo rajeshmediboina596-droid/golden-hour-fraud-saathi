@@ -116,7 +116,7 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 | Coverage (`src/lib`) | `npm run coverage` | ~98% lines (threshold 90%) |
 | E2E (Chromium) | `npm run e2e` | 26 passing: text-size control, offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
-| Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 85–87 (median 86, 5 runs), Accessibility 100, Best practices 100, SEO 100 |
+| Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 82–87 (median 85, 5 runs), Accessibility 100, Best practices 100, SEO 100 |
 | Docker | `docker compose up --build` on a clean clone, no `.env` | healthy; `/api/health` ok; `/api/extract` → "AI key not set" |
 
 Test hooks: `?demo=1` exposes `window.__saathi.feed(text)` and opens the typing box, `?sample=hi|te|kn|en` runs a sample on load, `?fast=1` speeds the sample up, `?mute=1` turns off speech, and `?nomic=1` simulates a browser without speech recognition.

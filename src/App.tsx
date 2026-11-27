@@ -297,13 +297,14 @@ export default function App() {
       onSkip={(label) => dispatch({ type: 'SKIP', label })}
       onPrepare={() => dispatch({ type: 'CONFIRM' })}
       size={isHome ? 'lg' : 'md'}
+      tone={isHome ? 'dark' : 'light'}
     />
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-gradient-to-br lg:from-slate-50 lg:via-white lg:to-brand-50 lg:px-8">
+    <div className="min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
       <SidePanel lang={lang} />
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-slate-50 lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-slate-200 lg:bg-white lg:shadow-2xl">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
         <header className="sticky top-0 z-30 flex items-center gap-2 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:static lg:rounded-t-[28px]">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
@@ -368,32 +369,36 @@ export default function App() {
             />
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
-              <section className="relative overflow-hidden rounded-[28px] border border-white bg-white px-4 pb-5 pt-6 text-center shadow-card">
-                {/* soft colour wash behind the hero (gradients, not blur filters: cheap to paint on slow phones) */}
+              <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#0B1F3A_0%,#1E3A8A_55%,#4338CA_100%)] px-4 pb-6 pt-6 text-center text-white shadow-[0_24px_48px_-16px_rgba(30,58,138,0.6)]">
+                {/* "golden hour" sun glow + a cool glow below (gradients, not blur filters: cheap to paint on slow phones) */}
                 <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_0%,rgba(219,234,254,0.95),transparent_45%),radial-gradient(circle_at_100%_35%,rgba(245,158,11,0.12),transparent_40%),radial-gradient(circle_at_25%_100%,rgba(22,163,74,0.09),transparent_40%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_6%,rgba(251,191,36,0.45)_0%,rgba(251,146,60,0.18)_22%,transparent_45%),radial-gradient(circle_at_0%_100%,rgba(96,165,250,0.35),transparent_45%)]"
+                  aria-hidden
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]"
                   aria-hidden
                 />
                 <div className="relative">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-danger-600/20 bg-danger-50 px-3 py-1 font-display text-[14px] font-semibold text-danger-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-display text-[14px] font-semibold text-amber-200">
                     <span className="relative flex h-2 w-2" aria-hidden>
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-danger-600 opacity-60 motion-safe:animate-ping" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-danger-600" />
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
                     </span>
                     {t(lang, 'home.badge')}
                   </span>
-                  <h1 className="mt-3 text-balance text-[34px] leading-[1.1] text-navy-900">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-slate-700">{t(lang, 'home.subtitle')}</p>
+                  <h1 className="mt-3 text-balance text-[34px] leading-[1.1] text-white">{t(lang, 'home.title')}</h1>
+                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, 'home.subtitle')}</p>
                   <div className="mt-5">
-                    <LanguagePicker lang={lang} onChange={setLang} />
+                    <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
                   </div>
                   <div className="relative mt-7">
                     {flow.phase === 'idle' && <OrbitChips lang={lang} />}
                     {dock}
                   </div>
-                  {flow.phase === 'listening' && <p className="mt-2 text-[16px] font-semibold text-danger-700">{t(lang, 'home.listening')}</p>}
+                  {flow.phase === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
                   <div className="mt-5">
-                    <TrustChips lang={lang} />
+                    <TrustChips lang={lang} tone="dark" />
                   </div>
                 </div>
               </section>

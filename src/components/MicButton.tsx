@@ -10,10 +10,12 @@ interface Props {
   caption: string;
   size?: 'lg' | 'md';
   disabled?: boolean;
+  tone?: 'light' | 'dark';
 }
 
 /** The primary control everywhere: blue circle that breathes when idle, turns red with live bars while listening. */
-export function MicButton({ state, onClick, label, caption, size = 'lg', disabled }: Props) {
+export function MicButton({ state, onClick, label, caption, size = 'lg', disabled, tone = 'light' }: Props) {
+  const dark = tone === 'dark';
   const lg = size === 'lg';
   const dim = lg ? 'h-[120px] w-[120px]' : 'h-[72px] w-[72px]';
   const icon = lg ? 46 : 30;
@@ -25,7 +27,12 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
     <div className={`flex flex-col items-center ${lg ? 'gap-6' : 'gap-3'}`}>
       <div className="relative flex items-center justify-center">
         {/* idle: a soft halo that invites a tap */}
-        {idle && <span className={`pointer-events-none absolute rounded-full bg-brand-100 motion-safe:animate-breathe ${lg ? '-inset-4' : '-inset-2'}`} aria-hidden />}
+        {idle && (
+          <span
+            className={`pointer-events-none absolute rounded-full motion-safe:animate-breathe ${dark ? 'bg-white/15' : 'bg-brand-100'} ${lg ? '-inset-4' : '-inset-2'}`}
+            aria-hidden
+          />
+        )}
         {listening && (
           <>
             <span className="pointer-events-none absolute inset-0 rounded-full bg-danger-600/30 motion-safe:animate-pulsering" aria-hidden />
@@ -45,7 +52,9 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
               ? 'scale-105 bg-gradient-to-br from-danger-600 to-danger-700'
               : state === 'error'
                 ? 'bg-gradient-to-br from-slate-500 to-slate-700'
-                : 'bg-gradient-to-br from-brand-500 to-brand-700 hover:scale-[1.03] active:scale-95'
+                : dark
+                  ? 'bg-gradient-to-br from-sky-400 via-brand-500 to-brand-600 hover:scale-[1.03] active:scale-95'
+                  : 'bg-gradient-to-br from-brand-500 to-brand-700 hover:scale-[1.03] active:scale-95'
           }`}
         >
           <span className="flex h-full w-full items-center justify-center">
@@ -62,7 +71,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
       {lg ? (
         <div className="flex min-h-[28px] items-center gap-2">
           {listening && <Bars />}
-          <span className={`text-[17px] font-semibold ${listening ? 'text-danger-700' : 'text-navy-900'}`}>{caption}</span>
+          <span className={`text-[17px] font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-navy-900'}`}>{caption}</span>
         </div>
       ) : (
         <span className="sr-only">{caption}</span>

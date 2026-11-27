@@ -29,7 +29,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-slate-50 font-sans text-slate-700 antialiased;
+    @apply bg-[#EEF2FF] font-sans text-slate-700 antialiased;
     line-height: 1.6;
     font-feature-settings: 'kern';
     text-rendering: optimizeLegibility;

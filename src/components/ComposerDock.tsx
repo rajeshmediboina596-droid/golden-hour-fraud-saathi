@@ -24,6 +24,7 @@ interface Props {
   onSkip: (label: string) => void;
   onPrepare: () => void;
   size?: 'lg' | 'md';
+  tone?: 'light' | 'dark';
 }
 
 export function micErrorKey(e: MicError | undefined): StrKey | undefined {
@@ -57,7 +58,8 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function ComposerDock(props: Props) {
-  const { lang, flow, micState, micSupported, micError, partial, typingOpen, setTypingOpen, demo, size = 'md' } = props;
+  const { lang, flow, micState, micSupported, micError, partial, typingOpen, setTypingOpen, demo, size = 'md', tone = 'light' } = props;
+  const dark = tone === 'dark';
   const [text, setText] = useState('');
   const [sms, setSms] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -128,7 +130,7 @@ export function ComposerDock(props: Props) {
       aria-label={typingOpen ? t(lang, 'home.hideTyping') : t(lang, 'home.typeInstead')}
       className={
         home
-          ? 'inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[16px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600'
+          ? `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 ${dark ? 'text-white hover:bg-white/10 focus-visible:ring-white' : 'text-brand-700 hover:bg-brand-50 focus-visible:ring-brand-600'}`
           : `flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
               typingOpen ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-navy-900 hover:border-brand-600'
             }`
@@ -163,7 +165,7 @@ export function ComposerDock(props: Props) {
         {liveTranscript}
         {errorNote}
         <div className="flex flex-col items-center gap-1 pt-2">
-          {micUsable && <MicButton state={micState} onClick={props.onMic} size="lg" disabled={demo} label={micLabel} caption={micCaption} />}
+          {micUsable && <MicButton state={micState} onClick={props.onMic} size="lg" tone={tone} disabled={demo} label={micLabel} caption={micCaption} />}
           {typeToggle}
         </div>
         {typingForm}

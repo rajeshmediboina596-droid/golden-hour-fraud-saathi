@@ -5,9 +5,12 @@ interface Props {
   lang: Lang;
   onChange: (l: Lang) => void;
   variant?: 'segmented' | 'compact';
+  /** 'dark' when placed on the navy hero */
+  tone?: 'light' | 'dark';
 }
 
-export function LanguagePicker({ lang, onChange, variant = 'segmented' }: Props) {
+export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = 'light' }: Props) {
+  const dark = tone === 'dark';
   if (variant === 'compact') {
     return (
       <label className="relative inline-flex items-center">
@@ -35,7 +38,7 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented' }: Props)
     <div
       role="radiogroup"
       aria-label={t(lang, 'lang.label')}
-      className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm"
+      className={`grid grid-cols-4 gap-1 rounded-2xl border p-1 ${dark ? 'border-white/15 bg-white/10' : 'border-slate-200 bg-white shadow-sm'}`}
     >
       {LANGS.map((l) => {
         const active = l === lang;
@@ -49,7 +52,13 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented' }: Props)
             onClick={() => onChange(l)}
             data-testid={`lang-${l}`}
             className={`min-h-[44px] rounded-xl px-1 text-[16px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
-              active ? 'bg-navy-900 text-white shadow' : 'text-slate-700 hover:bg-slate-100 hover:text-navy-900'
+              active
+                ? dark
+                  ? 'bg-white text-navy-900 shadow'
+                  : 'bg-navy-900 text-white shadow'
+                : dark
+                  ? 'text-white/90 hover:bg-white/10 hover:text-white'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-navy-900'
             }`}
           >
             {LANG_NAMES[l]}
