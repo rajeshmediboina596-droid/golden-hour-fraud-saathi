@@ -50,12 +50,26 @@ export default function App() {
   const [flow, dispatch] = useReducer(reducer, undefined, initFlow);
   const [micError, setMicError] = useState<MicError | undefined>();
   const [partial, setPartial] = useState('');
-  const [typingOpen, setTypingOpen] = useState(DEMO_HOOK);
+  const [typingOpen, setTypingOpen] = useState(DEMO_HOOK || !navigator.onLine);
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   const [aiOn, setAiOn] = useState(false);
   const [ack, setAck] = useState(storage.loadAck);
   const micSupported = useMemo(() => isRecognitionSupported(), []);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => {
+      setOnline(false);
+      setTypingOpen(true); // browser speech recognition needs the network
+    };
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, []);
 
   const flowRef = useRef(flow);
   flowRef.current = flow;
@@ -313,6 +327,12 @@ export default function App() {
           <LanguagePicker lang={lang} onChange={setLang} variant="compact" />
         </header>
         <TrustBanner lang={lang} />
+        {!online && (
+          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-navy-900">
+            <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
+            {t(lang, 'net.offline')}
+          </p>
+        )}
         <StepIndicator lang={lang} step={step} />
 
         {/* Screen-reader announcement of the assistant's latest line */}

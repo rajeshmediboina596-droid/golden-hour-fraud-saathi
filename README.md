@@ -50,7 +50,11 @@ Requires Node 20+. Voice input works in Chrome and Edge (desktop and Android). E
    - **Call 1930** (`tel:1930`) and **Open cybercrime.gov.in** buttons
    - an **acknowledgement-number tracker** and follow-up checklist, saved on the device
 
-**Try a sample** runs the whole flow in Hindi, Telugu, Kannada or English in about 15–30 seconds.
+**Try a sample** runs the whole flow in Hindi, Telugu, Kannada or English in about 15–30 seconds. A silent recording of it is in [`docs/demo-walkthrough.webm`](docs/demo-walkthrough.webm).
+
+### Works offline, installs like an app
+
+After the first visit, a service worker keeps Saathi usable with **no network**: the parser, the complaint, the call script and the bank letter are all generated on the phone. If the connection drops, a banner explains that typing still works (browser voice recognition needs internet) and that calling 1930 only needs phone signal. Saathi can be added to the home screen from a shared link (web app manifest with icons). `/api` responses are never cached.
 
 ### Safety and trust
 
@@ -109,7 +113,7 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 |---|---|---|
 | Unit tests | `npm test` | 121 passing (54 utterances + 12 SMS formats asserted field by field) |
 | Coverage (`src/lib`) | `npm run coverage` | ~98% lines (threshold 90%) |
-| E2E (Chromium) | `npm run e2e` | 23 passing: Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
+| E2E (Chromium) | `npm run e2e` | 24 passing: offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
 | Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 87 (5 of 5 runs), Accessibility 100, Best practices 100, SEO 100, CLS 0 |
 | Docker | `docker compose up --build` on a clean clone, no `.env` | healthy; `/api/health` ok; `/api/extract` → "AI key not set" |
@@ -134,6 +138,8 @@ Saathi is a single Node service, so any container host works:
 - No environment variables are required.
 
 Live link: *not deployed yet. Add the URL here after deploying.*
+
+Other scripts: `npm run screenshots` (README images), `npm run deck:pdf` (pitch deck PDF), `npm run demo:record` (walkthrough video), `npm run icons` (PWA icons). Each takes the server URL as an argument where relevant.
 
 ## Limitations
 

@@ -22,7 +22,9 @@
     "coverage": "vitest run --coverage",
     "e2e": "npm run build && playwright test",
     "deck:pdf": "node scripts/build-deck.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "demo:record": "node scripts/record-demo.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

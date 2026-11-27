@@ -6,6 +6,8 @@
 - Keep this debit SMS ready in the clipboard:
   `Dear UPI user A/C X4821 debited by 24999.00 on date 27Nov26 trf to RAKESH SHARMA Refno 633112345678. If not u? call 1800111109. -SBI`
 - Backup if live speech misbehaves: tap **नमूना देखें / Try a sample** (it plays the identical flow).
+- A silent screen recording of the sample flow is in `docs/demo-walkthrough.webm` (re-record with `npm run demo:record <url>`). You can use it as B-roll under the voice-over.
+- Optional 10-second extra: turn on airplane mode, reload, and show the complaint still being prepared offline.
 
 | Time | On screen | Voice-over |
 |---|---|---|

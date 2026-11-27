@@ -13,6 +13,13 @@ import '@fontsource/anek-kannada/kannada-600.css';
 import './index.css';
 import App from './App';
 
+// Offline support: the parser runs on the device, so once loaded the whole flow works without a network.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(location.search).has('nosw')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

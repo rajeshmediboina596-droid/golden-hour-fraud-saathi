@@ -1,0 +1,18 @@
+{
+  "name": "Saathi: Fraud complaint helper",
+  "short_name": "Saathi",
+  "description": "Prepare a complete complaint for the 1930 cybercrime helpline in under a minute, by voice, in Hindi, Telugu, Kannada or English.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0B1F3A",
+  "lang": "hi",
+  "categories": ["utilities", "finance", "government"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
