@@ -1,14 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/noto-sans-devanagari/400.css';
-import '@fontsource/noto-sans-devanagari/700.css';
-import '@fontsource/noto-sans-telugu/400.css';
-import '@fontsource/noto-sans-telugu/700.css';
-import '@fontsource/noto-sans-kannada/400.css';
-import '@fontsource/noto-sans-kannada/700.css';
+// Only the subsets we render (keeps the render-blocking CSS small; Indic fonts load lazily by unicode-range)
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/noto-sans-devanagari/devanagari-400.css';
+import '@fontsource/noto-sans-devanagari/devanagari-700.css';
+import '@fontsource/noto-sans-telugu/telugu-400.css';
+import '@fontsource/noto-sans-telugu/telugu-700.css';
+import '@fontsource/noto-sans-kannada/kannada-400.css';
+import '@fontsource/noto-sans-kannada/kannada-700.css';
 import './index.css';
 import App from './App';
 

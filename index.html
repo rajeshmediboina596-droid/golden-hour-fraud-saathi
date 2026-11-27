@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,9 +7,29 @@
     <meta name="description" content="Saathi helps fraud victims prepare a complete complaint for the 1930 cybercrime helpline in under a minute, by voice, in Hindi, Telugu, Kannada or English." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Saathi · Fraud complaint helper</title>
+    <script>
+      // pick the saved language before first paint so the static shell matches
+      try {
+        var q = new URLSearchParams(location.search).get('sample');
+        var l = q || localStorage.getItem('saathi.lang') || 'hi';
+        if (['hi', 'te', 'kn', 'en'].indexOf(l) >= 0) document.documentElement.lang = l;
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-slate-50">
-    <div id="root"></div>
+    <div id="root"><div class="mx-auto w-full max-w-[480px]" aria-hidden="true">
+      <div class="flex items-center gap-3 bg-navy-900 px-4 py-3 text-white"><span class="h-10 w-10 rounded-xl bg-brand-600"></span><div><p class="text-lg font-bold leading-tight">Saathi</p></div></div>
+      <div class="border-b border-brand-100 bg-brand-50 px-4 py-2.5 text-[15px] leading-snug text-navy-900">
+        <p data-l="hi">असली शिकायत सिर्फ़ 1930 या cybercrime.gov.in पर होती है। हम कभी आपका OTP, PIN या पासवर्ड नहीं माँगते।</p>
+        <p data-l="te">అసలు ఫిర్యాదు 1930 లేదా cybercrime.gov.in లో మాత్రమే జరుగుతుంది. మేము మీ OTP, PIN లేదా పాస్‌వర్డ్ ఎప్పుడూ అడగము.</p>
+        <p data-l="kn">ನಿಜವಾದ ದೂರು 1930 ಅಥವಾ cybercrime.gov.in ನಲ್ಲಿ ಮಾತ್ರ. ನಾವು ನಿಮ್ಮ OTP, PIN ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ.</p>
+        <p data-l="en">Real reporting happens only on 1930 or cybercrime.gov.in. We never ask for your OTP, PIN, or password.</p>
+      </div>
+      <div class="px-4 pt-16 text-center">
+        <p class="text-[28px] font-bold leading-tight text-navy-900"><span data-l="hi">बताइए, क्या हुआ?</span><span data-l="te">ఏం జరిగిందో చెప్పండి</span><span data-l="kn">ಏನಾಯಿತು ಎಂದು ಹೇಳಿ</span><span data-l="en">Tell me what happened</span></p>
+        <p class="mt-2 text-base text-slate-700"><span data-l="hi">अपनी भाषा में बोलिए। मैं एक मिनट में 1930 हेल्पलाइन के लिए आपकी शिकायत तैयार कर दूँगा।</span><span data-l="te">మీ భాషలో మాట్లాడండి. ఒక్క నిమిషంలో 1930 హెల్ప్‌లైన్ కోసం మీ ఫిర్యాదు సిద్ధం చేస్తాను.</span><span data-l="kn">ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ. ಒಂದು ನಿಮಿಷದಲ್ಲಿ 1930 ಸಹಾಯವಾಣಿಗಾಗಿ ನಿಮ್ಮ ದೂರು ಸಿದ್ಧಪಡಿಸುತ್ತೇನೆ.</span><span data-l="en">Speak in your own language. I'll prepare your complaint for the 1930 helpline in under a minute.</span></p>
+      </div>
+    </div></div>
     <noscript>Saathi needs JavaScript. In an emergency, call 1930 or visit cybercrime.gov.in.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

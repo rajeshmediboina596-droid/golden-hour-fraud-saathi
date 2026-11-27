@@ -19,6 +19,14 @@
   }
 }
 
+/* static first-paint shell in index.html: show only the current language */
+html:not([lang='hi']) [data-l='hi'],
+html:not([lang='te']) [data-l='te'],
+html:not([lang='kn']) [data-l='kn'],
+html:not([lang='en']) [data-l='en'] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

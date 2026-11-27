@@ -11,6 +11,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
+import compression from 'compression';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DIST = process.env.STATIC_DIR ?? path.resolve(here, '../dist');
@@ -81,6 +82,7 @@ export function createApp(): express.Express {
     res.setHeader('X-Frame-Options', 'DENY');
     next();
   });
+  app.use(compression());
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/health', (_req, res) => {
