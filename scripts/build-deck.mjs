@@ -14,7 +14,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pat
 <style>
   @page { size: A4 landscape; margin: 14mm 16mm; }
   body { font-family: Inter, "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Segoe UI", Arial, sans-serif; color: #334155; font-size: 12.5pt; line-height: 1.45; }
-  .page { page-break-after: always; }
+  .page { page-break-after: always; display: flow-root; }
   .page:last-child { page-break-after: auto; }
   h1 { color: #0B1F3A; font-size: 30pt; margin: 0 0 6pt; }
   h2 { color: #0B1F3A; font-size: 22pt; border-bottom: 3px solid #1D4ED8; padding-bottom: 4pt; margin: 0 0 10pt; }
@@ -34,6 +34,14 @@ const tmp = path.resolve('docs/.deck.html');
 fs.writeFileSync(tmp, html);
 await page.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' });
 await page.pdf({ path: out, format: 'A4', landscape: true, printBackground: true });
+// DECK_PREVIEW=dir also saves a PNG per page, to eyeball the layout
+if (process.env.DECK_PREVIEW) {
+  fs.mkdirSync(process.env.DECK_PREVIEW, { recursive: true });
+  await page.emulateMedia({ media: 'print' });
+  await page.setViewportSize({ width: 1123, height: 794 });
+  const sections = await page.$$('section.page');
+  for (const [i, s] of sections.entries()) await s.screenshot({ path: path.join(process.env.DECK_PREVIEW, `page-${i + 1}.png`) });
+}
 await browser.close();
 fs.unlinkSync(tmp);
 console.log('wrote', out);
