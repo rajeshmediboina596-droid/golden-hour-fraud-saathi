@@ -1,15 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// Only the subsets we render (keeps the render-blocking CSS small; Indic fonts load lazily by unicode-range)
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-700.css';
-import '@fontsource/noto-sans-devanagari/devanagari-400.css';
-import '@fontsource/noto-sans-devanagari/devanagari-700.css';
-import '@fontsource/noto-sans-telugu/telugu-400.css';
-import '@fontsource/noto-sans-telugu/telugu-700.css';
-import '@fontsource/noto-sans-kannada/kannada-400.css';
-import '@fontsource/noto-sans-kannada/kannada-700.css';
+// Anek: one superfamily by Ek Type, drawn to match across Latin, Devanagari, Telugu and Kannada.
+// Two weights per script; each script's file is fetched only when that script is on screen (unicode-range).
+import '@fontsource/anek-latin/latin-400.css';
+import '@fontsource/anek-latin/latin-600.css';
+import '@fontsource/anek-devanagari/devanagari-400.css';
+import '@fontsource/anek-devanagari/devanagari-600.css';
+import '@fontsource/anek-telugu/telugu-400.css';
+import '@fontsource/anek-telugu/telugu-600.css';
+import '@fontsource/anek-kannada/kannada-400.css';
+import '@fontsource/anek-kannada/kannada-600.css';
 import './index.css';
 import App from './App';
 

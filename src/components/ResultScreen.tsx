@@ -3,7 +3,8 @@ import type { FlowState } from '../lib/flow';
 import { generateBankLetter } from '../lib/generate/bankLetter';
 import { generateComplaint } from '../lib/generate/complaint';
 import { generateCallScript } from '../lib/generate/script';
-import { t } from '../lib/i18n';
+import { bankShort, formatINR } from '../lib/extract';
+import { t, type StrKey } from '../lib/i18n';
 import type { Fields, Lang } from '../lib/types';
 import { AckTracker } from './AckTracker';
 import { BankLetter } from './BankLetter';
@@ -29,16 +30,46 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
   const script = useMemo(() => generateCallScript(flow.fields, lang), [flow.fields, lang]);
   const letter = useMemo(() => generateBankLetter(flow.fields, { ack }), [flow.fields, ack]);
 
+  const glance = (
+    [
+      [t(lang, 'fields.amount'), flow.fields.amount ? formatINR(flow.fields.amount) : undefined],
+      [t(lang, 'fields.bank'), flow.fields.bank ? bankShort(flow.fields.bank) : undefined],
+      ['UTR', flow.fields.utr],
+    ] as Array<[string, string | undefined]>
+  ).filter((g): g is [string, string] => Boolean(g[1]));
+
+  const nav: Array<[string, StrKey]> = [
+    ['sec-script', 'nav.script'],
+    ['sec-complaint', 'nav.complaint'],
+    ['sec-letter', 'nav.letter'],
+    ['sec-after', 'nav.after'],
+  ];
+
   return (
     <div className="space-y-4" data-testid="result-screen">
-      <div className="rounded-2xl bg-navy-900 p-5 text-white shadow-card">
-        <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-ok-600 motion-safe:animate-pop" aria-hidden>
-          <CheckIcon size={24} />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 p-5 text-white shadow-card">
+        <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-500/20" aria-hidden />
+        <div className="relative">
+          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ok-600 ring-4 ring-ok-600/25 motion-safe:animate-pop" aria-hidden>
+            <CheckIcon size={24} />
+          </div>
+          <h1 ref={headingRef} tabIndex={-1} className="text-[26px] font-semibold leading-tight text-white focus:outline-none">
+            {t(lang, 'result.title')}
+          </h1>
+          <p className="mt-1 text-[16px] text-brand-100">{t(lang, 'result.subtitle')}</p>
+          {glance.length > 0 && (
+            <dl className="mt-4 grid grid-cols-2 gap-2" aria-label={t(lang, 'result.glance')} data-testid="glance">
+              {glance.map(([label, value]) => (
+                <div key={label} className={`min-w-0 rounded-xl bg-white/10 px-3 py-2 ${label === 'UTR' ? 'col-span-2' : ''}`}>
+                  <dt className="truncate text-[13px] text-brand-100">{label}</dt>
+                  <dd className="nums break-all text-[17px] font-semibold text-white" title={value}>
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-white focus:outline-none">
-          {t(lang, 'result.title')}
-        </h1>
-        <p className="mt-1 text-base text-brand-100">{t(lang, 'result.subtitle')}</p>
       </div>
 
       <p role="note" className="flex items-start gap-2 rounded-2xl border border-warn-500/60 bg-warn-50 p-3 text-[15px] font-semibold text-navy-900" data-testid="official-note">
@@ -48,7 +79,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
 
       <ol className="grid gap-3">
         <li className="rounded-2xl border border-danger-600/30 bg-white p-4 shadow-card">
-          <p className="text-sm font-bold uppercase tracking-wide text-danger-700">1 · {t(lang, 'result.step1')}</p>
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-danger-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-600 text-[13px] text-white">1</span>{t(lang, 'result.step1')}</p>
           <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step1Hint')}</p>
           <a
             href="tel:1930"
@@ -59,7 +90,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           </a>
         </li>
         <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-sm font-bold uppercase tracking-wide text-brand-700">2 · {t(lang, 'result.step2')}</p>
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-brand-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[13px] text-white">2</span>{t(lang, 'result.step2')}</p>
           <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step2Hint')}</p>
           <div className="flex flex-wrap gap-2">
             <a
@@ -76,10 +107,33 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         </li>
       </ol>
 
-      <CallScript lang={lang} lines={script} />
-      <ComplaintCard lang={lang} fields={flow.fields} complaint={complaint} onEdit={onEdit} />
-      <BankLetter lang={lang} letter={letter} />
-      <AckTracker lang={lang} onAckChange={onAckChange} />
+      <nav aria-label={t(lang, 'result.jump')} className="-mx-4">
+        <p className="px-4 pb-1.5 text-[13px] font-semibold uppercase tracking-wide text-slate-700">{t(lang, 'result.jump')}</p>
+        <div className="scroll-x flex gap-2 overflow-x-auto px-4 pb-1">
+          {nav.map(([id, key]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-[15px] font-semibold text-navy-900 shadow-sm hover:border-brand-600 hover:bg-brand-50"
+            >
+              {t(lang, key)}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <div id="sec-script" className="scroll-mt-24">
+        <CallScript lang={lang} lines={script} />
+      </div>
+      <div id="sec-complaint" className="scroll-mt-24">
+        <ComplaintCard lang={lang} fields={flow.fields} complaint={complaint} onEdit={onEdit} />
+      </div>
+      <div id="sec-letter" className="scroll-mt-24">
+        <BankLetter lang={lang} letter={letter} />
+      </div>
+      <div id="sec-after" className="scroll-mt-24">
+        <AckTracker lang={lang} onAckChange={onAckChange} />
+      </div>
 
       <div className="flex flex-wrap justify-between gap-2">
         <button

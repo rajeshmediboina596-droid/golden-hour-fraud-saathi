@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ChatBubble, messageText } from './components/ChatBubble';
+import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { FieldChecklist } from './components/FieldChecklist';
-import { MuteIcon, PhoneIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, MuteIcon, PhoneIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
@@ -146,6 +146,7 @@ export default function App() {
       return;
     }
     stopSpeaking();
+    navigator.vibrate?.(25); // a small buzz confirms the tap on Android
     setMicError(undefined);
     setPartial('');
     dispatch({ type: 'START_LISTENING' });
@@ -282,16 +283,16 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex lg:items-start lg:justify-center lg:gap-12 lg:px-8">
+    <div className="min-h-screen bg-slate-50 lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-gradient-to-br lg:from-slate-50 lg:via-white lg:to-brand-50 lg:px-8">
       <SidePanel lang={lang} />
       <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-slate-50 lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-slate-200 lg:bg-white lg:shadow-2xl">
-        <header className="flex items-center gap-3 bg-navy-900 px-4 py-3 text-white lg:rounded-t-[28px]">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600" aria-hidden>
+        <header className="sticky top-0 z-30 flex items-center gap-3 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:static lg:rounded-t-[28px]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold leading-tight">Saathi</p>
-            <p className="text-xs leading-tight text-brand-100">{t(lang, 'app.tagline')}</p>
+            <p className="text-[20px] font-semibold leading-none tracking-tight">Saathi</p>
+            <p className="mt-0.5 text-[13px] leading-tight text-brand-100">{t(lang, 'app.tagline')}</p>
           </div>
           <button
             type="button"
@@ -333,27 +334,49 @@ export default function App() {
             />
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
-              <div className="text-center">
-                <h1 className="text-[28px] font-bold leading-tight text-navy-900">{t(lang, 'home.title')}</h1>
-                <p className="mt-2 text-base text-slate-700">{t(lang, 'home.subtitle')}</p>
-              </div>
-              <LanguagePicker lang={lang} onChange={setLang} />
-              {dock}
-              <p className="text-center text-[15px] italic text-slate-700">{t(lang, 'home.example')}</p>
-              <div className="flex justify-center">
+              <section className="relative -mx-4 -mt-4 overflow-hidden px-4 pb-1 pt-6 text-center">
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,_#DBEAFE_0%,_rgba(239,246,255,0.6)_45%,_transparent_75%)]"
+                  aria-hidden
+                />
+                <div className="relative">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white/80 px-3 py-1 text-[13px] font-semibold text-brand-700 shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-danger-600" aria-hidden />
+                    {t(lang, 'home.badge')}
+                  </span>
+                  <h1 className="mt-3 text-[32px] font-semibold leading-[1.15] text-navy-900">{t(lang, 'home.title')}</h1>
+                  <p className="mx-auto mt-2 max-w-[34ch] text-[17px] text-slate-700">{t(lang, 'home.subtitle')}</p>
+                  <div className="mt-5">
+                    <LanguagePicker lang={lang} onChange={setLang} />
+                  </div>
+                  <div className="mt-6">{dock}</div>
+                </div>
+              </section>
+
+              <figure className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
+                <figcaption className="text-[13px] font-semibold uppercase tracking-wide text-brand-700">{t(lang, 'home.tryHint')}</figcaption>
+                <blockquote className="mt-1 text-[17px] leading-snug text-navy-900">{t(lang, 'home.example')}</blockquote>
+              </figure>
+
+              <div className="grid grid-cols-2 gap-3">
                 <SampleButton lang={lang} running={demo !== null} onClick={() => void runSample(lang)} onStop={stopSample} />
-              </div>
-              <p className="-mt-3 text-center text-sm text-slate-700">{t(lang, 'home.sampleHint')}</p>
-              <div className="rounded-2xl border border-danger-600/25 bg-danger-50 p-4">
-                <p className="text-[15px] text-navy-900">{t(lang, 'home.urgent')}</p>
                 <a
                   href="tel:1930"
                   data-testid="home-call-1930"
-                  className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-danger-600 px-4 font-bold text-white hover:bg-danger-700"
+                  className="flex min-h-[88px] flex-col justify-between rounded-2xl bg-gradient-to-br from-danger-600 to-danger-700 p-3 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
                 >
-                  <PhoneIcon size={18} /> {t(lang, 'home.callNow')}
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20" aria-hidden>
+                    <PhoneIcon size={18} />
+                  </span>
+                  <span className="text-left text-[16px] font-semibold leading-tight">{t(lang, 'home.callNow')}</span>
                 </a>
               </div>
+
+              <p className="flex items-start gap-2 rounded-xl bg-warn-50 px-3 py-2.5 text-[15px] leading-snug text-navy-900">
+                <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
+                {t(lang, 'home.urgent')}
+              </p>
+
               <PrivacyNote lang={lang} onDelete={() => { storage.clearAll(); setAck(''); }} />
               <AiStatus lang={lang} available={aiAvailable} on={aiOn} setOn={setAiOn} />
             </div>
@@ -362,16 +385,17 @@ export default function App() {
               <FieldChecklist lang={lang} fields={flow.fields} skipped={flow.skipped} asking={flow.asking} lastFilled={flow.lastFilled} />
               {demo && (
                 <div className="flex justify-center">
-                  <SampleButton lang={lang} running onClick={() => undefined} onStop={stopSample} />
+                  <SampleButton lang={lang} running variant="pill" onClick={() => undefined} onStop={stopSample} />
                 </div>
               )}
               <div className="flex flex-col gap-3" role="log" aria-label="Saathi" data-testid="messages">
                 {flow.messages.map((m) => (
                   <ChatBubble key={m.id} message={m} lang={lang} onReplay={m.role === 'assistant' ? (txt) => speak(txt, SPEECH_LOCALE[lang]) : undefined} />
                 ))}
+                {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto border-t border-slate-200 bg-white/95 px-4 pb-4 pt-3 backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
             </div>
           )}
         </main>

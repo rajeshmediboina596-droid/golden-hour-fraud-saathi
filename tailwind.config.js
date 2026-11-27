@@ -12,10 +12,11 @@ export default {
       },
       fontFamily: {
         sans: [
-          'Inter',
-          '"Noto Sans Devanagari"',
-          '"Noto Sans Telugu"',
-          '"Noto Sans Kannada"',
+          '"Anek Latin"',
+          '"Anek Devanagari"',
+          '"Anek Telugu"',
+          '"Anek Kannada"',
+          '"Noto Sans"',
           'system-ui',
           '-apple-system',
           'Segoe UI',
@@ -46,12 +47,22 @@ export default {
           '0%': { transform: 'translateY(8px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
+        breathe: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '0.55' },
+          '50%': { transform: 'scale(1.08)', opacity: '0.9' },
+        },
+        dot: {
+          '0%, 80%, 100%': { transform: 'translateY(0)', opacity: '0.35' },
+          '40%': { transform: 'translateY(-4px)', opacity: '1' },
+        },
       },
       animation: {
         pulsering: 'pulsering 1.6s ease-out infinite',
         bar: 'bar 0.9s ease-in-out infinite',
         pop: 'pop 0.35s ease-out',
         rise: 'rise 0.3s ease-out',
+        breathe: 'breathe 3.2s ease-in-out infinite',
+        dot: 'dot 1.1s ease-in-out infinite',
       },
     },
   },

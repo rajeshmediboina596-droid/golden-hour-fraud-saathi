@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  /* amounts, UTRs and phone numbers line up and are easier to read out */
+  .nums {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+  .scroll-x {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   html {
     font-size: 18px;
@@ -10,9 +25,21 @@
   body {
     @apply bg-slate-50 font-sans text-slate-700 antialiased;
     line-height: 1.6;
+    font-feature-settings: 'kern';
+    text-rendering: optimizeLegibility;
+  }
+  /* Indic scripts have tall matras and conjuncts: give them more room */
+  :lang(hi),
+  :lang(te),
+  :lang(kn) {
+    line-height: 1.7;
   }
   h1, h2, h3 {
-    @apply text-navy-900;
+    @apply font-semibold text-navy-900;
+    letter-spacing: -0.01em;
+  }
+  b, strong, .font-bold {
+    font-weight: 600;
   }
   :focus-visible {
     outline-offset: 2px;

@@ -18,7 +18,7 @@ export function ChatBubble({ message, lang, onReplay }: Props) {
   if (message.role === 'user') {
     return (
       <div className="flex justify-end motion-safe:animate-rise" data-testid="bubble-user">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-base text-white shadow-sm">{text}</p>
+        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
       </div>
     );
   }
@@ -47,6 +47,25 @@ export function ChatBubble({ message, lang, onReplay }: Props) {
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Shown while the parser works, so the user knows they were heard. */
+export function TypingBubble({ lang }: { lang: Lang }) {
+  return (
+    <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="typing-bubble">
+      <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
+        <ShieldIcon size={18} />
+      </span>
+      <div className="flex items-center gap-3 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <span className="flex gap-1" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2 w-2 rounded-full bg-brand-600 motion-safe:animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />
+          ))}
+        </span>
+        <span className="text-[15px] text-slate-700">{t(lang, 'chat.thinking')}</span>
       </div>
     </div>
   );

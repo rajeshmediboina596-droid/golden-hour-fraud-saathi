@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { bankShort, CHIP_BANKS } from '../lib/extract';
 import { fmtClock } from '../lib/extract/time';
 import type { FlowState } from '../lib/flow';
 import { fraudLabel, t, type StrKey } from '../lib/i18n';
 import type { MicError } from '../lib/speech';
 import { FRAUD_TYPES, type AskField, type Fields, type Lang } from '../lib/types';
-import { AlertIcon, KeyboardIcon, SendIcon } from './Icons';
-import { MicButton, type MicState } from './MicButton';
+import { AlertIcon, CheckIcon, KeyboardIcon, SendIcon } from './Icons';
+import { Bars, MicButton, type MicState } from './MicButton';
 
 interface Props {
   lang: Lang;
@@ -31,16 +31,28 @@ export function micErrorKey(e: MicError | undefined): StrKey | undefined {
   return ({ 'not-allowed': 'mic.blocked', unsupported: 'mic.unsupported', 'no-speech': 'mic.noSpeech', network: 'mic.network', other: 'mic.blocked', aborted: undefined } as const)[e];
 }
 
-function Chip({ children, onClick, testId }: { children: React.ReactNode; onClick: () => void; testId?: string }) {
+function Chip({ children, onClick, testId, block }: { children: ReactNode; onClick: () => void; testId?: string; block?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="min-h-[44px] rounded-full border border-slate-300 bg-white px-4 text-[15px] font-semibold text-navy-900 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+      className={`min-h-[44px] shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-[16px] font-semibold text-navy-900 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+        block ? 'w-full text-left' : 'whitespace-nowrap'
+      }`}
     >
       {children}
     </button>
+  );
+}
+
+/** Horizontal, swipeable chip row with a fade hinting there is more to the right. */
+function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="relative -mx-4" role="group" aria-label={label}>
+      <div className="scroll-x flex snap-x gap-2 overflow-x-auto px-4 pb-1">{children}</div>
+      <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white" aria-hidden />
+    </div>
   );
 }
 
@@ -50,9 +62,11 @@ export function ComposerDock(props: Props) {
   const [sms, setSms] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const showTyping = typingOpen || !micSupported || micError === 'not-allowed' || micError === 'unsupported';
-  const asking = flow.phase === 'asking' || flow.phase === 'sms_optional' || flow.phase === 'listening' || flow.phase === 'extracting' ? flow.asking : undefined;
+  const asking = ['asking', 'sms_optional', 'listening', 'extracting'].includes(flow.phase) ? flow.asking : undefined;
   const errKey = micErrorKey(micError) ?? (!micSupported ? 'mic.unsupported' : undefined);
   const busy = micState === 'processing' || demo;
+  const micUsable = micSupported && micError !== 'not-allowed';
+  const home = size === 'lg';
 
   useEffect(() => {
     if (typingOpen) inputRef.current?.focus();
@@ -65,47 +79,135 @@ export function ComposerDock(props: Props) {
     setText('');
   };
 
-  const timeChip = (key: StrKey, value: Fields['time']) => (
-    <Chip key={key} testId={`chip-${key}`} onClick={() => props.onChip('time', { time: value }, t(lang, key))}>
-      {t(lang, key)}
-    </Chip>
-  );
-
   const now = new Date();
   const skippable = asking === 'fraudsterId' || asking === 'utr' || asking === 'fraudType';
+  const micLabel = micState === 'listening' ? t(lang, 'mic.stop') : t(lang, 'mic.start');
+  const micCaption = micState === 'listening' ? t(lang, 'mic.listening') : micState === 'processing' ? t(lang, 'mic.processing') : t(lang, 'mic.tap');
 
+  const timeChips: Array<[StrKey, Fields['time']]> = [
+    ['chip.justNow', { label: `Just now (around ${fmtClock(now)})`, iso: now.toISOString() }],
+    ['chip.hourAgo', { label: 'Within the last hour' }],
+    ['chip.today', { label: 'Earlier today' }],
+    ['chip.yesterday', { label: 'Yesterday' }],
+  ];
+
+  const typingForm = showTyping && (
+    <form onSubmit={submit} className="flex items-center gap-2" data-testid="text-form">
+      <label htmlFor="text-input" className="sr-only">
+        {t(lang, 'input.label')}
+      </label>
+      <input
+        id="text-input"
+        ref={inputRef}
+        data-testid="text-input"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t(lang, 'input.placeholder')}
+        autoComplete="off"
+        enterKeyHint="send"
+        className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-[17px] text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+      />
+      <button
+        type="submit"
+        data-testid="text-send"
+        disabled={!text.trim() || busy}
+        aria-label={t(lang, 'input.send')}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 disabled:bg-slate-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+      >
+        <SendIcon size={20} />
+      </button>
+    </form>
+  );
+
+  const typeToggle = micUsable && (
+    <button
+      type="button"
+      onClick={() => setTypingOpen(!typingOpen)}
+      data-testid="type-toggle"
+      aria-expanded={showTyping}
+      aria-label={typingOpen ? t(lang, 'home.hideTyping') : t(lang, 'home.typeInstead')}
+      className={
+        home
+          ? 'inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[16px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600'
+          : `flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+              typingOpen ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-navy-900 hover:border-brand-600'
+            }`
+      }
+    >
+      <KeyboardIcon size={20} />
+      {home && (typingOpen ? t(lang, 'home.hideTyping') : t(lang, 'home.typeInstead'))}
+    </button>
+  );
+
+  const errorNote = errKey && (
+    <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-[15px] text-navy-900">
+      <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
+      {t(lang, errKey)}
+    </p>
+  );
+
+  const liveTranscript = partial && micState === 'listening' && (
+    <div className="flex items-start gap-2 rounded-2xl border border-danger-600/20 bg-danger-50 px-3 py-2" aria-live="polite" data-testid="partial">
+      <Bars />
+      <p className="min-w-0 flex-1 text-[16px] text-navy-900">
+        <span className="font-semibold text-danger-700">{t(lang, 'mic.heard')}: </span>
+        {partial}
+      </p>
+    </div>
+  );
+
+  // ---------- Home: one big mic, centred ----------
+  if (home) {
+    return (
+      <div className="space-y-3" data-testid="composer">
+        {liveTranscript}
+        {errorNote}
+        <div className="flex flex-col items-center gap-1 pt-2">
+          {micUsable && <MicButton state={micState} onClick={props.onMic} size="lg" disabled={demo} label={micLabel} caption={micCaption} />}
+          {typeToggle}
+        </div>
+        {typingForm}
+      </div>
+    );
+  }
+
+  // ---------- Chat dock ----------
   return (
     <div className="space-y-3" data-testid="composer">
+      {!busy && (asking === 'bank' || asking === 'time' || asking === 'fraudType') && (
+        <p className="text-[14px] font-semibold text-slate-700">{t(lang, 'chip.tapOne')}</p>
+      )}
       {asking === 'bank' && !busy && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t(lang, 'fields.bank')}>
+        <ChipRow label={t(lang, 'fields.bank')}>
           {CHIP_BANKS.map((b) => (
             <Chip key={b} testId={`chip-bank-${b}`} onClick={() => props.onChip('bank', { bank: b }, bankShort(b))}>
               {bankShort(b)}
             </Chip>
           ))}
           <Chip onClick={() => setTypingOpen(true)}>{t(lang, 'chip.otherBank')}</Chip>
-        </div>
+        </ChipRow>
       )}
       {asking === 'time' && !busy && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t(lang, 'fields.time')}>
-          {timeChip('chip.justNow', { label: `Just now (around ${fmtClock(now)})`, iso: now.toISOString() })}
-          {timeChip('chip.hourAgo', { label: 'Within the last hour' })}
-          {timeChip('chip.today', { label: 'Earlier today' })}
-          {timeChip('chip.yesterday', { label: 'Yesterday' })}
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t(lang, 'fields.time')}>
+          {timeChips.map(([key, value]) => (
+            <Chip key={key} block testId={`chip-${key}`} onClick={() => props.onChip('time', { time: value }, t(lang, key))}>
+              {t(lang, key)}
+            </Chip>
+          ))}
         </div>
       )}
       {asking === 'fraudType' && !busy && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t(lang, 'fields.fraudType')}>
+        <ChipRow label={t(lang, 'fields.fraudType')}>
           {FRAUD_TYPES.map((f) => (
             <Chip key={f} testId={`chip-ft-${f}`} onClick={() => props.onChip('fraudType', { fraudType: f, fraudTags: [f] }, fraudLabel(lang, f))}>
               {fraudLabel(lang, f)}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
       )}
       {asking === 'utr' && (
         <form
-          className="rounded-2xl border border-slate-200 bg-slate-50 p-3"
+          className="rounded-2xl border border-brand-100 bg-brand-50 p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (!sms.trim() || busy) return;
@@ -113,7 +215,7 @@ export function ComposerDock(props: Props) {
             setSms('');
           }}
         >
-          <label htmlFor="sms-input" className="mb-1 block text-sm font-bold text-navy-900">
+          <label htmlFor="sms-input" className="mb-1.5 block text-[15px] font-semibold text-navy-900">
             {t(lang, 'sms.title')}
           </label>
           <textarea
@@ -123,108 +225,61 @@ export function ComposerDock(props: Props) {
             onChange={(e) => setSms(e.target.value)}
             placeholder={t(lang, 'sms.placeholder')}
             rows={3}
-            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-base text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-xs text-slate-700">{t(lang, 'sms.privacy')}</span>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <span className="text-[13px] leading-snug text-slate-700">{t(lang, 'sms.privacy')}</span>
             <button
               type="submit"
               disabled={!sms.trim() || busy}
               data-testid="sms-submit"
-              className="min-h-[44px] rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white disabled:opacity-50"
+              className="min-h-[44px] shrink-0 rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
             >
               {t(lang, 'btn.findUtr')}
             </button>
           </div>
         </form>
       )}
-      {skippable && !busy && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            data-testid="skip-button"
-            onClick={() => props.onSkip(t(lang, 'btn.skip'))}
-            className="min-h-[44px] rounded-full border border-warn-500 bg-warn-50 px-5 text-[15px] font-semibold text-navy-900 hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
-          >
-            {t(lang, 'btn.skip')}
-          </button>
-        </div>
-      )}
       {flow.phase === 'review' && (
         <button
           type="button"
           onClick={props.onPrepare}
           data-testid="prepare-button"
-          className="w-full min-h-[52px] rounded-2xl bg-ok-600 px-4 text-lg font-bold text-white shadow-card hover:bg-ok-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ok-600/30"
+          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-ok-600 px-4 text-[18px] font-semibold text-white shadow-card transition hover:bg-ok-700 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ok-600/30"
         >
+          <CheckIcon size={22} />
           {t(lang, 'btn.prepare')}
         </button>
       )}
 
-      {partial && micState === 'listening' && (
-        <p className="rounded-xl bg-white px-3 py-2 text-base italic text-slate-700" aria-live="polite" data-testid="partial">
-          <span className="font-semibold not-italic">{t(lang, 'mic.heard')}: </span>
-          {partial}
-        </p>
-      )}
-      {errKey && (
-        <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-[15px] text-navy-900">
-          <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
-          {t(lang, errKey)}
-        </p>
-      )}
+      {liveTranscript}
+      {errorNote}
 
-      <div className={size === 'lg' ? 'flex flex-col items-center gap-2' : 'flex items-center justify-between gap-2'}>
-        {micSupported && micError !== 'not-allowed' && (
-          <MicButton
-            state={micState}
-            onClick={props.onMic}
-            size={size}
-            disabled={demo}
-            label={micState === 'listening' ? t(lang, 'mic.stop') : t(lang, 'mic.start')}
-            caption={micState === 'listening' ? t(lang, 'mic.listening') : micState === 'processing' ? t(lang, 'mic.processing') : t(lang, 'mic.tap')}
-          />
-        )}
-        {micSupported && micError !== 'not-allowed' && (
-          <button
-            type="button"
-            onClick={() => setTypingOpen(!typingOpen)}
-            data-testid="type-toggle"
-            aria-expanded={showTyping}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-          >
-            <KeyboardIcon size={18} />
-            {typingOpen ? t(lang, 'home.hideTyping') : t(lang, 'home.typeInstead')}
-          </button>
-        )}
+      {/* control bar: keyboard | mic | skip */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div className="flex justify-start">{typeToggle}</div>
+        <div className="flex flex-col items-center">
+          {micUsable && <MicButton state={micState} onClick={props.onMic} size="md" disabled={demo} label={micLabel} caption={micCaption} />}
+        </div>
+        <div className="flex justify-end">
+          {skippable && !busy && (
+            <button
+              type="button"
+              data-testid="skip-button"
+              onClick={() => props.onSkip(t(lang, 'btn.skip'))}
+              className="min-h-[48px] rounded-full border border-warn-500 bg-warn-50 px-3 text-[14px] font-semibold leading-tight text-navy-900 transition hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
+            >
+              {t(lang, 'btn.skip')}
+            </button>
+          )}
+        </div>
       </div>
-
-      {showTyping && (
-        <form onSubmit={submit} className="flex items-center gap-2" data-testid="text-form">
-          <label htmlFor="text-input" className="sr-only">
-            {t(lang, 'input.label')}
-          </label>
-          <input
-            id="text-input"
-            ref={inputRef}
-            data-testid="text-input"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={t(lang, 'input.placeholder')}
-            autoComplete="off"
-            className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
-          />
-          <button
-            type="submit"
-            data-testid="text-send"
-            disabled={!text.trim() || busy}
-            aria-label={t(lang, 'input.send')}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
-          >
-            <SendIcon size={20} />
-          </button>
-        </form>
+      {micUsable && (
+        <p className={`text-center text-[14px] font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
+          {micCaption}
+        </p>
       )}
+      {typingForm}
     </div>
   );
 }

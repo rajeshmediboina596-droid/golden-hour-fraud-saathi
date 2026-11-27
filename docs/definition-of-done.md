@@ -13,8 +13,8 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium).
 | 7 | No OTP / PIN / card numbers in any output | ✅ | `generate.test.ts` feeds six inputs with OTPs, PINs, CVV and card numbers and checks the chat text, complaint, all four scripts, the letter and the stored fields; e2e checks the chat bubble masks `482913` |
 | 8 | No fake filing; official-channel notice on the result screen | ✅ | No submit-to-portal code exists; `official-note` is asserted visible in e2e |
 | 9 | No personal data leaves the device; privacy note | ✅ | localStorage only; server stores nothing; AI mode is opt-in and sends masked text; privacy note with delete button on home |
-| 10 | Responsive 360 → desktop; AA contrast; Lighthouse | ✅ | e2e: no horizontal overflow at 360 / 768 / 1280 px. Lighthouse mobile (5 runs against Docker): Performance 85, 87, 89, 89, 93 (median 89); Accessibility 100 every run; Best practices 100; SEO 100 |
-| 11 | 300+ lines of original code; commit history; README | ✅ / ⏳ | ~4,700 lines of app code and ~1,200 lines of tests; one commit per milestone; README with setup, architecture, screenshots and limitations. **Public GitHub repo not created yet** (needs the owner's account) |
+| 10 | Responsive 360 → desktop; AA contrast; Lighthouse | ✅ | e2e: no horizontal overflow at 360 / 768 / 1280 px. Lighthouse mobile (5 runs against Docker, after the UI refresh): Performance 87 on every run, CLS 0, TBT 0 ms; Accessibility 100; Best practices 100; SEO 100 |
+| 11 | 300+ lines of original code; commit history; README | ✅ | ~4,700 lines of app code and ~1,200 lines of tests; one commit per milestone; README with setup, architecture, screenshots and limitations. pushed to github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi (make sure its visibility is **Public**) |
 | 12 | `docs/pitch-deck.md` and demo script | ✅ | `docs/pitch-deck.md`, text-based `docs/pitch-deck.pdf` (8 pages, `npm run deck:pdf`), `docs/demo-script.md` |
 | 13 | Optional live link | ⏳ | `render.yaml` and Dockerfile ready; deploying needs the owner's hosting account |
 

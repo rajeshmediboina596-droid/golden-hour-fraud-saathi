@@ -127,3 +127,35 @@ export const DocIcon = (p: P) => (
     <path d="M14 3v5h5M10 13h6M10 17h6" />
   </svg>
 );
+export const RupeeIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 5h10M7 9h10M9 5c3.5 0 5 1.6 5 4s-1.5 4-5 4H7l7 6" />
+  </svg>
+);
+export const BankIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
+  </svg>
+);
+export const ClockIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </svg>
+);
+export const HashIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 4 7 20M17 4l-2 16M4.5 9h15M3.5 15h15" />
+  </svg>
+);
+export const UserIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="8" r="3.5" />
+    <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+  </svg>
+);
+export const ChevronIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);

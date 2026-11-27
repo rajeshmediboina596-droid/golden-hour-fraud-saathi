@@ -98,7 +98,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 - 121 unit tests (54 real-world utterances, 12 bank-SMS formats), ~98% coverage of the core library
 - 23 end-to-end browser tests (all three Indian-language samples, voice, typing, skip, correction, copy, mic denied)
-- Lighthouse mobile: Accessibility 100, Performance median 89
+- Lighthouse mobile: Accessibility 100, Performance 87
 - `docker compose up` on a clean clone with no keys
 
 **Saathi: we prepare the complaint so the 1930 call succeeds the first time.**
