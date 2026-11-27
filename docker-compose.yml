@@ -1,0 +1,11 @@
+services:
+  saathi:
+    build: .
+    image: fraud-saathi:latest
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional. Leave empty: the app works fully with its on-device parser.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+    restart: unless-stopped

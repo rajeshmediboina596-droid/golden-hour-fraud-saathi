@@ -1,0 +1,106 @@
+import type { Fields } from '../types';
+import { findBank } from './bank';
+import { findUtr } from './utr';
+import { findUpi } from './upi';
+import { parseDateTime } from './time';
+
+/**
+ * Parser for Indian bank debit SMS (SBI, HDFC, ICICI, Axis, Kotak, PNB, BoB, Canara, Union, Paytm, IPPB...).
+ * Pulls out amount, account last-4, UTR / reference, payee VPA and the date/time.
+ */
+
+const DEBIT_WORD = /(?:debited|(?<![\p{L}])dr\.?(?=\s|$)|sent|withdrawn|spent|transferred|deducted|txn of)/iu;
+const MONEY = /(?:rs\.?|inr|₹)\s*[:.]?\s*[\d,]+/i;
+const CONTEXT = /(?:a\/c|acct|\bac\b|(?<![a-z])ref|rrn|upi|vpa|imps|neft|[x*]{2,}\d{2,})/i;
+
+export function looksLikeSms(text: string): boolean {
+  return DEBIT_WORD.test(text) && (MONEY.test(text) || /debited\s+(?:by|for|with)\s+[\d,]+/i.test(text)) && CONTEXT.test(text);
+}
+
+const SENDER_BANKS: Array<[RegExp, string]> = [
+  [/\b(?:[A-Z]{2}-)?SBI(?:INB|UPI|PSG|SMS)?\b|-SBI\b/, 'SBI'],
+  [/\b(?:[A-Z]{2}-)?HDFCBK\b/, 'HDFC'],
+  [/\b(?:[A-Z]{2}-)?ICICIB\b/, 'ICICI'],
+  [/\b(?:[A-Z]{2}-)?AXISBK\b/, 'AXIS'],
+  [/\b(?:[A-Z]{2}-)?KOTAKB\b/, 'KOTAK'],
+  [/\b(?:[A-Z]{2}-)?PNBSMS\b/, 'PNB'],
+  [/\b(?:[A-Z]{2}-)?BOB(?:TXN|SMS)\b/, 'BOB'],
+  [/\b(?:[A-Z]{2}-)?CANBNK\b/, 'CANARA'],
+  [/\b(?:[A-Z]{2}-)?UNIONB\b/, 'UNION'],
+  [/\b(?:[A-Z]{2}-)?PAYTMB\b/, 'PAYTM'],
+  [/\b(?:[A-Z]{2}-)?IPBMSG\b|\bIPPB\b/, 'IPPB'],
+];
+
+const ACCOUNT_RE =
+  /(?:a\/c|a\/c\s*no\.?|acct|account|\bac\b|card)\s*(?:no\.?|number)?\s*(?:ending(?:\s*with)?|ending in)?\s*[:.]?\s*[x*.]*\s*(\d{3,6})(?!\d)/i;
+const MASKED_ACCOUNT_RE = /(?<![\w])[x*]{1,12}(\d{3,6})(?!\d)/i;
+
+export function findAccountLast4(text: string): { value: string; raw: string } | undefined {
+  const m = ACCOUNT_RE.exec(text) ?? MASKED_ACCOUNT_RE.exec(text);
+  if (!m) return undefined;
+  return { value: m[1].slice(-4), raw: m[0] };
+}
+
+function smsAmount(text: string): number | undefined {
+  const debitBy = /(?:debited|debit|deducted|sent|paid|transferred|withdrawn|spent)\s*(?:by|for|with|of)?\s*(?:(?:rs\.?|inr|₹)\s*[:.]?)?\s*([\d,]+(?:\.\d{1,2})?)/i.exec(text);
+  if (debitBy) {
+    const v = Number(debitBy[1].replace(/,/g, ''));
+    if (v > 0) return v;
+  }
+  for (const m of text.matchAll(/(?:rs\.?|inr|₹)\s*[:.]?\s*([\d,]+(?:\.\d{1,2})?)/gi)) {
+    const before = text.slice(Math.max(0, m.index! - 20), m.index!);
+    if (/(?:bal|balance|avl|available|limit|lmt)[\s.:]*$/i.test(before)) continue;
+    const v = Number(m[1].replace(/,/g, ''));
+    if (v > 0) return v;
+  }
+  return undefined;
+}
+
+function payeeName(text: string): string | undefined {
+  const pats = [
+    /trf to\s+([A-Za-z][A-Za-z .]{1,40}?)\s+(?:Ref|on\b|UPI|via\b)/i,
+    /UPI\/(?:P2A|P2M)\/\d{12}\/([A-Za-z][A-Za-z .]{1,30}?)(?:\/|\s|$)/i,
+    /(?:credited to|paid to|sent to|to)\s+([A-Z][A-Z .]{2,40}?)\s+(?:on|Ref|UPI|via|\()/,
+  ];
+  for (const re of pats) {
+    const m = re.exec(text);
+    if (m && !/@/.test(m[1]) && !/^(?:a\/c|vpa|your|ac)\b/i.test(m[1])) return m[1].trim().replace(/\s+/g, ' ');
+  }
+  return undefined;
+}
+
+export interface SmsFields extends Fields {
+  payeeName?: string;
+}
+
+export function parseSms(text: string, now: Date = new Date()): SmsFields {
+  const out: SmsFields = {};
+  const amount = smsAmount(text);
+  if (amount) out.amount = amount;
+
+  let bankId: string | undefined;
+  for (const [re, id] of SENDER_BANKS) {
+    if (re.test(text)) {
+      bankId = id;
+      break;
+    }
+  }
+  bankId ??= findBank(text)?.id;
+  if (bankId) out.bank = bankId;
+
+  const acct = findAccountLast4(text);
+  if (acct) out.accountLast4 = acct.value;
+
+  const utr = findUtr(text);
+  if (utr) out.utr = utr.value;
+
+  const upi = findUpi(text);
+  if (upi) out.fraudsterUpi = upi.value;
+
+  const when = parseDateTime(text, now);
+  if (when) out.time = when;
+
+  const payee = payeeName(text);
+  if (payee) out.payeeName = payee;
+  return out;
+}

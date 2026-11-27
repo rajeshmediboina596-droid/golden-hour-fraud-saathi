@@ -1,0 +1,322 @@
+# Golden-Hour Fraud Saathi
+
+> Voice-first assistant that turns a panicked spoken account of UPI / fake-bank-call fraud into a complete, ready-to-use complaint in under a minute, so the 1930 call succeeds and the money can be frozen.
+
+Hackathon: Wispr Flow x Scaler, "Build for Bharat", Round 2 (build a working voice-first prototype).
+Theme: Public infrastructure and civic services.
+Deadline: **30 Nov 2026, 11:59 PM**. One submission only.
+
+---
+
+## 0. How to use this file (instructions for Claude Code)
+
+You are the lead engineer. Read this whole file, then:
+
+1. Propose a short plan (file tree + milestones), then build it end to end.
+2. Write real code yourself (well over 300 lines of original code). No template with small edits.
+3. After every milestone: run the app, run the tests, fix failures. Never say "done" without having run it.
+4. Final gate is the **Definition of Done** (section 12). Run every check in it and report results.
+5. Prefer simple, dependable choices over clever ones. The app must work 100% with **no API keys**.
+
+---
+
+## 1. Problem
+
+When someone is cheated by a UPI scam or a fake "bank call", the stolen money can usually be frozen only if the victim reports **within minutes**, through the **1930 helpline** or **cybercrime.gov.in**, with exact transaction details.
+
+In panic, victims (often elderly, often not comfortable with English) cannot:
+- find the **UTR / transaction reference number**
+- remember the fraudster's **UPI ID or phone number**
+- recall the **time**, bank, and amount in order
+- fill an English web form
+
+Every lost minute lowers the chance of recovery.
+
+### Evidence (from our research; verify before citing in the deck)
+- India's national cybercrime portal recorded **24,02,579 financial-fraud complaints in 2025**, with **₹22,495 crore** reported lost (MHA reply in Rajya Sabha, Feb 2026). That is about **6,600 complaints a day**.
+- By 30 June 2026 the 1930 system had saved **₹11,158 crore across 32.80 lakh complaints**. Fast reporting works.
+- Victims skew elderly and less digitally skilled.
+
+## 2. Solution
+
+A voice-first web app. The victim **speaks** in their own language. The app:
+
+1. Listens to a free-form account (Hindi, Telugu, Kannada, English, mixed speech like Hinglish).
+2. Extracts structured fields: bank, amount, time, fraud type, fraudster phone / UPI ID, UTR.
+3. Asks **only for missing fields, one short question at a time**, on screen and spoken aloud.
+4. Accepts the pasted/spoken **debit SMS** and pulls out UTR + amount automatically.
+5. Produces a **ready-to-file complaint**, a **script for the 1930 call** in the user's language, and a **bank block-request draft**.
+6. Lets the user save the **acknowledgement number** locally and shows a follow-up checklist.
+
+### Positioning (important)
+This **complements** 1930 and NCRP, it does not replace them. The gap we fill is the **structuring step before filing**: "we prepare the complaint so the 1930 call succeeds the first time." Say this clearly in the UI and deck. **Never simulate filing on the portal.**
+
+## 3. Users
+- Primary: fraud victims in panic, especially elderly and non-English speakers.
+- Secondary: family members helping a victim.
+- Judges: must understand the full flow in 30 seconds (see Demo mode).
+
+---
+
+## 4. Hard requirements from the hackathon (do not violate)
+
+| Rule | What it means for the build |
+|---|---|
+| Public GitHub repo | Clean repo, good README, no secrets committed |
+| `docker-compose.yml` | `docker compose up` starts the app with ONE command |
+| Starts with **no secret keys** | Main screen and full demo flow work with zero env vars. Optional LLM feature shows "AI key not set" and falls back |
+| Own code, ~300+ lines | Real implementation in `src/` and `server/` |
+| Main task done by **voice** | Mic is the primary input everywhere |
+| Demo video <= 3 min | Provide a recording script (section 11) |
+| Pitch deck PDF with text | Key points as real text, not images (section 10) |
+| Live link optional | Make it deployable as a static+Node app (Render/Fly/Railway) |
+
+---
+
+## 5. Architecture (decided, keep it simple)
+
+**Offline-first, key-free by default.**
+
+- **Frontend:** Vite + React + TypeScript + Tailwind CSS. Mobile-first.
+- **Voice in:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), locales `hi-IN`, `te-IN`, `kn-IN`, `en-IN`. No key needed (works in Chrome/Edge/Android Chrome).
+- **Voice out:** `speechSynthesis` with matching locale voices; graceful fallback if a voice is missing.
+- **Extraction engine (core, deterministic):** a TypeScript rule-based parser in `src/lib/extract/` handling regex + keyword dictionaries for amounts, UTR, UPI IDs, phone numbers, banks, times, fraud type, in all four languages (including Devanagari/Telugu/Kannada script AND romanized forms like "kat gaye", "poyindi", "hogide"). Fully unit tested.
+- **Optional AI enhancement:** tiny Express server (`server/`) exposing `POST /api/extract`. If `ANTHROPIC_API_KEY` is set, it calls Claude to improve extraction; if not, returns `{ "aiAvailable": false, "message": "AI key not set" }` and the UI silently uses the deterministic parser. The app must be 100% usable without it.
+- **Storage:** `localStorage` only (acknowledgement number, language, saved complaint). No server-side personal data. No analytics.
+- **Docker:** single container. Multi-stage build: build the Vite app, serve static files + `/api` from Express on port 8080. `docker-compose.yml` maps `8080:8080`.
+- **Fallback input:** if the mic is blocked/unsupported (Firefox, iOS quirks), show a text box and a clear message. The full flow must still work by typing.
+
+### Suggested file tree
+```
+fraud-saathi/
+  CLAUDE.md                 (this file)
+  README.md
+  docker-compose.yml
+  Dockerfile
+  package.json
+  vite.config.ts
+  tailwind.config.js
+  src/
+    main.tsx
+    App.tsx
+    components/
+      MicButton.tsx
+      LanguagePicker.tsx
+      TrustBanner.tsx
+      FieldChecklist.tsx
+      ChatBubble.tsx
+      ComplaintCard.tsx
+      CallScript.tsx
+      BankLetter.tsx
+      AckTracker.tsx
+      SampleButton.tsx
+      PrivacyNote.tsx
+    lib/
+      speech.ts             (recognition + synthesis wrappers)
+      i18n.ts               (all UI strings in en/hi/te/kn)
+      flow.ts               (conversation state machine)
+      storage.ts
+      extract/
+        index.ts
+        amount.ts
+        utr.ts
+        upi.ts
+        phone.ts
+        bank.ts
+        time.ts
+        fraudType.ts
+        sms.ts
+      generate/
+        complaint.ts
+        script.ts
+        bankLetter.ts
+    tests/
+      extract.test.ts
+      flow.test.ts
+      generate.test.ts
+  server/
+    index.ts                (Express: static + /api/extract + /api/health)
+  e2e/
+    flow.spec.ts            (Playwright)
+```
+
+---
+
+## 6. Core user flow (the one flow that must be flawless)
+
+1. **Home:** big mic button, heading "Tell me what happened", language chips (Hindi / తెలుగు / ಕನ್ನಡ / English), persistent trust banner, "Try a sample" button.
+2. User taps mic and speaks. Live transcript appears.
+3. Parser extracts fields. **Checklist** updates live: Bank, Amount, Time, Fraud type, Fraudster contact/UPI, UTR.
+4. Assistant asks **one question** for the next missing field (text bubble + spoken). User answers by voice or tap (e.g. bank chips).
+5. Optional step: "Paste or speak your debit SMS" to auto-fill UTR and amount.
+6. When enough data is collected (minimum: amount + approx time + bank; UTR and fraudster contact are "strongly recommended" but skippable with "I don't have it"), go to **Result screen**.
+7. **Result screen:**
+   - Structured complaint summary, each field editable.
+   - Buttons: **Copy complaint**, **Read it to me**, **Call 1930** (`tel:1930`), **Open cybercrime.gov.in** (new tab).
+   - **"Say this when they answer"** script in the user's language.
+   - **Bank block-request draft** (copy button).
+   - **Acknowledgement tracker:** input for the ack number after the call, saved to localStorage, with a follow-up checklist (call bank, visit branch, check status, keep SMS screenshots).
+   - Clear note: "Final reporting must be completed on 1930 or cybercrime.gov.in."
+8. **Demo mode:** "Try a sample" runs the whole flow with the Hindi story:
+   > "Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye."
+   Plus a sample debit SMS so UTR gets extracted. Whole flow visible in ~30 seconds. Also include Telugu and Kannada samples.
+
+### Conversation state machine (`flow.ts`)
+States: `idle -> listening -> extracting -> asking(field) -> sms_optional -> review -> result`.
+Required fields: `amount`, `time`, `bank`. Recommended: `utr`, `fraudsterId`, `fraudType`.
+Ask order: amount, bank, time, fraudType, fraudsterId, utr (offer SMS paste).
+Rules: never ask for something already extracted; max one question at a time; allow "skip"; allow user to correct ("no, it was 25,000").
+
+### Safety rules in the product
+- **Never ask for or accept** OTP, PIN, CVV, password. If the transcript or pasted SMS contains an OTP-like number or card number, **mask it** in the UI and exclude it from outputs. Show a small "We hid a sensitive number" note.
+- Permanent banner: "Real reporting happens only on 1930 or cybercrime.gov.in. We never ask for your OTP, PIN, or password."
+- Mention "If money was taken just now, call your bank's helpline to block the card/UPI too."
+
+---
+
+## 7. Extraction spec (the heart of the product, test heavily)
+
+| Field | Examples to handle |
+|---|---|
+| Amount | `24,999`, `₹25000`, `Rs. 25,000`, `25 thousand`, `पच्चीस हज़ार`, `25 saavira`, `ఇరవై ఐదు వేలు`, `25 vela`, `ಇಪ್ಪತ್ತೈದು ಸಾವಿರ`, "twenty five thousand", "1.5 lakh", "ek lakh" |
+| UTR | 12-digit numeric (UPI RRN), also alphanumeric 16-22 char refs; labelled forms "UTR", "Ref No", "RRN", "UPI Ref", "Txn ID". Never confuse with phone numbers or amounts |
+| UPI ID | `name@bank` pattern (`@oksbi`, `@ybl`, `@paytm`, `@okaxis`, `@ibl`, ...) |
+| Phone | 10-digit Indian mobile (starts 6-9), with optional +91 / 0; spoken digit sequences |
+| Bank | SBI, HDFC, ICICI, Axis, PNB, BoB, Canara, Union, Kotak, IndusInd, Yes, IDBI, Bank of India, Indian Bank, Paytm Payments Bank, India Post Payments Bank, in all scripts + common mis-hearings ("S B I", "state bank") |
+| Time | "just now", "abhi", "10 minutes ago", "aaj subah 10:30", "kal raat", "ఇప్పుడే", "ಈಗ ತಾನೇ", explicit `HH:MM`, dates `dd/mm`. Convert to an approximate human string and an ISO timestamp when possible |
+| Fraud type | OTP shared, fake bank/KYC call, UPI collect-request, fake customer-care, QR scam, investment/task scam, remote-access app (AnyDesk/TeamViewer), phishing link, lottery/job |
+| Debit SMS | parse bank, amount, account last-4, UTR/Ref, date/time, from typical Indian bank SMS patterns (HDFC, SBI, ICICI, Axis formats) |
+
+Mask any 6-digit-OTP-like or 16-digit card-like numbers. Build a fixture file `tests/fixtures.ts` with **at least 40 realistic utterances and 10 bank SMS formats** and assert exact expected fields.
+
+---
+
+## 8. UI / UX and design system (professional look is a requirement)
+
+Tone: **calm, trustworthy, official but warm**. Think a modern government-grade fintech app, not a hacker toy. Urgency is communicated through clear guidance, not alarm colours everywhere.
+
+### Palette
+| Token | Hex | Use |
+|---|---|---|
+| `navy-900` | `#0B1F3A` | headings, header, primary text on light |
+| `blue-600` | `#1D4ED8` | primary actions, mic button, links |
+| `blue-50` | `#EFF6FF` | soft surfaces |
+| `green-600` | `#16A34A` | success, "collected" ticks |
+| `amber-500` | `#F59E0B` | "needs attention", skipped fields |
+| `red-600` | `#DC2626` | only for "Call 1930" urgency and errors |
+| `slate-50` | `#F8FAFC` | app background |
+| `slate-700` | `#334155` | body text |
+| `white` | `#FFFFFF` | cards |
+
+### Typography
+Inter for Latin; Noto Sans Devanagari / Telugu / Kannada for Indic. Self-host or use a system fallback so it works offline in Docker. Base size 18px, large line height. Headings bold.
+
+### Components and feel
+- **Mic button:** 120px circle, blue gradient, soft pulsing ring while listening, live waveform bars driven by `AudioContext` analyser or a CSS animation fallback. States: idle, listening, processing, error.
+- **Chat-style assistant bubbles** (assistant left, user right), with a speaker icon to replay.
+- **Checklist card** with animated tick as each field is captured (green check, amber dash for skipped).
+- **Result screen:** card layout, clear hierarchy, sticky bottom action bar with "Call 1930" (red) and "Copy complaint" (blue).
+- Rounded-2xl cards, soft shadows, 44px+ touch targets, high contrast (WCAG AA).
+- Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
+- Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).
+- Fully responsive: designed at 360px width first, looks good on desktop (centered max-width 480px app frame with a side panel explaining the product on wide screens is a nice touch for judges).
+- Dark mode optional; skip if time is short.
+- Loading, empty, and error states for everything. Kind error copy (e.g. mic blocked: "We couldn't use your microphone. You can type instead.").
+- All UI strings in en/hi/te/kn via `i18n.ts`; language switch is instant and persisted.
+
+### Accessibility
+Labels on all controls, ARIA live region for assistant messages, focus management between steps, keyboard usable, screen-reader friendly checklist.
+
+---
+
+## 9. Quality bar: test, run, fix (non-negotiable)
+
+You must actually execute these and fix everything that fails.
+
+1. **Unit tests (Vitest):** extraction (40+ utterances, 10+ SMS), flow state machine, generators. Target 90%+ coverage on `src/lib`.
+2. **E2E (Playwright, Chromium):** since real mic can't be automated, add a hidden-by-default **text input path and a `?demo=1` hook** that feed the same pipeline. Test: sample flow in Hindi, Telugu, Kannada; manual typing flow; skip-field flow; correction ("no, it was 25,000"); copy buttons; `tel:1930` href; ack number persists after reload; mic-denied fallback.
+3. **Docker check:** `docker compose up --build` from a clean clone with NO `.env`; main screen loads at `http://localhost:8080`; `/api/health` returns ok; `/api/extract` returns "AI key not set" gracefully.
+4. **Lint + typecheck:** `tsc --noEmit` and ESLint clean.
+5. **Lighthouse:** Performance >= 85, Accessibility >= 95 on mobile.
+6. **Manual smoke checklist** (print results): all 4 languages UI, sample button, result screen, copy, read-aloud, call button, responsive at 360px / 768px / 1280px.
+
+Loop: run -> read failures -> fix -> re-run until all green. Report the final command outputs.
+
+---
+
+## 10. Pitch deck content (PDF, text-based, generate as `docs/pitch-deck.md` then export to PDF)
+
+Keep key points as real text. Sections:
+
+1. **Problem and solution:** who has the problem (fraud victims in the first minutes), stats above, how Saathi solves it (voice interview -> structured complaint -> 1930 script -> bank block letter).
+2. **Who it is for:** victims (elderly, regional-language speakers, first-time smartphone users), families. Market size: ~6,600 complaints a day nationally, 24 lakh in 2025. Wider UPI-user base as potential audience.
+3. **What it depends on:** browser speech recognition and synthesis (free, Chrome/Android); optional LLM for better extraction; rule-based fallback so core flow works offline with no keys. **If costs rise or services stop:** deterministic parser still works; text-input fallback; can swap to Bhashini / on-device models.
+4. **Launch plan:** pilot with cyber-awareness NGOs, senior-citizen associations, bank customer-awareness campaigns, state cyber cells; distribution through WhatsApp-shareable link and QR posters in bank branches; add official 1930 deep link; later partner for approved integrations. Metrics: time-to-complete-complaint, % of 1930 calls with complete details.
+5. **Risks and trust:** fake "fraud-help" app risk, mitigations (no OTP/PIN requests, official-style trust banner, open source, no server storage). Limitations: cannot freeze money, only prepares info.
+6. **Impact and success metrics:** under 3 minutes to complete complaint; 90%+ calls with all details on first try; faster reporting.
+
+Also include screenshots as images but **all key points in text**.
+
+---
+
+## 11. Demo video script (target 2:30, max 3:00)
+
+- 0:00-0:20 Hook: "Every day about 6,600 Indians report financial fraud. Money can only be frozen if they report within minutes. But panic makes people forget the details."
+- 0:20-0:50 Show the problem: 1930 needs UTR, UPI ID, time. English forms.
+- 0:50-1:45 **Live demo in Hindi** (or Telugu): speak the story -> checklist fills -> one follow-up question -> paste SMS -> UTR auto-extracted.
+- 1:45-2:15 Result screen: complaint, 1930 script, bank letter, Call 1930 button, ack tracker.
+- 2:15-2:40 Trust and safety: never asks OTP, never fakes filing, no server storage, works with no API key, supports Telugu/Kannada/Hindi/English.
+- 2:40-3:00 Close: "We prepare the complaint so the 1930 call succeeds the first time."
+
+---
+
+## 12. Definition of Done (checklist you must verify and report)
+
+- [ ] `docker compose up --build` works on a clean clone with no env vars
+- [ ] Main screen loads with no keys; AI feature shows "AI key not set" gracefully
+- [ ] Full voice flow works in Chrome (hi-IN, te-IN, kn-IN, en-IN); typing fallback works everywhere
+- [ ] "Try a sample" completes the whole flow in ~30 seconds in all 3 Indian languages
+- [ ] Extraction unit tests pass (40+ utterances, 10+ SMS), coverage target met
+- [ ] Playwright e2e passes
+- [ ] No OTP/PIN/card numbers appear in any output; masking verified by tests
+- [ ] No fake filing anywhere; official-channel notice visible on result screen
+- [ ] No personal data leaves the device; privacy note present
+- [ ] Responsive 360px to desktop; AA contrast; Lighthouse targets met
+- [ ] 300+ lines of original code, clean commit history, public repo, strong README (setup, architecture, screenshots, limitations)
+- [ ] `docs/pitch-deck.md` written; demo script included
+- [ ] Optional live link deployed (static + Node), URL in README
+
+---
+
+## 13. Out of scope (do NOT build)
+- Real submission to NCRP / any portal
+- Reading SMS directly on Android (web app: paste or speak the SMS instead)
+- User accounts, databases, server-side storage
+- Payments, analytics, ads
+
+## 14. Build order (milestones)
+1. Scaffold Vite + React + TS + Tailwind, Express server, Dockerfile, compose. Verify `docker compose up` early.
+2. Extraction engine + fixtures + unit tests (this is the core, get it right first).
+3. Flow state machine + tests.
+4. Speech wrappers + mic UI + typing fallback.
+5. Home, chat, checklist screens in all 4 languages.
+6. Result screen, generators, copy/read-aloud/call, ack tracker.
+7. Demo mode and samples.
+8. Polish: design system, animations, a11y, responsive.
+9. E2E tests, Lighthouse, Docker clean-clone test, fix everything.
+10. README, pitch-deck.md, demo script, final Definition-of-Done report.
+
+---
+
+## 15. First message to paste into Claude Code
+
+```
+Read CLAUDE.md fully. You are building "Golden-Hour Fraud Saathi" for a hackathon due 30 Nov 11:59 PM.
+1) Reply with a brief plan and file tree.
+2) Build milestone by milestone following section 14.
+3) After each milestone run the tests and the app, and fix every failure before moving on.
+4) The app MUST work with no API keys via the deterministic parser.
+5) Make the UI look professional using the design system in section 8.
+6) Finish by running the full Definition of Done checklist in section 12 and report the results.
+Start now.
+```
