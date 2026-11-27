@@ -90,6 +90,9 @@ describe('expected-field answers', () => {
   });
   it('accepts loose UTR and phone answers', () => {
     expect(extract('ABCD12345678', { now: NOW, expect: 'utr' }).fields.utr).toBe('ABCD12345678');
+    const phoneAnswer = extract('wo number 98765 43210 tha', { now: NOW, expect: 'utr' }).fields;
+    expect(phoneAnswer.utr).toBeUndefined();
+    expect(phoneAnswer.fraudsterPhone).toBe('9876543210');
     expect(extract('044 2345 6789', { now: NOW, expect: 'fraudsterId' }).fields.fraudsterPhone).toBe('04423456789');
   });
   it('maps chip answers for fraud type', () => {
@@ -129,6 +132,10 @@ describe('mergeFields', () => {
     const m = mergeFields(a, b);
     expect(m.amount).toBe(25000);
     expect(m.bank).toBe('SBI');
+    const precise = { time: { label: 'Just now (around 2:30 PM)', iso: NOW.toISOString() } };
+    expect(mergeFields(precise, { time: { label: '27 Nov 2026', source: 'sms' } }).time?.label).toBe('Just now (around 2:30 PM)');
+    expect(mergeFields(precise, { time: { label: 'Yesterday night' } }).time?.label).toBe('Yesterday night');
+    expect(mergeFields({}, { time: { label: '27 Nov 2026', source: 'sms' } }).time?.label).toBe('27 Nov 2026');
     const c = mergeFields({ fraudTags: ['otp_shared'] }, { fraudTags: ['fake_bank_call'] });
     expect(c.fraudTags).toEqual(['otp_shared', 'fake_bank_call']);
   });

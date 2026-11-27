@@ -48,6 +48,8 @@ export type FlowEvent =
   | { type: 'CONFIRM' }
   | { type: 'EDIT'; patch: Partial<Record<keyof Fields, Fields[keyof Fields] | null>> }
   | { type: 'BACK' }
+  /** Optional AI result: fills only fields we don't already have. */
+  | { type: 'ENRICH'; fields: Fields }
   | { type: 'RESET' }
   | { type: 'RESTORE'; state: FlowState };
 
@@ -224,6 +226,19 @@ export function reducer(state: FlowState, event: FlowEvent): FlowState {
       const s: FlowState = { ...state, phase: 'review', resume: 'review' };
       const f = nextField(s.fields, s.skipped);
       return f ? advance({ ...s, phase: 'asking' }, { repeat: true }) : s;
+    }
+    case 'ENRICH': {
+      const merged = mergeFields(event.fields, state.fields);
+      merged.fraudTags = state.fields.fraudTags ?? event.fields.fraudTags;
+      if (merged.fraudTags === undefined) delete merged.fraudTags;
+      const filled = filledBetween(state.fields, merged);
+      if (filled.length === 0) return state;
+      let s: FlowState = { ...state, fields: merged, lastFilled: filled, skipped: state.skipped.filter((f) => !isCollected(merged, f)) };
+      if (s.phase === 'asking' || s.phase === 'sms_optional') {
+        s = push(s, { role: 'assistant', key: 'a.ack', tone: 'success' });
+        return advance(s);
+      }
+      return s;
     }
     case 'RESET':
       return { ...initialState };

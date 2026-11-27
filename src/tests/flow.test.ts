@@ -170,6 +170,19 @@ describe('flow state machine', () => {
     expect(r.phase).toBe('asking');
   });
 
+  it('ENRICH fills only missing fields and moves on', () => {
+    let s = run([say('SBI se call aaya, 24,999 kat gaye, abhi')]);
+    expect(s.asking).toBe('fraudsterId');
+    s = reducer(s, { type: 'ENRICH', fields: { amount: 1, fraudsterUpi: 'x@ybl' } });
+    expect(s.fields.amount).toBe(24999);
+    expect(s.fields.fraudsterUpi).toBe('x@ybl');
+    expect(s.phase).toBe('sms_optional');
+    expect(reducer(s, { type: 'ENRICH', fields: { amount: 5 } })).toBe(s);
+    const r = reducer({ ...s, phase: 'review' }, { type: 'ENRICH', fields: { utr: '633112345678' } });
+    expect(r.fields.utr).toBe('633112345678');
+    expect(r.phase).toBe('review');
+  });
+
   it('ignores empty input', () => {
     const s = reducer({ ...initialState, phase: 'extracting', resume: 'idle' }, say('   '));
     expect(s.phase).toBe('idle');

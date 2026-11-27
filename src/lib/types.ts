@@ -39,6 +39,8 @@ export interface TimeInfo {
   label: string;
   /** ISO timestamp when it can be computed */
   iso?: string;
+  /** where it came from; a date-only SMS time must not replace a more precise spoken one */
+  source?: 'sms';
 }
 
 /** Everything the complaint needs. All optional while collecting. */

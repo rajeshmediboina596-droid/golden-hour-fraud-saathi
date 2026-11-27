@@ -102,6 +102,9 @@ export function mergeFields(prev: Fields, next: Fields): Fields {
   const out: Fields = { ...prev };
   for (const [k, v] of Object.entries(next) as Array<[keyof Fields, Fields[keyof Fields]]>) {
     if (v === undefined) continue;
+    if (k === 'time' && next.time?.source === 'sms' && !next.time.iso && prev.time?.iso) {
+      continue; // keep "Just now (around 2:30 PM)" over a date-only SMS stamp
+    }
     if (k === 'fraudTags') {
       out.fraudTags = Array.from(new Set([...(prev.fraudTags ?? []), ...(v as string[])])) as Fields['fraudTags'];
     } else {

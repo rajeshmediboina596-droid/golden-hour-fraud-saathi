@@ -98,7 +98,7 @@ export function parseSms(text: string, now: Date = new Date()): SmsFields {
   if (upi) out.fraudsterUpi = upi.value;
 
   const when = parseDateTime(text, now);
-  if (when) out.time = when;
+  if (when) out.time = { ...when, source: 'sms' };
 
   const payee = payeeName(text);
   if (payee) out.payeeName = payee;

@@ -39,7 +39,7 @@ export function findUtr(text: string, loose = false): Found<string> | undefined 
   if (loose) {
     // Answering "what is the UTR?": accept any long reference-looking token.
     const m = /(?<![\w@])([A-Za-z0-9]{10,22})(?![\w@])/.exec(text);
-    if (m && hasEnoughDigits(m[1])) return { value: m[1].toUpperCase(), raw: m[0] };
+    if (m && hasEnoughDigits(m[1]) && !phoneLike(m[1])) return { value: m[1].toUpperCase(), raw: m[0] };
   }
   return undefined;
 }

@@ -632,17 +632,17 @@ export function missingKeys(lang: Lang): StrKey[] {
 /** Localise the English time label produced by the extractor ("Just now (around 2:30 PM)"). */
 const TIME_WORDS: Record<Exclude<Lang, 'en'>, Array<[RegExp, string]>> = {
   hi: [
-    [/^Just now/, 'अभी-अभी'], [/^About (\d+) minutes? ago/, 'लगभग $1 मिनट पहले'], [/^About (\d+) hours? ago/, 'लगभग $1 घंटे पहले'],
+    [/^Just now/, 'अभी-अभी'], [/^Within the last hour/, 'पिछले एक घंटे में'], [/^Earlier today/, 'आज पहले'], [/^About (\d+) minutes? ago/, 'लगभग $1 मिनट पहले'], [/^About (\d+) hours? ago/, 'लगभग $1 घंटे पहले'],
     [/\(around /, '(लगभग '], [/^Today/, 'आज'], [/^Yesterday/, 'कल'], [/ morning$/, ' सुबह'], [/ afternoon$/, ' दोपहर'],
     [/ evening$/, ' शाम'], [/ night$/, ' रात'],
   ],
   te: [
-    [/^Just now/, 'ఇప్పుడే'], [/^About (\d+) minutes? ago/, 'సుమారు $1 నిమిషాల క్రితం'], [/^About (\d+) hours? ago/, 'సుమారు $1 గంటల క్రితం'],
+    [/^Just now/, 'ఇప్పుడే'], [/^Within the last hour/, 'గత గంటలో'], [/^Earlier today/, 'ఈరోజు ముందు'], [/^About (\d+) minutes? ago/, 'సుమారు $1 నిమిషాల క్రితం'], [/^About (\d+) hours? ago/, 'సుమారు $1 గంటల క్రితం'],
     [/\(around /, '(సుమారు '], [/^Today/, 'ఈరోజు'], [/^Yesterday/, 'నిన్న'], [/ morning$/, ' ఉదయం'], [/ afternoon$/, ' మధ్యాహ్నం'],
     [/ evening$/, ' సాయంత్రం'], [/ night$/, ' రాత్రి'],
   ],
   kn: [
-    [/^Just now/, 'ಈಗತಾನೇ'], [/^About (\d+) minutes? ago/, 'ಸುಮಾರು $1 ನಿಮಿಷಗಳ ಹಿಂದೆ'], [/^About (\d+) hours? ago/, 'ಸುಮಾರು $1 ಗಂಟೆಗಳ ಹಿಂದೆ'],
+    [/^Just now/, 'ಈಗತಾನೇ'], [/^Within the last hour/, 'ಕಳೆದ ಒಂದು ಗಂಟೆಯಲ್ಲಿ'], [/^Earlier today/, 'ಇಂದು ಮೊದಲು'], [/^About (\d+) minutes? ago/, 'ಸುಮಾರು $1 ನಿಮಿಷಗಳ ಹಿಂದೆ'], [/^About (\d+) hours? ago/, 'ಸುಮಾರು $1 ಗಂಟೆಗಳ ಹಿಂದೆ'],
     [/\(around /, '(ಸುಮಾರು '], [/^Today/, 'ಇಂದು'], [/^Yesterday/, 'ನಿನ್ನೆ'], [/ morning$/, ' ಬೆಳಿಗ್ಗೆ'], [/ afternoon$/, ' ಮಧ್ಯಾಹ್ನ'],
     [/ evening$/, ' ಸಂಜೆ'], [/ night$/, ' ರಾತ್ರಿ'],
   ],

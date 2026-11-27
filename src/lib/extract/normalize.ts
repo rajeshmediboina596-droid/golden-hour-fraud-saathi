@@ -105,7 +105,7 @@ function splitPunct(t: string): { core: string; punct: string } {
 }
 
 function isDigitish(t: string): boolean {
-  const { core, punct } = splitPunct(t);
+  const { core } = splitPunct(t);
   if (core === '') return false;
   return digitValue(core) !== null || REPEAT_WORDS[core.toLowerCase()] !== undefined;
 }
