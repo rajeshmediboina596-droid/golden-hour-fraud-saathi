@@ -48,6 +48,14 @@ A voice-first web app. The victim **speaks** in their own language. The app:
 5. Produces a **ready-to-file complaint**, a **script for the 1930 call** in the user's language, and a **bank block-request draft**.
 6. Lets the user save the **acknowledgement number** locally and shows a follow-up checklist.
 
+### Open-ended assistant (default screen)
+The home screen is a free-form cyber-safety assistant, not only the complaint form. It answers any fraud or
+online-safety message according to the person's actual situation (money gone, phone lost/stolen, hacked
+WhatsApp/Instagram, sextortion, loan-app harassment, digital arrest, SIM swap, fake jobs, "I don't know what happened"...):
+protect first, report second, one short question at a time, never the same reply twice, 112 for danger.
+The structured complaint builder below is a **tool the assistant offers** when money is involved
+("Want me to prepare your complaint?"). A badge shows **AI mode** / **Offline mode** and **AI key not set**.
+
 ### Positioning (important)
 This **complements** 1930 and NCRP, it does not replace them. The gap we fill is the **structuring step before filing**: "we prepare the complaint so the 1930 call succeeds the first time." Say this clearly in the UI and deck. **Never simulate filing on the portal.**
 
@@ -64,7 +72,7 @@ This **complements** 1930 and NCRP, it does not replace them. The gap we fill is
 |---|---|
 | Public GitHub repo | Clean repo, good README, no secrets committed |
 | `docker-compose.yml` | `docker compose up` starts the app with ONE command |
-| Starts with **no secret keys** | Main screen and full demo flow work with zero env vars. Optional LLM feature shows "AI key not set" and falls back |
+| Starts with **no secret keys** | Main screen and full demo flow work with zero env vars. Sarvam / LLM features show "AI key not set" / "Sarvam key not set" and fall back |
 | Own code, ~300+ lines | Real implementation in `src/` and `server/` |
 | Main task done by **voice** | Mic is the primary input everywhere |
 | Demo video <= 3 min | Provide a recording script (section 11) |
@@ -78,10 +86,19 @@ This **complements** 1930 and NCRP, it does not replace them. The gap we fill is
 **Offline-first, key-free by default.**
 
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS. Mobile-first.
-- **Voice in:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), locales `hi-IN`, `te-IN`, `kn-IN`, `en-IN`. No key needed (works in Chrome/Edge/Android Chrome).
-- **Voice out:** `speechSynthesis` with matching locale voices; graceful fallback if a voice is missing.
+- **Voice in:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), locales `hi-IN`, `te-IN`, `kn-IN`, `en-IN`. No key needed (works in Chrome/Edge/Android Chrome). With `SARVAM_API_KEY`: Sarvam `saaras:v4` via `POST /api/stt`.
+- **Voice out:** `speechSynthesis` with matching locale voices; graceful fallback if a voice is missing. With `SARVAM_API_KEY`: Sarvam `bulbul:v3` via `POST /api/tts` (browser voice if it fails).
+- **Multilingual layer: Sarvam AI** (all optional, through the Express server, key from env only, never logged or returned):
+  speech-to-text (`saaras:v4`), text-to-speech (`bulbul:v3`), translation (`mayura:v1`: victim's own words to English
+  in the complaint; complaint and bank letter into the user's language), and chat (`sarvam-105b-conversations`,
+  streamed from `POST /api/assist`). Only used when the key is set **and** the user keeps AI assist on.
+- **Open-ended assistant:** offline engine in `src/lib/assist/` (BM25 over 55 playbooks in `src/data/playbooks/`,
+  multilingual + romanized keywords, typo/inflection matching, shared step/question library in 4 languages,
+  personalised replies quoting the user's details, no repeats, triage when nothing matches). AI mode streams the
+  Sarvam reply with a cyber-safety system prompt (only official numbers 1930/112/1098/181/14416/1915 allowed);
+  any failure falls back to the offline engine. The engine and the result screen are lazy chunks, precached by the service worker.
 - **Extraction engine (core, deterministic):** a TypeScript rule-based parser in `src/lib/extract/` handling regex + keyword dictionaries for amounts, UTR, UPI IDs, phone numbers, banks, times, fraud type, in all four languages (including Devanagari/Telugu/Kannada script AND romanized forms like "kat gaye", "poyindi", "hogide"). Fully unit tested.
-- **Optional AI enhancement:** tiny Express server (`server/`) exposing `POST /api/extract`. If `ANTHROPIC_API_KEY` is set, it calls Claude to improve extraction; if not, returns `{ "aiAvailable": false, "message": "AI key not set" }` and the UI silently uses the deterministic parser. The app must be 100% usable without it.
+- **Optional AI enhancement:** tiny Express server (`server/`) exposing `POST /api/extract` and `POST /api/chat` for the complaint builder. Sarvam first, Claude if only `ANTHROPIC_API_KEY` is set; with no key, returns `{ "aiAvailable": false, "message": "AI key not set" }` and the UI silently uses the deterministic parser. The app must be 100% usable without it.
 - **Storage:** `localStorage` only (acknowledgement number, language, saved complaint). No server-side personal data. No analytics.
 - **Docker:** single container. Multi-stage build: build the Vite app, serve static files + `/api` from Express on port 8080. `docker-compose.yml` maps `8080:8080`.
 - **Fallback input:** if the mic is blocked/unsupported (Firefox, iOS quirks), show a text box and a clear message. The full flow must still work by typing.
@@ -112,7 +129,9 @@ fraud-saathi/
       SampleButton.tsx
       PrivacyNote.tsx
     lib/
-      speech.ts             (recognition + synthesis wrappers)
+      speech.ts             (recognition + synthesis wrappers; Sarvam STT/TTS with browser fallback)
+      translate.ts          (Sarvam translation client, masked + cached)
+      assist/               (offline assistant engine: index, bm25, details, text, state, ai stream client)
       i18n.ts               (all UI strings in en/hi/te/kn)
       flow.ts               (conversation state machine)
       storage.ts
@@ -134,8 +153,11 @@ fraud-saathi/
       extract.test.ts
       flow.test.ts
       generate.test.ts
+    data/playbooks/         (55 playbooks, steps.ts, questions.ts in en/hi/te/kn)
   server/
-    index.ts                (Express: static + /api/extract + /api/health)
+    index.ts                (Express: static + /api/health, /api/assist, /api/stt, /api/tts, /api/translate, /api/chat, /api/extract)
+    sarvam.ts               (Sarvam client: saaras STT, bulbul TTS, mayura translate, chat JSON)
+    assist.ts               (assistant system prompt + streaming)
   e2e/
     flow.spec.ts            (Playwright)
 ```
@@ -209,7 +231,9 @@ Tone: **calm, trustworthy, official but warm**. Think a modern government-grade 
 | `white` | `#FFFFFF` | cards |
 
 ### Typography
-Inter for Latin; Noto Sans Devanagari / Telugu / Kannada for Indic. Self-host or use a system fallback so it works offline in Docker. Base size 18px, large line height. Headings bold.
+Plus Jakarta Sans (headings, emphasis) + Inter (body) for Latin, self-hosted Latin-only static files.
+Indic glyphs fall through to Ek Type's Anek (body) and Baloo 2 / Tammudu 2 / Tamma 2 (headings), loaded per script.
+Works offline in Docker. Base size 18px, large line height. Headings semibold, balanced.
 
 ### Components and feel
 - **Mic button:** 120px circle, blue gradient, soft pulsing ring while listening, live waveform bars driven by `AudioContext` analyser or a CSS animation fallback. States: idle, listening, processing, error.
@@ -220,7 +244,7 @@ Inter for Latin; Noto Sans Devanagari / Telugu / Kannada for Indic. Self-host or
 - Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
 - Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).
 - Fully responsive: designed at 360px width first, looks good on desktop (centered max-width 480px app frame with a side panel explaining the product on wide screens is a nice touch for judges).
-- Dark mode optional; skip if time is short.
+- Dark mode: implemented. Follows the phone by default; labelled Phone / Dark / Light choice on the home screen, persisted, applied before first paint. Shared surface/text/border classes are remapped in one `.dark` layer in `src/index.css`.
 - Loading, empty, and error states for everything. Kind error copy (e.g. mic blocked: "We couldn't use your microphone. You can type instead.").
 - All UI strings in en/hi/te/kn via `i18n.ts`; language switch is instant and persisted.
 
@@ -250,7 +274,7 @@ Keep key points as real text. Sections:
 
 1. **Problem and solution:** who has the problem (fraud victims in the first minutes), stats above, how Saathi solves it (voice interview -> structured complaint -> 1930 script -> bank block letter).
 2. **Who it is for:** victims (elderly, regional-language speakers, first-time smartphone users), families. Market size: ~6,600 complaints a day nationally, 24 lakh in 2025. Wider UPI-user base as potential audience.
-3. **What it depends on:** browser speech recognition and synthesis (free, Chrome/Android); optional LLM for better extraction; rule-based fallback so core flow works offline with no keys. **If costs rise or services stop:** deterministic parser still works; text-input fallback; can swap to Bhashini / on-device models.
+3. **What it depends on:** offline playbooks + rule-based parser (free, on device); optional **Sarvam AI** layer (speech-to-text, text-to-speech, translation, streamed chat) via our server with `SARVAM_API_KEY`; browser speech recognition and synthesis (free, Chrome/Android) as the no-key fallback. **If costs rise or services stop:** "key not set" badge, automatic fallback to browser speech and the offline engine; text-input fallback; can swap to Bhashini / on-device models.
 4. **Launch plan:** pilot with cyber-awareness NGOs, senior-citizen associations, bank customer-awareness campaigns, state cyber cells; distribution through WhatsApp-shareable link and QR posters in bank branches; add official 1930 deep link; later partner for approved integrations. Metrics: time-to-complete-complaint, % of 1930 calls with complete details.
 5. **Risks and trust:** fake "fraud-help" app risk, mitigations (no OTP/PIN requests, official-style trust banner, open source, no server storage). Limitations: cannot freeze money, only prepares info.
 6. **Impact and success metrics:** under 3 minutes to complete complaint; 90%+ calls with all details on first try; faster reporting.

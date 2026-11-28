@@ -1,14 +1,18 @@
 # Golden-Hour Fraud Saathi
 
-**A voice-first helper that turns a panicked, spoken account of a UPI or fake-bank-call fraud into a complete, ready-to-use complaint in under a minute, so the 1930 call succeeds the first time and the money can be frozen.**
+**A voice-first cyber-safety assistant for India. Tell it what happened, in your own language, and it tells you exactly what to do next: protect first, report second. When money is involved, it turns your panicked account into a complete, ready-to-use complaint in under a minute, so the 1930 call succeeds the first time and the money can be frozen.**
 
-Built for *Wispr Flow x Scaler: Build for Bharat* (Round 2) · Theme: public infrastructure and civic services.
+Built for *Wispr Flow x Scaler: Build for Bharat* (Round 2). Theme: public infrastructure and civic services.
 
-> Saathi **complements** the 1930 helpline and cybercrime.gov.in. It never files anything. It does the structuring step *before* filing: it collects the UTR, the fraudster's number or UPI ID, the amount, the bank and the time, and hands the victim a script to read on the call.
+> Saathi **complements** the 1930 helpline and cybercrime.gov.in. It never files anything. It does the structuring step *before* filing (UTR, the fraudster's number or UPI ID, amount, bank, time) and hands the victim a script to read on the call.
 
-| Home (Hindi) | One question at a time | Result |
+| Assistant (Hindi) | Two problems at once | Telugu, dark theme |
 |---|---|---|
-| ![Home](docs/screenshots/01-home-hindi.png) | ![Chat](docs/screenshots/03-chat-question.png) | ![Result](docs/screenshots/05-result-top.png) |
+| ![Assistant reply in Hindi](docs/screenshots/09-assistant-hindi.png) | ![Two problems, one prioritised list](docs/screenshots/10-assistant-multi.png) | ![Telugu reply in dark mode](docs/screenshots/11-assistant-telugu-dark.png) |
+
+| Complaint builder: one question at a time | Ready complaint | Home (dark) |
+|---|---|---|
+| ![Chat](docs/screenshots/03-chat-question.png) | ![Result](docs/screenshots/05-result-top.png) | ![Home in dark mode](docs/screenshots/12-home-dark.png) |
 
 ![Desktop with product panel](docs/screenshots/07-desktop.png)
 
@@ -21,7 +25,7 @@ docker compose up --build
 # open http://localhost:8080
 ```
 
-No `.env` file is needed. With no `ANTHROPIC_API_KEY`, the app runs entirely on its on-device parser, `/api/health` reports `"AI key not set"`, and every feature still works.
+No `.env` file is needed. With no keys, the app runs entirely on the device: the badge says **Offline mode · AI key not set**, `/api/health` reports `"AI key not set"` and `"Sarvam key not set"`, and every feature still works.
 
 ### Without Docker
 
@@ -33,35 +37,71 @@ npm run dev:server                 # API on :8080
 npm run dev                        # Vite on :5173 (proxies /api)
 ```
 
-Requires Node 20+. Voice input works in Chrome and Edge (desktop and Android). Everywhere else, the same flow works by typing.
+Requires Node 20+. Voice input works in Chrome and Edge (desktop and Android) with the browser's speech service, or in any browser with a Sarvam key. Everywhere else, the same flow works by typing.
 
 ---
 
 ## What it does
 
-1. **Speak**: tap the mic and describe what happened in Hindi, Telugu, Kannada, English or mixed speech ("Abhi SBI ke naam se call aaya, OTP bataya, 24,999 kat gaye").
-2. **Structure**: a deterministic parser picks out the amount, bank, time, fraud type, fraudster phone or UPI ID and UTR. A live checklist ticks each one off.
-3. **Ask only what is missing**: one short question at a time, on screen and spoken aloud. Tap chips for bank, time or fraud type. Optional details can be skipped with "I don't have it". Corrections work at any point ("no, it was 25,000").
-4. **Paste the debit SMS**: the UTR, account last-4, payee VPA and timestamp are extracted from SBI, HDFC, ICICI, Axis, Kotak, PNB, BoB, Canara, Union, Paytm and IPPB formats.
-5. **Report**:
-   - an English complaint ready to paste on cybercrime.gov.in (copy, read aloud, editable fields)
+### 1. Free-form assistant (the home screen)
+
+Say or type anything about a cyber-safety problem: *"my phone was stolen and someone did UPI transactions"*, *"నా వాట్సాప్ హ్యాక్ అయింది"*, *"loan app wale gaali de rahe hain"*, *"he says CBI will arrest me on video call"*.
+
+- **Understands the actual situation.** 55 playbooks cover UPI / OTP fraud, fake KYC calls, collect requests, QR scams, remote-access apps, investment and task scams, SIM swap, lost or stolen phones, hacked WhatsApp / Instagram / email, sextortion and blackmail, loan-app harassment, fake jobs and loans, fake customer care, lottery, shopping and marketplace fraud, deepfakes, voice-clone "relative in trouble" calls, digital arrest, ATM and card fraud, AePS, frozen accounts, child safety and more, plus "I don't know what happened".
+- **Personal, never generic.** Replies quote the person's own words and details ("Noted: ₹24,999, just now, SBI"), never ask for something already said, and never repeat a reply, a step or a question in the same conversation.
+- **Several problems in one message** become one prioritised list: protect first (block SIM / bank / UPI, cut the call, remove AnyDesk), then report (1930, cybercrime.gov.in, police), then recover.
+- **One short question at a time** when something important is missing.
+- **Nothing matched?** Triage: it reflects what was said, asks one or two targeted questions and gives steps that are always safe.
+- **Danger first.** Threats or self-harm lead with **112** (and Tele-MANAS 14416). Every reply names the official channels and reminds people to check helpline numbers on official .gov.in sites.
+- **Replies in your language**: Hindi, Telugu, Kannada or English, following the script you write in.
+- When the problem involves money, Saathi offers: **"Want me to prepare your complaint?"**
+
+### 2. Structured 1930 complaint builder (a tool the assistant offers)
+
+1. Your story so far is handed over. A deterministic parser picks out the amount, bank, time, fraud type, fraudster phone or UPI ID and UTR, and a live checklist ticks each one off.
+2. **Only missing details are asked**, one question at a time, on screen and spoken aloud. Chips for bank, time and fraud type. Optional details can be skipped with "I don't have it". Corrections work at any point ("no, it was 25,000").
+3. **Paste the debit SMS**: the UTR, account last-4, payee VPA and timestamp are extracted from SBI, HDFC, ICICI, Axis, Kotak, PNB, BoB, Canara, Union, Paytm and IPPB formats.
+4. **Result**:
+   - an English complaint ready to paste on cybercrime.gov.in (copy, read aloud, editable fields). With Sarvam, it also includes **your own words, machine-translated to English**.
    - a **"Say this when they answer"** script for the 1930 call *in the victim's language*, with numbers grouped for reading out
    - a **bank block-request letter** (block card, UPI and net banking; dispute; hold the amount)
+   - **Show in my language**: the complaint and the bank letter translated (Sarvam) so the person can check what they are filing
    - **Call 1930** (`tel:1930`) and **Open cybercrime.gov.in** buttons
    - an **acknowledgement-number tracker** and follow-up checklist, saved on the device
 
-**Try a sample** runs the whole flow in Hindi, Telugu, Kannada or English in about 15–30 seconds. A silent recording of it is in [`docs/demo-walkthrough.webm`](docs/demo-walkthrough.webm).
+**Try a sample** runs the complaint flow in Hindi, Telugu, Kannada or English in about 15–30 seconds. A silent recording is in [`docs/demo-walkthrough.webm`](docs/demo-walkthrough.webm).
 
 ### Works offline, installs like an app
 
-After the first visit, a service worker keeps Saathi usable with **no network**: the parser, the complaint, the call script and the bank letter are all generated on the phone. If the connection drops, a banner explains that typing still works (browser voice recognition needs internet) and that calling 1930 only needs phone signal. Saathi can be added to the home screen from a shared link (web app manifest with icons). `/api` responses are never cached.
+After the first visit, a service worker keeps Saathi usable with **no network**. The offline assistant, the parser, the complaint, the call script and the bank letter all run on the phone. Every code chunk is precached, including the lazily loaded ones. If the connection drops, a banner explains that typing still works and that calling 1930 only needs phone signal. Saathi can be added to the home screen (web app manifest with icons). `/api` responses are never cached.
 
 ### Safety and trust
 
-- Saathi **never asks for or keeps** OTPs, PINs, CVVs, passwords or card numbers. If one is spoken, typed or pasted, it is masked (`••••••`) before anything else happens, a warning is shown, and it is excluded from every output. Tests cover this.
-- A permanent banner says that real reporting happens only on 1930 or cybercrime.gov.in.
-- No fake filing anywhere. The result screen states that final reporting must be completed through official channels.
-- **No personal data leaves the device.** Storage is `localStorage` only, there are no accounts and no analytics, and the privacy note has a "Delete saved data" button. The optional AI mode is off by default; when the server has a key and the user turns it on, only the already-masked text is sent.
+- Saathi **never asks for or keeps** OTPs, PINs, CVVs, passwords or card numbers. If one is spoken, typed or pasted, it is masked (`••••••`) before anything else happens, a note is shown, and it is excluded from every output, every AI request, every translation and every voice request (masked on the phone, and again on the server). Tests cover this.
+- A permanent banner says that real reporting happens only on 1930 or cybercrime.gov.in. No fake filing anywhere.
+- AI replies are constrained: only official numbers (1930, 112, 1098, 181, 14416, 1915) may appear; banks and operators are always "the number on your card / in the official app". AI replies are labelled "Written by AI, check before acting".
+- **No personal data is stored off the device.** Storage is `localStorage` only (conversation, complaint, settings), there are no accounts and no analytics, and the privacy note has a "Delete saved data" button. AI features run only when the server has a key *and* the person keeps AI assist on; the privacy note then says exactly what is sent.
+
+---
+
+## Modes: offline by default, Sarvam AI when a key is set
+
+| | No key (default) | `SARVAM_API_KEY` set |
+|---|---|---|
+| Badge | **Offline mode · AI key not set** | **AI mode** |
+| Assistant replies | On-device playbooks (BM25 retrieval, 55 playbooks, 4 languages) | Sarvam chat (`sarvam-105b-conversations`), **streamed**, with a cyber-safety system prompt and the conversation history; offline playbooks if it fails |
+| Speech to text | Browser Web Speech API | Sarvam `saaras:v4` (also works where the browser has no recognizer, e.g. Firefox) |
+| Text to speech | Browser `speechSynthesis` (Telugu / Kannada voices missing on many phones) | Sarvam `bulbul:v3`, natural Hindi / Telugu / Kannada voices on every phone; browser voice as fallback |
+| Translation | Not shown | Sarvam `mayura:v1`: your own words into English for the complaint; complaint and bank letter into your language |
+| Complaint extraction | Deterministic parser | Parser + LLM fills only the gaps (never overwrites) |
+
+```bash
+cp .env.example .env      # then paste SARVAM_API_KEY=... (git-ignored)
+npm run sarvam:check      # one test call; the key is never printed
+docker compose up --build # or npm start
+```
+
+`ANTHROPIC_API_KEY` is also supported for the chat and extraction (used only when no Sarvam key is set). Optional overrides: `SARVAM_STT_MODEL`, `SARVAM_LLM_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_TTS_SPEAKER`, `SARVAM_TRANSLATE_MODEL`. The server reads keys from the environment only, never logs or returns them, and does not store audio or text.
 
 ---
 
@@ -69,39 +109,56 @@ After the first visit, a service worker keeps Saathi usable with **no network**:
 
 ```
 Browser (Preact via React-compat, TypeScript, Tailwind)
- ├─ Web Speech API: SpeechRecognition (hi-IN / te-IN / kn-IN / en-IN) + speechSynthesis
- ├─ src/lib/extract/   deterministic parser (no network)
- │    normalize → mask secrets → SMS? → UPI → UTR → phone → account → time → bank → fraud type → amount
- ├─ src/lib/flow.ts    pure state machine: idle → listening → extracting → asking(field) → sms_optional → review → result
- ├─ src/lib/generate/  complaint, 1930 call script (4 languages), bank letter
- └─ localStorage       language, conversation / complaint, ack number, checklist
+ ├─ src/lib/assist/      offline assistant: tokenizer + BM25 (typo / inflection matching), composer,
+ │                       danger detection, no-repeat bookkeeping; lazy-loaded after first paint
+ ├─ src/data/playbooks/  55 playbooks (multilingual + romanized keywords), shared steps and questions in 4 languages
+ ├─ src/lib/extract/     deterministic complaint parser (no network)
+ │                       normalize → mask secrets → SMS? → UPI → UTR → phone → account → time → bank → fraud type → amount
+ ├─ src/lib/flow.ts      complaint state machine: idle → listening → extracting → asking(field) → sms_optional → review → result
+ ├─ src/lib/generate/    complaint, 1930 call script (4 languages), bank letter
+ ├─ src/lib/speech.ts    Web Speech in/out; Sarvam recorder (/api/stt) and voice (/api/tts) with browser fallback
+ ├─ src/lib/translate.ts Sarvam translation client (masked, cached, best-effort)
+ └─ localStorage         language, theme, conversation, complaint, ack number, checklist
 
-Node / Express (server/index.ts), single container on :8080
- ├─ static files (gzip, immutable asset caching)
- ├─ GET  /api/health    { ok, aiAvailable }
- └─ POST /api/extract   no key → { aiAvailable:false, message:"AI key not set" }
-                        key set → Claude structured-output extraction (opt-in, fills gaps only)
+Node / Express (server/), single container on :8080
+ ├─ static files (gzip, immutable asset caching, service worker + precache list)
+ ├─ GET  /api/health     { aiAvailable, aiProvider, sttAvailable, ttsAvailable, translateAvailable, message, sarvam }
+ ├─ POST /api/assist     server-sent events: Sarvam chat stream (or Claude) | no key → "AI key not set"
+ ├─ POST /api/stt        Sarvam saaras:v4                                   | no key → "Sarvam key not set"
+ ├─ POST /api/tts        Sarvam bulbul:v3 (mp3, long text split)             | no key → "Sarvam key not set"
+ ├─ POST /api/translate  Sarvam mayura:v1 (long text split)                  | no key → "Sarvam key not set"
+ ├─ POST /api/chat       complaint-builder LLM turn (fills gaps only)
+ └─ POST /api/extract    LLM extraction (fills gaps only)
 ```
 
 Design choices:
 
-- **Deterministic first.** The parser is plain TypeScript with regex and keyword dictionaries for every field, in Devanagari, Telugu and Kannada script plus romanised forms ("kat gaye", "poyindi", "hogide", "25 saavira", "ఇరవై ఐదు వేలు", "ಇಪ್ಪತ್ತೈದು ಸಾವಿರ", "1.5 lakh", "dedh lakh"). It is fast, works offline, costs nothing, and is fully unit tested.
+- **Deterministic first.** Both the assistant and the complaint parser work with zero keys and zero network. AI is an upgrade, never a dependency.
+- **Retrieval built for messy speech.** Unicode-aware tokens for Devanagari / Telugu / Kannada, stopwords in all four languages, typo snapping (edit distance with transpositions: "phnoe", "whatsap"), prefix matching for Indic inflections, phrase bonuses ("collect request", "paise kat gaye"), and a rule that a second problem needs its own evidence, so "WhatsApp hacked" does not also trigger "Instagram hacked".
+- **Shared step library.** Playbooks point to ~70 steps and ~25 questions written once in each language, so combined answers never list a step twice and every language says the same thing.
 - **Each found value is blanked out** before the next extractor runs, so a phone number or UTR can never be misread as the amount.
-- **Spoken digits are joined** ("nine eight seven six…", "6331 1234 5678") and "at the rate" becomes `@`.
-- **Performance for cheap phones**: Preact compat runtime (~58 KB gzipped JS), inlined CSS, self-hosted fonts loaded per script (so it works offline in Docker), and a language-aware static first-paint shell.
-- **Type that works in all four scripts**: two superfamilies by Ek Type, an Indian type foundry, each drawn to match across Latin, Devanagari, Telugu and Kannada. [Anek](https://github.com/EkType/Anek) is used for reading text and the rounded, friendly [Baloo 2](https://github.com/EkType/Baloo2) (Baloo Tammudu 2 for Telugu, Baloo Tamma 2 for Kannada) for headings, buttons and key numbers. Indic text gets extra line height for matras and conjuncts.
-- **Friendly for older users**: a text-size button (100% / 115% / 130%, remembered on the device), 44 px+ touch targets, one question at a time, a "How Saathi helps" explainer, and a "Start again" option that asks before clearing anything.
+- **Performance for cheap phones**: Preact compat runtime, inlined CSS, a language-aware static first-paint shell, and lazy chunks for the assistant engine and the result screen (68 KB gzipped JS on first load).
+
+### Design system
+
+- **Type:** Plus Jakarta Sans (headings, buttons, key numbers) and Inter (reading text) for Latin, self-hosted, Latin subset only. Indic text falls through the same stack to Ek Type's [Anek](https://github.com/EkType/Anek) (reading) and [Baloo 2 / Tammudu 2 / Tamma 2](https://github.com/EkType/Baloo2) (headings), each loaded per script by `unicode-range`. Indic text gets extra line height for matras and conjuncts. Balanced headings, `text-wrap: pretty` paragraphs, tabular numbers for amounts and UTRs.
+- **Light and dark themes:** follows the phone by default; a labelled Phone / Dark / Light choice on the home screen is remembered on the device. Set before first paint (no flash). Contrast is AA in both.
+- **Palette:** navy `#0B1F3A`, blue `#1D4ED8`, green for collected, amber for attention, red only for "Call 1930" and danger.
+- **Friendly for older users:** text-size button (100% / 115% / 130%), 44 px+ touch targets, one question at a time, press and focus states on every control, and `prefers-reduced-motion` respected.
 
 ### Project layout
 
 ```
+src/data/playbooks/ index.ts (55 playbooks), steps.ts, questions.ts
+src/lib/assist/     index.ts (engine), bm25.ts, details.ts, text.ts (reply templates), ai.ts (stream client), state.ts
 src/lib/extract/    amount, utr, upi, phone, bank, time, fraudType, sms, mask, normalize, numbers
-src/lib/            flow.ts, i18n.ts (all UI text in en/hi/te/kn), speech.ts, storage.ts, samples.ts
+src/lib/            flow.ts, i18n.ts (all UI text in en/hi/te/kn), speech.ts, translate.ts, storage.ts, samples.ts
 src/lib/generate/   complaint.ts, script.ts, bankLetter.ts
-src/components/     MicButton, ComposerDock, FieldChecklist, ChatBubble, ResultScreen, ComplaintCard,
-                    CallScript, BankLetter, AckTracker, LanguagePicker, TrustBanner, PrivacyNote, ...
-src/tests/          fixtures (54 utterances, 12 bank SMS), extract, flow, generate, storage tests
-server/             Express app + tests
+src/components/     AssistBubble, ComposerDock, MicButton, FieldChecklist, ChatBubble, ResultScreen, ComplaintCard,
+                    CallScript, BankLetter, TranslateToggle, ThemeToggle, AckTracker, LanguagePicker, ...
+src/tests/          assistant fixtures (119 utterances + multi-problem + unknown), complaint fixtures (54 utterances,
+                    12 bank SMS), extract, flow, generate, storage, clients tests
+server/             Express app, Sarvam client, assistant prompt + stream, tests (Sarvam mocked)
 e2e/                Playwright (fake SpeechRecognition drives the real voice pipeline)
 docs/               pitch deck (md + pdf), demo video script, screenshots
 ```
@@ -112,41 +169,23 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | 202 passing (54 utterances + 12 SMS formats asserted field by field, plus a regression suite for OTP masking, amount/time edge cases, skip phrases, credit SMS and server hardening) |
-| Coverage (`src/lib`) | `npm run coverage` | ~98% lines (threshold 90%) |
-| E2E (Chromium) | `npm run e2e` | 55 passing: text-size control, offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, conversation survives reload, start-over clears the old ack, mic denied then retried, no-mic browser, credit SMS, result-screen edits, 360/768/1280 px, every language at 360px and 1.5x text |
+| Unit tests | `npm test` | **370 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs; replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 54 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths |
+| Coverage | `npm run coverage` | ~98% lines |
+| E2E (Chromium) | `npm run e2e` | **69 passing**: 6 different problems + unknown input in the assistant, AI-mode streaming and fallback, money → complaint hand-off, 112 escalation, Telugu replies, chat survives reload, theme choice, Hindi / Telugu / Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists, offline after first visit, mic denied, 360 / 768 / 1280 px, every language at 360 px and 1.5x text |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
-| Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 82–87 (median 85, 5 runs), Accessibility 100, Best practices 100, SEO 100 |
-| Docker | `docker compose up --build` on a clean clone, no `.env` | healthy; `/api/health` ok; `/api/extract` → "AI key not set" |
+| Lighthouse (mobile) | `npx lighthouse` against `npm start` | Performance 80–88 (median 83, 5 runs; first paint 3.0 s and LCP 3.2 s under simulated slow 4G, the same as before this release), Accessibility 100, Best practices 100, SEO 100 |
+| No keys | `npm ci && npm run build && npm start` on a clean clone, no env vars | starts; `/api/health` ok; assistant, complaint and all `/api/*` "key not set" answers verified |
 
-Test hooks: `?demo=1` exposes `window.__saathi.feed(text)` and opens the typing box, `?sample=hi|te|kn|en` runs a sample on load, `?fast=1` speeds the sample up, `?mute=1` turns off speech, and `?nomic=1` simulates a browser without speech recognition.
+Test hooks: `?demo=1` exposes `window.__saathi.ask(text)` (assistant) and `window.__saathi.feed(text)` (complaint builder) and opens the typing box; `?tool=complaint` opens the complaint builder; `?sample=hi|te|kn|en` runs a sample on load; `?fast=1` speeds things up; `?mute=1` turns off speech; `?nomic=1` simulates a browser without speech recognition.
 
 ---
-
-## Optional AI mode
-
-```bash
-ANTHROPIC_API_KEY=sk-... docker compose up --build
-```
-
-The home screen then shows an opt-in "Improve with AI" toggle. When it is on, the masked transcript goes to `/api/extract`, which asks Claude (`claude-opus-5-5` by default, override with `ANTHROPIC_MODEL`) for a JSON object with the same fields. AI results **only fill fields the parser missed**; they never overwrite what the parser found. If the call fails, nothing changes.
-
-### Sarvam AI (Indian-language speech and LLM)
-
-Put `SARVAM_API_KEY=...` in `.env` (git-ignored). `npm run dev:server`, `npm start` and `docker compose up` all pick it up. Check the key with `npm run sarvam:check`.
-
-- **Speech-to-text:** the mic records up to 29 s. It stops on silence and posts the audio to `POST /api/stt`, which calls Sarvam `saaras:v4` with the selected language (`hi-IN`, `te-IN`, `kn-IN`, `en-IN`). This also gives a mic on browsers without Web Speech (for example Firefox).
-- **LLM chat:** with a key, every chat turn goes to `POST /api/chat`. The LLM (`sarvam-105b-conversations`, or Claude if only `ANTHROPIC_API_KEY` is set) reads the masked text, the details collected so far and the recent chat. It writes Saathi's reply in the user's language and fills in details the parser missed. The state machine still decides what to ask next. The LLM reply is used only when it asks for the same thing; otherwise the canned question is shown. LLM values never overwrite what the parser found or the user already gave. On a timeout (9 s) or error the canned flow continues. The AI toggle is on by default when a key is set.
-- With no key, `/api/stt` answers `{ sttAvailable: false }` and the browser's own recognizer is used, exactly as before.
-
-Audio goes to Sarvam only when the key is set, and the server does not store or log it.
 
 ## Deploying
 
 Saathi is a single Node service, so any container host works:
 
 - **Render / Railway / Fly.io**: deploy from this repo with the included `Dockerfile` (port 8080, health check `/api/health`). `render.yaml` is included for one-click Render blueprints.
-- No environment variables are required.
+- No environment variables are required. Add `SARVAM_API_KEY` as a secret in the host's dashboard to turn on AI mode.
 
 Live link: *not deployed yet. Add the URL here after deploying.*
 
@@ -154,11 +193,12 @@ Other scripts: `npm run screenshots` (README images), `npm run deck:pdf` (pitch 
 
 ## Limitations
 
-- Saathi **cannot freeze money or file complaints**. It prepares information only; reporting happens on 1930 and cybercrime.gov.in.
-- Browser speech recognition quality varies by device. Chrome on Android sends audio to Google's speech service, which is the browser's behaviour, not Saathi's. Firefox and some iOS browsers have no recognition, so Saathi falls back to typing.
-- Telugu and Kannada voices for read-aloud are missing on some devices. The app says so and the browser falls back to its default voice.
-- The rule-based parser covers common phrasing and SMS formats; unusual phrasing may need a follow-up question or a manual edit (every field is editable).
-- Bank helpline numbers are deliberately not hard-coded. Users are pointed to the number on their card or in their bank's app, to avoid ever showing a wrong number.
+- Saathi **cannot freeze money or file complaints**. It prepares information and guidance only; reporting happens on 1930 and cybercrime.gov.in.
+- The offline assistant is retrieval over written playbooks, not a language model: unusual phrasing may get the triage questions first. Its advice is general guidance, not legal advice.
+- AI replies can still be wrong; they are labelled, constrained to official numbers, and the offline guidance remains available.
+- Browser speech recognition quality varies by device. Chrome on Android sends audio to Google's speech service (the browser's behaviour, not Saathi's). Without a Sarvam key, Firefox and some iOS browsers have no recognition, so Saathi falls back to typing.
+- Without a Sarvam key, Telugu and Kannada read-aloud voices are missing on some devices. The app says so and the browser falls back to its default voice.
+- Bank and operator helpline numbers are deliberately not hard-coded. Users are pointed to the number on their card, bill or official app.
 
 ## Docs
 

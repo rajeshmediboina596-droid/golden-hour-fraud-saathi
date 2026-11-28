@@ -11,8 +11,8 @@ const silence = () => {
   if ('speechSynthesis' in window) window.speechSynthesis.speak = () => undefined;
 };
 
-async function shot(name, { width = 390, height = 844, lang = 'hi', steps = async () => {}, fullPage = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 });
+async function shot(name, { width = 390, height = 844, lang = 'hi', steps = async () => {}, fullPage = false, dark = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: dark ? 'dark' : 'light' });
   const page = await ctx.newPage();
   await page.addInitScript(silence);
   await page.addInitScript((l) => localStorage.setItem('saathi.lang', l), lang);
@@ -25,6 +25,13 @@ async function shot(name, { width = 390, height = 844, lang = 'hi', steps = asyn
 }
 
 const feed = (page, text) => page.evaluate((t) => window.__saathi.feed(t), text);
+/** the open-ended assistant (default screen) */
+const ask = async (page, text) => {
+  const n = await page.locator('[data-testid="assist-reply"]').count();
+  await page.evaluate((t) => window.__saathi.ask(t), text);
+  await page.waitForFunction((k) => document.querySelectorAll('[data-testid="assist-reply"]').length > k, n);
+  await page.evaluate(() => window.scrollTo(0, 0));
+};
 
 await shot('01-home-hindi');
 await shot('02-home-telugu', { lang: 'te' });
@@ -51,5 +58,10 @@ await shot('05-result-top', { steps: toResult });
 await shot('06-result-full', { steps: toResult, fullPage: true });
 await shot('07-desktop', { width: 1280, height: 860, lang: 'en' });
 await shot('08-kannada-result', { lang: 'kn', steps: toResult, fullPage: true });
+
+await shot('09-assistant-hindi', { steps: (p) => ask(p, 'Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.'), fullPage: true });
+await shot('10-assistant-multi', { lang: 'en', steps: (p) => ask(p, 'my phone was stolen and someone did upi transactions from my account') });
+await shot('11-assistant-telugu-dark', { lang: 'te', dark: true, steps: (p) => ask(p, 'నా వాట్సాప్ హ్యాక్ అయింది, స్నేహితులకు డబ్బు అడుగుతూ మెసేజ్‌లు వెళ్తున్నాయి') });
+await shot('12-home-dark', { lang: 'en', dark: true });
 
 await browser.close();

@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 const src = path.resolve('docs/pitch-deck.md');
 const out = path.resolve('docs/pitch-deck.pdf');
 const md = fs.readFileSync(src, 'utf8');
-const pages = md.split(/\n---\n/).map((p) => `<section class="page">${marked.parse(p)}</section>`).join('\n');
+const pages = md.split(/\r?\n---\r?\n/).map((p) => `<section class="page">${marked.parse(p)}</section>`).join('\n');
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(path.dirname(src))}/">
 <style>
