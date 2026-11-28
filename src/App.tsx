@@ -41,6 +41,7 @@ export default function App() {
   const [flow, dispatch] = useReducer(reducer, undefined, initFlow);
   const [micError, setMicError] = useState<MicError | undefined>();
   const [partial, setPartial] = useState('');
+  const [draft, setDraft] = useState('');
   const [typingOpen, setTypingOpen] = useState(DEMO_HOOK || !navigator.onLine);
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
@@ -53,7 +54,8 @@ export default function App() {
   // Sarvam speech-to-text on the server (only when SARVAM_API_KEY is set); else the browser recognizer
   const [sttAvailable, setSttAvailable] = useState(false);
   const [ack, setAck] = useState(storage.loadAck);
-  const useServerStt = sttAvailable && isRecorderSupported();
+  // audio only leaves the phone when the person keeps AI assist switched on
+  const useServerStt = sttAvailable && aiOn && isRecorderSupported();
   const micSupported = useMemo(() => isRecognitionSupported() || useServerStt, [useServerStt]);
   const [online, setOnline] = useState(() => navigator.onLine);
   useEffect(() => {
@@ -110,10 +112,11 @@ export default function App() {
     };
   }, []);
 
-  // Persist the finished complaint so the victim can come back after the call.
+  // Persist the conversation (this device only) so a reload or a phone call never loses it.
+  // A running "Try a sample" demo is not the person's own complaint: only its finished result is kept.
   useEffect(() => {
-    if (flow.phase === 'result') storage.saveFlow(flow);
-  }, [flow]);
+    if (flow.messages.length > 0 && demo === null) storage.saveFlow(flow);
+  }, [flow, demo]);
 
   // Speak new assistant messages (voice-first), never while the mic is open.
   useEffect(() => {
@@ -162,6 +165,11 @@ export default function App() {
 
   const stopMic = () => listenRef.current?.stop();
 
+  /** Starting over deletes the saved complaint and its ack number, so ask first. */
+  const confirmReset = () => {
+    if (window.confirm(t(lang, ack ? 'confirm.reset' : 'confirm.resetNoAck'))) reset();
+  };
+
   const onMic = () => {
     if (flow.phase === 'listening') {
       stopMic();
@@ -200,7 +208,9 @@ export default function App() {
     setDemo(null);
     listenRef.current?.abort();
     stopSpeaking();
-    storage.remove(storage.KEYS.state);
+    storage.clearComplaint();
+    setAck('');
+    setDraft('');
     setMicError(undefined);
     setPartial('');
     dispatch({ type: 'RESET' });
@@ -215,6 +225,7 @@ export default function App() {
       const sample = SAMPLES[l];
       listenRef.current?.abort();
       turnToken.current++;
+      storage.remove(storage.KEYS.state); // a reload mid-demo starts fresh instead of a half-finished sample
       dispatch({ type: 'RESET' });
       spokenRef.current = 0;
       setDemo(l);
@@ -296,6 +307,8 @@ export default function App() {
       micSupported={micSupported}
       micError={micError}
       partial={partial}
+      draft={draft}
+      setDraft={setDraft}
       typingOpen={typingOpen}
       setTypingOpen={setTypingOpen}
       demo={demo !== null}
@@ -313,7 +326,7 @@ export default function App() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
       <SidePanel lang={lang} />
       <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
-        <header className="sticky top-0 z-30 flex items-center gap-2 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:static lg:rounded-t-[28px]">
+        <header className="sticky top-0 z-30 flex items-center gap-2 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:rounded-t-[28px]">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
           </span>
@@ -349,14 +362,15 @@ export default function App() {
         </header>
         {/* everything below the header grows with the text-size control */}
         <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
-        <TrustBanner lang={lang} />
+        <TrustBanner lang={lang} scale={scale} />
         {!online && (
           <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-navy-900">
             <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
             {t(lang, 'net.offline')}
           </p>
         )}
-        <StepIndicator lang={lang} step={step} />
+        {/* on the home screen the hero and "How it works" explain the steps; keep the mic above the fold */}
+        {!isHome && <StepIndicator lang={lang} step={step} />}
 
         {/* Screen-reader announcement of the assistant's latest line */}
         <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-region">
@@ -373,11 +387,16 @@ export default function App() {
               onAckChange={setAck}
               onEdit={(patch) => dispatch({ type: 'EDIT', patch })}
               onBack={() => dispatch({ type: 'BACK' })}
-              onReset={reset}
+              onReset={confirmReset}
+              scale={scale}
             />
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
-              <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#0B1F3A_0%,#1E3A8A_55%,#4338CA_100%)] px-4 pb-6 pt-6 text-center text-white shadow-[0_24px_48px_-16px_rgba(30,58,138,0.6)]">
+              {/* the hero (title, big mic) is already large: it stays at 1x when the text-size control is raised, so the mic stays on the first screen */}
+              <section
+                className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#0B1F3A_0%,#1E3A8A_55%,#4338CA_100%)] px-4 pb-5 pt-5 text-center text-white shadow-[0_24px_48px_-16px_rgba(30,58,138,0.6)]"
+                style={scale !== 1 ? { zoom: 1 / scale } : undefined}
+              >
                 {/* "golden hour" sun glow + a cool glow below (gradients, not blur filters: cheap to paint on slow phones) */}
                 <div
                   className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_6%,rgba(251,191,36,0.45)_0%,rgba(251,146,60,0.18)_22%,transparent_45%),radial-gradient(circle_at_0%_100%,rgba(96,165,250,0.35),transparent_45%)]"
@@ -395,12 +414,12 @@ export default function App() {
                     </span>
                     {t(lang, 'home.badge')}
                   </span>
-                  <h1 className="mt-3 text-balance text-[34px] leading-[1.1] text-white">{t(lang, 'home.title')}</h1>
+                  <h1 className="mt-2.5 text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
                   <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, 'home.subtitle')}</p>
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
                   </div>
-                  <div className="relative mt-7">
+                  <div className="relative mt-5">
                     {flow.phase === 'idle' && <OrbitChips lang={lang} />}
                     {dock}
                   </div>
@@ -440,7 +459,7 @@ export default function App() {
                 {t(lang, 'home.urgent')}
               </p>
 
-              <PrivacyNote lang={lang} onDelete={() => { storage.clearAll(); setAck(''); }} />
+              <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); }} />
               <AiStatus lang={lang} available={aiAvailable} on={aiOn} setOn={setAiOn} />
             </div>
           ) : (
@@ -449,10 +468,8 @@ export default function App() {
                 <button
                   type="button"
                   data-testid="chat-restart"
-                  onClick={() => {
-                    if (window.confirm(`${t(lang, 'btn.startOver')}?`)) reset();
-                  }}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  onClick={confirmReset}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
                 </button>

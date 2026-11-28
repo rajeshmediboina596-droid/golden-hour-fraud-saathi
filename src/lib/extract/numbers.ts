@@ -126,6 +126,9 @@ export interface NumberSpan {
   text: string;
 }
 
+/** "do baar", "teen times": a count of repetitions, not part of an amount */
+const COUNT_AFTER = /^\s*(?:baar|bar|times|dafa|dafaa|baari|saarlu|sarlu|बार|दफ़ा|దఫా|సార్లు|ಸಲ|ಬಾರಿ)(?![\p{L}])/iu;
+
 const TOKEN_RE = /\d+(?:,\d+)*(?:\.\d+)?(?:k(?![\p{L}]))?|[\p{L}\p{M}‌‍]+(?:-[\p{L}]+)?/gu;
 
 /**
@@ -145,6 +148,7 @@ export function findNumbers(text: string): NumberSpan[] {
     let hasMultiplier = false;
     let hasDigits = false;
     let lastWasNumber = false;
+    let lastWasDigits = false;
     let start = -1;
     let end = -1;
     let j = i;
@@ -164,6 +168,8 @@ export function findNumbers(text: string): NumberSpan[] {
       if (dv !== null || wv !== null) {
         const v = (dv ?? wv)!;
         if (lastWasNumber && dv !== null) break; // "500 2" are two numbers
+        // "10000 do", "500 teen baar", "paanch hazaar do baar": a count word after a number is not part of it
+        if (started && wv !== null && (lastWasDigits || COUNT_AFTER.test(text.slice(e, e + 12)))) break;
         if (lastWasNumber && wv !== null && current % 10 === 0 && v < 10 && current > 0) {
           current += v; // twenty five
         } else if (lastWasNumber) {
@@ -172,6 +178,7 @@ export function findNumbers(text: string): NumberSpan[] {
           current += v;
         }
         if (dv !== null) hasDigits = true;
+        lastWasDigits = dv !== null && !kSuffix;
         if (kSuffix) {
           total += current * 1000;
           current = 0;
@@ -193,6 +200,7 @@ export function findNumbers(text: string): NumberSpan[] {
         }
         hasMultiplier = true;
         lastWasNumber = false;
+        lastWasDigits = false;
         end = e;
         continue;
       }

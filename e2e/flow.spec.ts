@@ -188,8 +188,39 @@ test('acknowledgement number and checklist persist after reload', async ({ page 
   await expect(page.getByTestId('result-screen')).toBeVisible();
   await expect(page.getByTestId('ack-saved')).toContainText('31211230012345');
   await expect(page.getByTestId('step-0')).toBeChecked();
+  // starting over asks first, then forgets this complaint's ack number and ticks
+  page.once('dialog', (d) => void d.dismiss());
+  await page.getByTestId('start-over').click();
+  await expect(page.getByTestId('result-screen')).toBeVisible();
+  page.once('dialog', (d) => void d.accept());
   await page.getByTestId('start-over').click();
   await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByTestId('sample-button').click();
+  await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('ack-saved')).toHaveCount(0);
+  await expect(page.getByTestId('step-0')).not.toBeChecked();
+  await expect(page.getByTestId('letter-text')).not.toContainText('31211230012345', { useInnerText: false });
+});
+
+test('a reload in the middle of "Try a sample" starts fresh, not a half-finished demo', async ({ page }) => {
+  await page.goto('/?mute=1');
+  await page.getByTestId('lang-hi').click();
+  await page.getByTestId('sample-button').click();
+  await expect(page.getByTestId('chat')).toBeVisible();
+  await expect(page.getByTestId('field-amount')).toHaveAttribute('data-status', 'collected', { timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByTestId('home')).toBeVisible();
+});
+
+test('a conversation in progress survives a reload', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await page.getByTestId('lang-en').click();
+  await typeInto(page, HINDI_STORY);
+  await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
+  await page.reload();
+  await expect(page.getByTestId('chat')).toBeVisible();
+  await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
+  await expect(page.locator('[data-key="q.fraudsterId"]')).toHaveCount(1);
 });
 
 test('edit a field on the result screen', async ({ page }) => {
@@ -220,6 +251,51 @@ test('mic permission denied falls back to typing with a kind message', async ({ 
   await expect(page.getByTestId('text-input')).toBeVisible();
   await typeInto(page, HINDI_STORY);
   await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
+});
+
+test('after a mic denial the mic stays available to try again', async ({ page }) => {
+  await installFakeSpeech(page, 'deny');
+  await page.goto('/');
+  await page.getByTestId('mic-button').click();
+  await expect(page.getByTestId('mic-error')).toBeVisible();
+  // the person allows the mic in the browser, then taps it again
+  await page.evaluate(() => {
+    (window as unknown as { __fakeSpeech: { mode: string; transcript: string } }).__fakeSpeech = { mode: 'ok', transcript: 'Abhi SBI se call aaya, 24,999 kat gaye' };
+  });
+  await page.getByTestId('mic-button').click();
+  await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
+});
+
+test('the SMS step shows one input, and a credit SMS is explained, not used', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await page.getByTestId('lang-en').click();
+  await typeInto(page, HINDI_STORY);
+  await expect(page.locator('[data-key="q.fraudsterId"]')).toBeVisible();
+  await typeInto(page, '9876543210');
+  await expect(page.getByTestId('sms-input')).toBeVisible();
+  await expect(page.getByTestId('text-input')).toHaveCount(0);
+  await page.getByTestId('sms-input').fill('Rs.5000.00 credited to HDFC Bank A/c XX1234 from VPA fraud@ybl (UPI 412345678901)');
+  await page.getByTestId('sms-submit').click();
+  await expect(page.locator('[data-key="a.creditSms"]')).toBeVisible();
+  await expect(page.getByTestId('field-utr')).toHaveAttribute('data-status', 'missing');
+});
+
+test('result screen: add a UPI ID next to a phone, and edit errors say what is wrong', async ({ page }) => {
+  await page.goto('/?fast=1');
+  await page.getByTestId('lang-en').click();
+  await page.getByTestId('sample-button').click();
+  await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('edit-btn-fraudsterUpi').click();
+  await page.getByTestId('edit-fraudsterUpi').fill('cheat@ybl');
+  await page.getByTestId('save-fraudsterUpi').click();
+  await expect(page.getByTestId('row-fraudsterUpi')).toContainText('cheat@ybl');
+  await page.getByTestId('edit-btn-amount').click();
+  await page.getByTestId('edit-amount').fill('');
+  await page.getByTestId('save-amount').click();
+  await expect(page.getByTestId('edit-error')).toContainText('needed');
+  await page.getByTestId('edit-amount').fill('482913 OTP');
+  await page.getByTestId('save-amount').click();
+  await expect(page.getByTestId('edit-error')).toContainText('OTP');
 });
 
 test('browser without speech recognition shows the typing box straight away', async ({ page }) => {

@@ -58,12 +58,47 @@ Return only a JSON object with exactly these keys: amount, bank, timeLabel, frau
 fraudType is one of: ${FRAUD_TYPES.join(', ')}. Use null for anything not clearly stated. Never invent values.
 Never output OTPs, PINs, CVVs, passwords or card numbers; masked values look like ••••••.`;
 
+/** Devanagari / Telugu / Kannada digits to ASCII, so "ओटीपी ४८२९१३" can't slip past the patterns below. */
+function asciiDigits(text: string): string {
+  return text.replace(/[०-९౦-౯೦-೯]/g, (c) => {
+    const code = c.charCodeAt(0);
+    const zero = code >= 0x0ce6 ? 0x0ce6 : code >= 0x0c66 ? 0x0c66 : 0x0966; // Kannada / Telugu / Devanagari zero
+    return String(code - zero);
+  });
+}
+
+const SECRET_WORD = String.raw`(?:otp|(?<![a-z])m?pin(?![a-z])|cvv|cvc|password|passcode|(?<![a-z])code(?![a-z])|ओटीपी|पिन|सीवीवी|ఓటీపీ|ఓటిపి|పిన్|ಒಟಿಪಿ|ಓಟಿಪಿ|ಪಿನ್)`;
+const SECRET_AFTER = new RegExp(String.raw`(${SECRET_WORD}\D{0,12}?)\d(?:[ -]?\d){2,7}(?!\d)`, 'giu');
+const DIGIT_WORD = String.raw`(?:zero|one|two|three|four|five|six|seven|eight|nine|shunya|ek|do|teen|char|chaar|paanch|panch|chhe|saat|aath|nau)`;
+/** "OTP four eight two nine one three": a secret read out as words */
+const SECRET_WORDS_AFTER = new RegExp(String.raw`(${SECRET_WORD}(?:\s+\S+){0,2}?\s+)${DIGIT_WORD}(?:[\s,-]+${DIGIT_WORD}){2,7}(?![a-z])`, 'giu');
+const SECRET_BEFORE = new RegExp(String.raw`(?<![\d,.₹])\d{4,8}(\s*(?:was|is|tha|thi|hai|था|है)?\s*${SECRET_WORD})`, 'giu');
+
 /** Server-side safety net: the client already masks, but never forward an OTP/card number. */
 export function scrub(text: string): string {
-  return text
+  return asciiDigits(text)
     .replace(/(?<![\w@])\d{4}([ -])\d{4}\1\d{4}\1\d{1,7}(?![\w@])/g, '••••••')
     .replace(/(?<![\w@])\d{13,19}(?![\w@])/g, '••••••')
-    .replace(/((?:otp|pin|cvv|password|passcode|ओटीपी|पिन|ఓటీపీ|ಒಟಿಪಿ)\D{0,12})\d{3,8}/giu, '$1••••••');
+    .replace(SECRET_AFTER, '$1••••••')
+    .replace(SECRET_WORDS_AFTER, '$1••••••')
+    .replace(SECRET_BEFORE, '••••••$1');
+}
+
+const FIELD_KEYS = ['amount', 'bank', 'timeLabel', 'fraudType', 'fraudsterPhone', 'fraudsterUpi', 'utr'] as const;
+
+/** Only the expected keys, only finite numbers / short strings, and a string holding a secret is dropped. */
+export function cleanFields(raw: unknown): Record<string, string | number | null> {
+  const out: Record<string, string | number | null> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const k of FIELD_KEYS) {
+    const v = (raw as Record<string, unknown>)[k];
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === 'string' && v.trim()) {
+      const clean = scrub(v.trim().slice(0, 120));
+      out[k] = clean.includes('••••••') ? null : clean;
+    } else out[k] = null;
+  }
+  return out;
 }
 
 let client: Anthropic | undefined;
@@ -210,7 +245,7 @@ export function createApp(): express.Express {
     try {
       const out = await llmJson(chatSystem(body.lang), chatUserPrompt(body), CHAT_SCHEMA, 'saathi_turn', 700);
       const next = typeof out.next === 'string' && (NEXT as readonly string[]).includes(out.next) ? out.next : undefined;
-      const fields = out.fields && typeof out.fields === 'object' ? out.fields : {};
+      const fields = cleanFields(out.fields);
       res.json({ aiAvailable: true, provider: aiProvider(), fields, reply: cleanReply(out.reply), next });
     } catch {
       res.status(502).json({ aiAvailable: true, error: 'AI chat failed, using on-device parser' });
@@ -249,7 +284,7 @@ export function createApp(): express.Express {
       return;
     }
     try {
-      const fields = await aiExtract(scrub(text), lang);
+      const fields = cleanFields(await aiExtract(scrub(text), lang));
       res.json({ aiAvailable: true, fields });
     } catch {
       // Fall back quietly: the client keeps its own deterministic result.
@@ -259,6 +294,17 @@ export function createApp(): express.Express {
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'not found' });
+  });
+
+  // Malformed / oversized JSON: a small JSON answer, no stack trace, nothing logged (the body may hold personal data).
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const raw = (err as { status?: unknown } | null)?.status;
+    const status = typeof raw === 'number' && raw >= 400 && raw < 600 ? raw : 500;
+    res.status(status).json({ error: status === 413 ? 'request too large' : status < 500 ? 'bad request' : 'server error' });
   });
 
   if (fs.existsSync(DIST)) {

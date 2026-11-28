@@ -129,17 +129,49 @@ export interface BankMatch {
   index: number;
 }
 
-/** Earliest, longest bank mention in the text. */
+/** "mera account SBI me hai", "my HDFC", "SBI account se kate": the victim's own bank */
+const OWN_BEFORE = /(?:mera|meri|mere|my|मेरा|मेरी|मेरे|నా|ನನ್ನ)\s+(?:(?:bank|account|khata|a\/c)\s+)?$/iu;
+const OWN_AFTER = /^\s*(?:bank\s*)?(?:account|a\/c|acct|khat[ae]|खाते|खाता|ఖాతా|ಖಾತೆ)/iu;
+/** "ICICI ke naam se call aaya", "pretending to be from Axis": the bank the fraudster pretended to be (often the victim's own) */
+const POSING_AFTER = /^\s*(?:bank\s*)?(?:ke naam se|ka naam|ke naam|wala|waale|wale|se bol|official|executive|customer care|से बोल|के नाम से|పేరుతో|ಹೆಸರಿನಲ್ಲಿ)/iu;
+const POSING_BEFORE = /(?:pretend\w*|posing as|claimed to be|calling from|from)\s+(?:the\s+)?$/i;
+/** where the money went: "paise HDFC account me gaye", "fraudster ka account ICICI me hai" */
+const DEST_AFTER = /^\s*(?:bank\s*)?(?:account|a\/c|khate|khata)?\s*(?:me|mein|में|ko|को)\s*(?:gaye|gaya|gayi|transfer|bheje|bheja|chale|credit)/iu;
+const DEST_BEFORE = /(?:fraudster|thag|thug|scammer|uska|uske|unka|his|their|beneficiary)\s*(?:ka|ke|ki|'s)?\s*(?:bank|account|a\/c|khata)?\s*$/iu;
+/** "SBI nahi, HDFC hai": a bank that is denied */
+const NEGATED_AFTER = /^\s*(?:bank\s*)?(?:nahi|nahin|not|no|illa|alla|kaadu|kadu|ledu|नहीं|కాదు|లేదు|ಅಲ್ಲ|ಇಲ್ಲ)(?![\p{L}])/iu;
+
+/**
+ * The victim's bank. With one bank named, the earliest, longest mention. With several, prefer the one tied
+ * to "my account" over one the fraudster only pretended to be ("ICICI ke naam se call aaya, account SBI me hai").
+ */
 export function findBank(text: string, loose = false): BankMatch | undefined {
-  let best: BankMatch | undefined;
+  const found = new Map<string, BankMatch>();
   for (const { id, re } of MATCHERS) {
     const m = re.exec(text);
     if (!m) continue;
-    if (!best || m.index < best.index || (m.index === best.index && m[0].length > best.raw.length)) {
-      best = { id, raw: m[0], index: m.index };
-    }
+    const prev = found.get(id);
+    if (!prev || m.index < prev.index || (m.index === prev.index && m[0].length > prev.raw.length)) found.set(id, { id, raw: m[0], index: m.index });
   }
-  if (best) return best;
+  // drop matches nested inside a longer one ("india" inside "bank of india")
+  const all = [...found.values()].filter((a) => ![...found.values()].some((b) => b !== a && b.index <= a.index && b.index + b.raw.length >= a.index + a.raw.length && b.raw.length > a.raw.length));
+  if (all.length > 0) {
+    const score = (b: BankMatch): number => {
+      const before = text.slice(Math.max(0, b.index - 24), b.index);
+      const after = text.slice(b.index + b.raw.length, b.index + b.raw.length + 24);
+      let s = 0;
+      if (OWN_BEFORE.test(before) || OWN_AFTER.test(after)) s += 2;
+      if (POSING_AFTER.test(after) || POSING_BEFORE.test(before)) s -= 1;
+      if (DEST_AFTER.test(after) || DEST_BEFORE.test(before)) s -= 3;
+      if (NEGATED_AFTER.test(after)) s -= 4;
+      return s;
+    };
+    all.sort((a, b) => (all.length > 1 ? score(b) - score(a) : 0) || a.index - b.index || b.raw.length - a.raw.length);
+    const top = all[0];
+    // "SBI nahi" on its own says which bank it is NOT
+    if (NEGATED_AFTER.test(text.slice(top.index + top.raw.length, top.index + top.raw.length + 16))) return undefined;
+    return top;
+  }
   if (loose) {
     // "Federal Bank", "south indian bank" — keep whatever bank name the user said.
     // "Saraswat Bank", "my bank is Cosmos Co-operative Bank": keep whatever bank name the user said.

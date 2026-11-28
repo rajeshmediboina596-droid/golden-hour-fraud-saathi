@@ -14,6 +14,14 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
     return STEPS.map((_, i) => s[i] ?? false);
   });
 
+  const commit = () => {
+    saveAck(draft);
+    const v = loadAck();
+    setAck(v);
+    setDraft(v);
+    onAckChange(v);
+  };
+
   return (
     <section aria-labelledby="ack-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card" data-testid="ack-tracker">
       <h2 id="ack-title" className="mb-2 text-lg font-bold text-navy-900">
@@ -22,35 +30,36 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          saveAck(draft);
-          const v = loadAck();
-          setAck(v);
-          setDraft(v);
-          onAckChange(v);
+          commit();
         }}
       >
         <label htmlFor="ack-input" className="mb-1 block text-[15px] font-semibold text-slate-700">
           {t(lang, 'ack.label')}
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             id="ack-input"
             data-testid="ack-input"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            // a number typed but never "saved" (the person switched to the dialer) is kept anyway
+            onBlur={() => draft.trim() && draft !== ack && commit()}
             placeholder={t(lang, 'ack.placeholder')}
             inputMode="numeric"
             autoComplete="off"
-            className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 text-base text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="h-12 min-w-[11rem] flex-1 rounded-xl border border-slate-300 px-3 text-base text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
           <button type="submit" data-testid="ack-save" className="min-h-[48px] shrink-0 rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">
             {t(lang, 'ack.save')}
           </button>
         </div>
         {ack && (
-          <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold text-ok-700" data-testid="ack-saved">
-            <CheckIcon size={18} /> {t(lang, 'ack.saved')}: <span className="font-mono">{ack}</span>
-          </p>
+          <div className="mt-2 rounded-xl border border-ok-600/25 bg-ok-50 px-3 py-2" data-testid="ack-saved">
+            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-ok-700">
+              <CheckIcon size={16} className="shrink-0" /> {t(lang, 'ack.saved')}
+            </p>
+            <p className="nums mt-0.5 break-all font-mono text-[18px] font-semibold text-navy-900">{ack}</p>
+          </div>
         )}
       </form>
       <h3 className="mb-2 mt-4 text-base font-bold text-navy-900">{t(lang, 'ack.next')}</h3>

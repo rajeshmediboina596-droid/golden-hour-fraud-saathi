@@ -88,7 +88,9 @@ export function joinSpokenDigits(s: string): string {
         break;
       }
     }
-    if (words >= 2 && digits.length >= 8 && digits.length <= 22) {
+    // long runs are phones / UTRs; short runs right after "OTP" / "PIN" are secrets the masker must see as one number
+    const secret = digits.length >= 3 && digits.length < 8 && words >= 3 && nearSecretWord(out);
+    if ((words >= 2 && digits.length >= 8 && digits.length <= 22) || secret) {
       out.push(digits + trail);
       i = lastDigitTok + 1;
     } else {
@@ -97,6 +99,23 @@ export function joinSpokenDigits(s: string): string {
     }
   }
   return out.join('');
+}
+
+const SECRET_TOKENS = new Set([
+  'otp', 'pin', 'mpin', 'cvv', 'cvc', 'password', 'passcode', 'code',
+  'ओटीपी', 'पिन', 'सीवीवी', 'पासवर्ड', 'ఓటీపీ', 'ఓటిపి', 'ఒటిపి', 'పిన్', 'ಒಟಿಪಿ', 'ಓಟಿಪಿ', 'ಪಿನ್',
+]);
+
+/** Is an OTP / PIN / CVV word among the last few words already emitted? */
+function nearSecretWord(out: string[]): boolean {
+  let seen = 0;
+  for (let k = out.length - 1; k >= 0 && seen < 4; k--) {
+    if (/^\s*$/.test(out[k])) continue;
+    seen++;
+    const w = splitPunct(out[k]).core.toLowerCase().replace(/[:#=-]+$/, '');
+    if (SECRET_TOKENS.has(w)) return true;
+  }
+  return false;
 }
 
 function splitPunct(t: string): { core: string; punct: string } {

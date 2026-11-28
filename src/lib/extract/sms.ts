@@ -47,13 +47,18 @@ function smsAmount(text: string): number | undefined {
     const v = Number(debitBy[1].replace(/,/g, ''));
     if (v > 0) return v;
   }
+  // otherwise the rupee amount closest to the debit word (not a balance, limit, refund or money received)
+  const debitAt = DEBIT_WORD.exec(text)?.index ?? 0;
+  let best: { v: number; d: number } | undefined;
   for (const m of text.matchAll(/(?:rs\.?|inr|₹)\s*[:.]?\s*([\d,]+(?:\.\d{1,2})?)/gi)) {
     const before = text.slice(Math.max(0, m.index! - 20), m.index!);
     if (/(?:bal|balance|avl|available|limit|lmt)[\s.:]*$/i.test(before)) continue;
+    if (/(?:received|credited|refund|cashback)[^\d]{0,12}$/i.test(before)) continue;
     const v = Number(m[1].replace(/,/g, ''));
-    if (v > 0) return v;
+    const d = Math.abs(m.index! - debitAt);
+    if (v > 0 && (!best || d < best.d)) best = { v, d };
   }
-  return undefined;
+  return best?.v;
 }
 
 function payeeName(text: string): string | undefined {

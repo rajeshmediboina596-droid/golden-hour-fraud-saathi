@@ -22,11 +22,13 @@ interface Props {
   onEdit: (patch: Partial<Fields>) => void;
   onBack: () => void;
   onReset: () => void;
+  /** text-size multiplier applied around the app */
+  scale?: number;
 }
 
 export const PORTAL_URL = 'https://cybercrime.gov.in/';
 
-export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function ResultScreen({ lang, flow, ack, onAckChange, onEdit, onBack, onReset }, headingRef) {
+export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function ResultScreen({ lang, flow, ack, onAckChange, onEdit, onBack, onReset, scale }, headingRef) {
   const complaint = useMemo(() => generateComplaint(flow.fields), [flow.fields]);
   const script = useMemo(() => generateCallScript(flow.fields, lang), [flow.fields, lang]);
   const letter = useMemo(() => generateBankLetter(flow.fields, { ack }), [flow.fields, ack]);
@@ -155,14 +157,21 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       </div>
 
       <div className="sticky bottom-0 z-20 -mx-4 -mb-4">
-        <div className="flex gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur" data-testid="sticky-bar">
+        {/* short labels + min-w-0 so long Telugu / Kannada words (and 1.5x text) never push the bar off-screen */}
+        <div
+          className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur"
+          data-testid="sticky-bar"
+          // the two big buttons stay at 1x when the text-size control is raised, so they never cover a fifth of the screen
+          style={scale && scale !== 1 ? { zoom: 1 / scale } : undefined}
+        >
           <a
             href="tel:1930"
-            className="flex min-h-[52px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-danger-600 px-2 text-[15px] font-bold text-white hover:bg-danger-700"
+            data-testid="sticky-call"
+            className="flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-danger-600 px-2 text-center text-[15px] font-bold leading-tight text-white hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
           >
-            <PhoneIcon size={20} /> {t(lang, 'btn.call1930')}
+            <PhoneIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'btn.call1930')}</span>
           </a>
-          <CopyButton lang={lang} text={complaint.text} label={t(lang, 'btn.copyComplaint')} variant="primary" className="min-h-[52px] flex-1 whitespace-nowrap !px-2" testId="sticky-copy" />
+          <CopyButton lang={lang} text={complaint.text} label={t(lang, 'btn.copyComplaint')} variant="primary" className="min-h-[52px] min-w-0 !px-2 leading-tight" testId="sticky-copy" />
         </div>
       </div>
     </div>

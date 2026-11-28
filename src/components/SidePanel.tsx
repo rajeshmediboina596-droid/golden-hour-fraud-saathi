@@ -6,7 +6,7 @@ import { ShieldIcon } from './Icons';
 export function SidePanel({ lang }: { lang: Lang }) {
   const points = [t(lang, 'side.p1'), t(lang, 'side.p2'), t(lang, 'side.p3')];
   return (
-    <aside className="hidden max-w-md flex-1 flex-col justify-center gap-6 py-10 lg:flex" aria-label={t(lang, 'side.how')}>
+    <aside className="hidden max-w-md flex-1 flex-col gap-5 self-start py-8 lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:overflow-y-auto" aria-label={t(lang, 'side.how')}>
       <div className="flex items-center gap-3 text-navy-900">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-brand-100">
           <ShieldIcon size={28} />
@@ -18,11 +18,11 @@ export function SidePanel({ lang }: { lang: Lang }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-white p-4 shadow-card">
           <p className="text-2xl font-bold text-navy-900">24 lakh+</p>
-          <p className="text-sm text-slate-700">financial-fraud complaints in 2025 (≈6,600 a day)</p>
+          <p className="text-sm text-slate-700">{t(lang, 'side.stat1')}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-card">
           <p className="text-2xl font-bold text-ok-700">₹11,158 cr</p>
-          <p className="text-sm text-slate-700">saved through 1930 by fast reporting (till June 2026)</p>
+          <p className="text-sm text-slate-700">{t(lang, 'side.stat2')}</p>
         </div>
       </div>
       <div>

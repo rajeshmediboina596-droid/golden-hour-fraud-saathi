@@ -37,11 +37,22 @@ function display(key: EditKey, f: Fields, lang: Lang): string | undefined {
   }
 }
 
-/** Turn a typed correction into a field value, reusing the same parser as voice. */
-export function parseEdit(key: EditKey, raw: string): Partial<Fields> | null {
+const REQUIRED_EDIT: EditKey[] = ['amount', 'bank', 'time'];
+
+export type EditResult = { patch: Partial<Fields> } | { error: 'edit.invalid' | 'edit.secret' | 'edit.required' };
+
+/** Turn a typed correction into a field value (same parser as voice), or say why it can't be used. */
+export function parseEdit(key: EditKey, raw: string): EditResult {
   const v = raw.trim();
-  if (!v) return { [key]: null } as unknown as Partial<Fields>;
-  if (maskSensitive(v).count > 0) return null; // never accept an OTP / card number
+  if (!v) return REQUIRED_EDIT.includes(key) ? { error: 'edit.required' } : { patch: { [key]: null } as unknown as Partial<Fields> };
+  // never accept an OTP / card number (a UTR or phone is long enough not to look like one)
+  if (key !== 'utr' && key !== 'fraudsterPhone' && maskSensitive(v).count > 0) return { error: 'edit.secret' };
+  if ((key === 'utr' || key === 'fraudsterPhone') && /^\s*\d{4,7}\s*$/.test(v)) return { error: 'edit.secret' };
+  const patch = parseValue(key, v);
+  return patch ? { patch } : { error: 'edit.invalid' };
+}
+
+function parseValue(key: EditKey, v: string): Partial<Fields> | null {
   switch (key) {
     case 'amount': {
       const a = extract(v, { expect: 'amount' }).fields.amount ?? Number(v.replace(/[^\d.]/g, ''));
@@ -60,8 +71,10 @@ export function parseEdit(key: EditKey, raw: string): Partial<Fields> | null {
     case 'fraudsterUpi':
       return isValidUpi(v) ? { fraudsterUpi: v.toLowerCase() } : null;
     case 'utr': {
-      const u = v.replace(/\s+/g, '').toUpperCase();
-      return /^[A-Z0-9]{6,22}$/.test(u) ? { utr: u } : null;
+      const u = v.replace(/[\s-]+/g, '').toUpperCase();
+      // a UTR is 12 digits, or a 9-22 character reference; never a 16-digit card that passes the checksum
+      if (!/^[A-Z0-9]{9,22}$/.test(u) || (/^\d{13,19}$/.test(u) && maskSensitive(u).count > 0)) return null;
+      return { utr: u };
     }
     case 'accountLast4': {
       const d = v.replace(/\D/g, '');
@@ -80,18 +93,18 @@ interface Props {
 export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
   const [editing, setEditing] = useState<EditKey | null>(null);
   const [draft, setDraft] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<StrKey | null>(null);
 
   const save = () => {
     if (!editing) return;
-    const patch = parseEdit(editing, draft);
-    if (!patch) {
-      setError(true);
+    const r = parseEdit(editing, draft);
+    if ('error' in r) {
+      setError(r.error);
       return;
     }
-    onEdit(patch);
+    onEdit(r.patch);
     setEditing(null);
-    setError(false);
+    setError(null);
   };
 
   return (
@@ -104,9 +117,8 @@ export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
         {ROWS.map(({ key, label }) => {
           const value = display(key, fields, lang);
           const isEditing = editing === key;
-          if (!value && !isEditing && (key === 'accountLast4' || (key === 'fraudsterUpi' && fields.fraudsterPhone) || (key === 'fraudsterPhone' && fields.fraudsterUpi))) {
-            return null;
-          }
+          // account last-4 is only shown when known; both fraudster rows always show so either can be added
+          if (!value && !isEditing && key === 'accountLast4') return null;
           return (
             <div key={key} className="py-2" data-testid={`row-${key}`}>
               <dt className="text-sm font-semibold text-slate-700">{t(lang, label)}</dt>
@@ -147,25 +159,32 @@ export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
                     <button type="submit" data-testid={`save-${key}`} className="min-h-[44px] rounded-xl bg-brand-600 px-4 font-semibold text-white">
                       {t(lang, 'btn.save')}
                     </button>
-                    <button type="button" onClick={() => setEditing(null)} className="min-h-[44px] rounded-xl px-3 font-semibold text-slate-700 hover:bg-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(null);
+                        setError(null);
+                      }}
+                      className="min-h-[44px] rounded-xl px-3 font-semibold text-slate-700 hover:bg-slate-100"
+                    >
                       {t(lang, 'btn.cancel')}
                     </button>
                   </form>
                   {error && (
-                    <p role="alert" className="mt-1 text-sm text-danger-700">
-                      {t(lang, 'a.notFound')}
+                    <p role="alert" className="mt-1 text-sm text-danger-700" data-testid="edit-error">
+                      {t(lang, error)}
                     </p>
                   )}
                 </dd>
               ) : (
                 <dd className="flex items-center justify-between gap-2">
-                  <span className={`break-all text-base font-semibold ${value ? 'text-navy-900' : 'text-warn-700'}`}>{value ?? t(lang, 'result.notGiven')}</span>
+                  <span className={`min-w-0 text-base font-semibold [overflow-wrap:anywhere] ${value ? 'text-navy-900' : 'text-warn-700'}`}>{value ?? t(lang, 'result.notGiven')}</span>
                   <button
                     type="button"
                     data-testid={`edit-btn-${key}`}
                     onClick={() => {
                       setEditing(key);
-                      setError(false);
+                      setError(null);
                       setDraft(key === 'fraudType' ? (fields.fraudType ?? '') : key === 'amount' ? String(fields.amount ?? '') : key === 'time' ? (fields.time?.label ?? '') : key === 'bank' ? (fields.bank ? bankName(fields.bank) : '') : String(fields[key] ?? ''));
                     }}
                     aria-label={`${t(lang, 'btn.edit')}: ${t(lang, label)}`}
@@ -181,14 +200,14 @@ export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
       </dl>
       {complaint.lines.some((l) => l.missing) && <p className="mt-2 text-sm text-warn-700">{t(lang, 'result.missingWarn')}</p>}
       <details className="mt-3 rounded-xl bg-slate-50 p-3">
-        <summary className="cursor-pointer text-[15px] font-semibold text-navy-900">{t(lang, 'result.complaintText')}</summary>
+        <summary className="min-h-[44px] cursor-pointer py-2.5 text-[15px] font-semibold text-navy-900">{t(lang, 'result.complaintText')}</summary>
         <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-[15px] leading-relaxed text-slate-700" data-testid="complaint-text">
           {complaint.text}
         </pre>
       </details>
       <div className="mt-3 flex flex-wrap gap-2">
         <CopyButton lang={lang} text={complaint.text} label={t(lang, 'btn.copyComplaint')} testId="copy-complaint" />
-        <ReadAloudButton lang={lang} text={complaint.text} speechLang="en" testId="read-complaint" />
+        <ReadAloudButton lang={lang} text={complaint.text} speechLang="en" label={lang === 'en' ? undefined : t(lang, 'btn.readAloudEn')} testId="read-complaint" />
       </div>
     </section>
   );

@@ -9,6 +9,33 @@ export function groupDigits(s: string, size = 4): string {
   return parts.join(' ');
 }
 
+/**
+ * The time label as the start of an English sentence:
+ *   "Just now (around 3:00 PM)" -> "A few minutes ago (around 3:00 PM)"
+ *   "Yesterday night" -> "Last night", "Today, 2:00 PM" -> "Today at 2:00 PM", "27 Nov 2026" -> "On 27 Nov 2026"
+ */
+export function whenPhrase(label: string | undefined): string {
+  const l = (label ?? '').trim();
+  if (!l) return 'Recently';
+  if (/^just now/i.test(l)) return l.replace(/^just now/i, 'A few minutes ago');
+  if (/^(?:about|within|earlier|a few)\b/i.test(l)) return l[0].toUpperCase() + l.slice(1);
+  const day = /^(today|yesterday)(?:,\s*|\s+)?(.*)$/i.exec(l);
+  if (day) {
+    const [, d, rest] = day;
+    const today = /^today$/i.test(d);
+    if (!rest) return today ? 'Today' : 'Yesterday';
+    if (/^(?:morning|afternoon|evening)$/i.test(rest)) return today ? `This ${rest}` : `Yesterday ${rest}`;
+    if (/^night$/i.test(rest)) return today ? 'Tonight' : 'Last night';
+    return `${today ? 'Today' : 'Yesterday'} at ${rest}`;
+  }
+  return `On ${l}`;
+}
+
+/** Lower-case the first letter for mid-sentence use, keeping acronyms ("KYC", "OTP", "UPI") as they are. */
+export function lowerFirst(s: string): string {
+  return /^[A-Z](?:[a-z]|\s)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+}
+
 export function amountText(f: Fields): string | undefined {
   return f.amount ? formatINR(f.amount) : undefined;
 }

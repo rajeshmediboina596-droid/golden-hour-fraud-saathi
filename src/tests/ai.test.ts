@@ -8,7 +8,16 @@ describe('aiToFields', () => {
   it('keeps only well-formed values', () => {
     expect(
       aiToFields({ amount: '₹24,999', bank: 'state bank of india', timeLabel: 'just now', fraudType: 'otp_shared', fraudsterPhone: '+91 98765 43210', fraudsterUpi: 'Fraud@YBL', utr: '633112345678' }),
-    ).toEqual({ amount: 24999, bank: 'SBI', time: { label: 'just now' }, fraudType: 'otp_shared', fraudsterPhone: '9876543210', fraudsterUpi: 'fraud@ybl', utr: '633112345678' });
+    ).toEqual({
+      amount: 24999,
+      bank: 'SBI',
+      // the LLM's phrase goes through the same time parser, so it gets the clock time like a spoken "just now"
+      time: { label: expect.stringMatching(/^Just now \(around \d{1,2}:\d{2} [AP]M\)$/), iso: expect.any(String) },
+      fraudType: 'otp_shared',
+      fraudsterPhone: '9876543210',
+      fraudsterUpi: 'fraud@ybl',
+      utr: '633112345678',
+    });
     expect(aiToFields({ amount: -5, fraudType: 'made_up', fraudsterPhone: '12345', fraudsterUpi: 'nope', utr: 'abc' })).toEqual({});
     expect(aiToFields(null)).toEqual({});
   });

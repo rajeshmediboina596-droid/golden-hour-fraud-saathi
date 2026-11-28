@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
-import { chatSystem, chatUserPrompt, cleanReply, createApp, readChatBody, scrub } from './index';
+import { chatSystem, chatUserPrompt, cleanFields, cleanReply, createApp, readChatBody, scrub } from './index';
 
 let server: Server;
 let base = '';
@@ -37,6 +37,41 @@ describe('server with no API key', () => {
   });
   it('scrubs OTPs and card numbers before anything could leave the server', () => {
     expect(scrub('otp 123456 and card 4111 1111 1111 1111, utr 633112345678')).toBe('otp •••••• and card ••••••, utr 633112345678');
+  });
+  it('scrubs Indian-script digits, number-before-keyword and "code", but not "pinned"', () => {
+    expect(scrub('ओटीपी ४८२९१३ बताया')).toBe('ओटीपी •••••• बताया');
+    expect(scrub('482913 OTP tha')).toBe('•••••• OTP tha');
+    expect(scrub('code 482913 aaya')).toBe('code •••••• aaya');
+    expect(scrub('OTP 4 8 2 9 1 3')).toBe('OTP ••••••');
+    expect(scrub('OTP four eight two nine one three bataya')).toBe('OTP •••••• bataya');
+    expect(scrub('otp bataya ek do teen chaar')).toBe('otp bataya ••••••');
+    expect(scrub('pinned 5000 rupees')).toBe('pinned 5000 rupees');
+  });
+  it('whitelists and scrubs LLM fields', () => {
+    expect(cleanFields({ amount: 5000, timeLabel: 'otp 482913 diya', bank: 'SBI', extra: 'x', utr: 42 })).toEqual({
+      amount: 5000,
+      bank: 'SBI',
+      timeLabel: null,
+      fraudType: null,
+      fraudsterPhone: null,
+      fraudsterUpi: null,
+      utr: 42,
+    });
+    expect(cleanFields(null)).toEqual({});
+    expect(cleanFields({ amount: Number.NaN }).amount).toBeNull();
+  });
+  it('answers malformed or oversized JSON with a small JSON error, no stack trace', async () => {
+    for (const [body, status] of [
+      ['{bad', 400],
+      ['x'.repeat(20_000), 413],
+      [JSON.stringify({ text: 'x'.repeat(20_000) }), 413],
+    ] as const) {
+      const r = await fetch(`${base}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+      expect(r.status).toBe(status);
+      expect(r.headers.get('content-type')).toContain('application/json');
+      const text = await r.text();
+      expect(text).not.toMatch(/at |node_modules|\\|\//);
+    }
   });
 });
 

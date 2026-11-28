@@ -94,7 +94,9 @@ describe('flow state machine', () => {
     expect(s.phase).toBe('review');
     s = reducer(s, say('galat, 30,000 the'));
     expect(s.fields.amount).toBe(30000);
-    expect(lastAssistant(s)?.key).toBe('a.updated');
+    // the correction is echoed back with the new value
+    expect(lastAssistant(s)?.key).toBe('a.changed');
+    expect(lastAssistant(s)?.params).toEqual({ field: 'fields.amount', value: '₹30,000' });
     s = reducer(s, say('hmm'));
     expect(lastAssistant(s)?.key).toBe('a.notFoundReview');
   });

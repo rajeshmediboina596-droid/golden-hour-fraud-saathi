@@ -74,7 +74,7 @@ Browser (Preact via React-compat, TypeScript, Tailwind)
  │    normalize → mask secrets → SMS? → UPI → UTR → phone → account → time → bank → fraud type → amount
  ├─ src/lib/flow.ts    pure state machine: idle → listening → extracting → asking(field) → sms_optional → review → result
  ├─ src/lib/generate/  complaint, 1930 call script (4 languages), bank letter
- └─ localStorage       language, finished complaint, ack number, checklist
+ └─ localStorage       language, conversation / complaint, ack number, checklist
 
 Node / Express (server/index.ts), single container on :8080
  ├─ static files (gzip, immutable asset caching)
@@ -112,9 +112,9 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | 121 passing (54 utterances + 12 SMS formats asserted field by field) |
+| Unit tests | `npm test` | 202 passing (54 utterances + 12 SMS formats asserted field by field, plus a regression suite for OTP masking, amount/time edge cases, skip phrases, credit SMS and server hardening) |
 | Coverage (`src/lib`) | `npm run coverage` | ~98% lines (threshold 90%) |
-| E2E (Chromium) | `npm run e2e` | 26 passing: text-size control, offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, mic denied, no-mic browser, 360/768/1280 px |
+| E2E (Chromium) | `npm run e2e` | 55 passing: text-size control, offline after first visit, Hindi/Telugu/Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists after reload, conversation survives reload, start-over clears the old ack, mic denied then retried, no-mic browser, credit SMS, result-screen edits, 360/768/1280 px, every language at 360px and 1.5x text |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
 | Lighthouse (mobile) | see `docs/definition-of-done.md` | Performance 82–87 (median 85, 5 runs), Accessibility 100, Best practices 100, SEO 100 |
 | Docker | `docker compose up --build` on a clean clone, no `.env` | healthy; `/api/health` ok; `/api/extract` → "AI key not set" |

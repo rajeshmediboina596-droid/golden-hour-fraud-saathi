@@ -15,6 +15,8 @@ interface Props {
   micSupported: boolean;
   micError?: MicError;
   partial: string;
+  draft: string;
+  setDraft: (v: string) => void;
   typingOpen: boolean;
   setTypingOpen: (v: boolean) => void;
   demo: boolean;
@@ -60,14 +62,16 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
 export function ComposerDock(props: Props) {
   const { lang, flow, micState, micSupported, micError, partial, typingOpen, setTypingOpen, demo, size = 'md', tone = 'light' } = props;
   const dark = tone === 'dark';
-  const [text, setText] = useState('');
+  // the draft lives in App: the dock remounts when the home screen turns into the chat
+  const { draft: text, setDraft: setText } = props;
   const [sms, setSms] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const showTyping = typingOpen || !micSupported || micError === 'not-allowed' || micError === 'unsupported';
   const asking = ['asking', 'sms_optional', 'listening', 'extracting'].includes(flow.phase) ? flow.asking : undefined;
   const errKey = micErrorKey(micError) ?? (!micSupported ? 'mic.unsupported' : undefined);
   const busy = micState === 'processing' || demo;
-  const micUsable = micSupported && micError !== 'not-allowed';
+  // after a denial the mic stays on screen (as "try again"), so someone who then allows access isn't stuck typing
+  const micUsable = micSupported;
   const home = size === 'lg';
 
   useEffect(() => {
@@ -83,8 +87,9 @@ export function ComposerDock(props: Props) {
 
   const now = new Date();
   const skippable = asking === 'fraudsterId' || asking === 'utr' || asking === 'fraudType';
-  const micLabel = micState === 'listening' ? t(lang, 'mic.stop') : t(lang, 'mic.start');
-  const micCaption = micState === 'listening' ? t(lang, 'mic.listening') : micState === 'processing' ? t(lang, 'mic.processing') : t(lang, 'mic.tap');
+  const micLabel = micState === 'listening' ? t(lang, 'mic.stop') : micError === 'not-allowed' ? t(lang, 'mic.retry') : t(lang, 'mic.start');
+  const micCaption =
+    micState === 'listening' ? t(lang, 'mic.listening') : micState === 'processing' ? t(lang, 'mic.processing') : micError === 'not-allowed' ? t(lang, 'mic.retry') : t(lang, 'mic.tap');
 
   const timeChips: Array<[StrKey, Fields['time']]> = [
     ['chip.justNow', { label: `Just now (around ${fmtClock(now)})`, iso: now.toISOString() }],
@@ -93,7 +98,7 @@ export function ComposerDock(props: Props) {
     ['chip.yesterday', { label: 'Yesterday' }],
   ];
 
-  const typingForm = showTyping && (
+  const typingForm = showTyping && asking !== 'utr' && (
     <form onSubmit={submit} className="flex items-center gap-2" data-testid="text-form">
       <label htmlFor="text-input" className="sr-only">
         {t(lang, 'input.label')}
@@ -121,7 +126,7 @@ export function ComposerDock(props: Props) {
     </form>
   );
 
-  const typeToggle = micUsable && (
+  const typeToggle = micUsable && asking !== 'utr' && (
     <button
       type="button"
       onClick={() => setTypingOpen(!typingOpen)}
@@ -226,7 +231,7 @@ export function ComposerDock(props: Props) {
             value={sms}
             onChange={(e) => setSms(e.target.value)}
             placeholder={t(lang, 'sms.placeholder')}
-            rows={3}
+            rows={2}
             className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
           <div className="mt-2 flex items-center justify-between gap-3">

@@ -9,7 +9,9 @@ export interface Found<T> {
 
 export function findUpi(text: string): Found<string> | undefined {
   for (const m of text.matchAll(UPI_RE)) {
-    return { value: `${m[1]}@${m[2]}`.toLowerCase(), raw: m[0] };
+    // Federal / some SMS glue the reference on: "UPI-412345678901-fraud@ybl" is fraud@ybl
+    const local = m[1].replace(/^(?:upi|imps|ref)?[-/]?\d{9,}[-/]/i, '');
+    return { value: `${local}@${m[2]}`.toLowerCase(), raw: m[0] };
   }
   return undefined;
 }

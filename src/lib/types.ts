@@ -72,4 +72,6 @@ export interface ExtractResult {
   maskedCount: number;
   /** True when the input looked like a bank debit SMS */
   isSms: boolean;
+  /** True when the input is a bank SMS about money RECEIVED (nothing is taken from it) */
+  isCredit?: boolean;
 }

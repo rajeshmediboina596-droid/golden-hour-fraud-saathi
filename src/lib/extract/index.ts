@@ -16,6 +16,16 @@ export interface ExtractOptions {
   expect?: AskField;
 }
 
+const CORRECTION =
+  /(?<![\p{L}])(?:no|nahi|nahin|nai|galat|actually|wrong|sorry|not|correction|matlab|asal mein|नहीं|गलत|ग़लत|kaadu|కాదు|tappu|తప్పు|alla|ಅಲ್ಲ|tappu|ತಪ್ಪು)(?![\p{L}])/iu;
+
+const CREDIT_WORD = /(?:credited|received|deposited|credit alert|(?<![\p{L}])cr\.?(?=\s))/iu;
+const DEBIT_ANY = /(?:debit|sent|paid|withdrawn|spent|deducted|transferred|(?<![\p{L}])dr\.?(?=\s)|kat|gaye|gaya|lost|poyindi|hogide)/iu;
+
+export function isCreditSms(text: string): boolean {
+  return CREDIT_WORD.test(text) && !DEBIT_ANY.test(text) && /(?:rs\.?|inr|₹)\s*[:.]?\s*\d/i.test(text) && /(?:a\/c|acct|upi|ref|vpa|imps|neft|[x*]{2,}\d)/i.test(text);
+}
+
 function blank(text: string, raw: string | undefined): string {
   if (!raw) return text;
   return text.replace(raw, ' '.repeat(raw.length));
@@ -29,10 +39,13 @@ function blank(text: string, raw: string | undefined): string {
 export function extract(input: string, opts: ExtractOptions = {}): ExtractResult {
   const now = opts.now ?? new Date();
   const expect = opts.expect;
-  const normalized = normalize(input);
+  // A story plus a pasted SMS is well under 2,000 characters; the cap keeps a stray huge paste fast.
+  const normalized = normalize(input.slice(0, 2000));
   const { text: safeText, count: maskedCount } = maskSensitive(normalized);
   const isSms = looksLikeSms(safeText);
   const fields: Fields = {};
+  // "Rs.5000 credited to your A/c ... from VPA x@ybl" is money received: its UPI is the sender, not a loss
+  if (!isSms && isCreditSms(safeText)) return { fields, safeText, maskedCount, isSms: false, isCredit: true };
 
   let work = safeText.split(MASK).join(' ');
 
@@ -85,7 +98,10 @@ export function extract(input: string, opts: ExtractOptions = {}): ExtractResult
     }
   }
 
-  const amount = findAmount(work, { expected: expect === 'amount' });
+  // While answering another question, a stray number only replaces the amount if it is clearly money or
+  // the person is correcting themselves ("no, it was 25,000").
+  const strict = expect !== undefined && expect !== 'amount' && !isSms && !CORRECTION.test(safeText);
+  const amount = findAmount(work, { expected: expect === 'amount', strict });
   if (amount) fields.amount = amount;
 
   if (isSms) {

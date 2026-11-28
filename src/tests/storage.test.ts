@@ -59,9 +59,14 @@ describe('storage (localStorage only)', () => {
     expect(storage.loadScale()).toBe(1);
   });
 
-  it('saves only finished complaints and restores them', () => {
+  it('saves started conversations (normalising transient phases) and restores them', () => {
+    expect(storage.saveFlow(initialState)).toBe(false);
     let s = reducer(initialState, { type: 'USER_INPUT', text: 'Abhi SBI se call aaya, 24,999 kat gaye', now: NOW });
-    expect(storage.saveFlow(s)).toBe(false);
+    expect(storage.saveFlow(s)).toBe(true);
+    expect(storage.loadFlow()?.phase).toBe(s.phase);
+    const listening = reducer(s, { type: 'START_LISTENING' });
+    expect(storage.saveFlow(listening)).toBe(true);
+    expect(storage.loadFlow()?.phase).toBe(s.phase);
     s = reducer(reducer(reducer(s, { type: 'SKIP' }), { type: 'SKIP' }), { type: 'CONFIRM' });
     expect(s.phase).toBe('result');
     expect(storage.saveFlow(s)).toBe(true);

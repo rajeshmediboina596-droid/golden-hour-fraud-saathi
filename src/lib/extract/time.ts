@@ -28,7 +28,7 @@ const HALF_HOUR_RE = /(?:half an hour|half hour|aadha ghanta|adha ghanta|आध�
 
 const DAY_WORDS: Array<[RegExp, number]> = [
   [/(?<![\p{L}])(?:day before yesterday|parso|parson|परसों|monna|మొన్న|monne|ಮೊನ್ನೆ)(?![\p{L}])/iu, -2],
-  [/(?<![\p{L}])(?:yesterday|kal|कल|ninna|నిన్న|ninne|ನಿನ್ನೆ)(?![\p{L}])/iu, -1],
+  [/(?<![\p{L}])(?:yesterday|last(?=\s+(?:night|evening))|kal|कल|ninna|నిన్న|ninne|ನಿನ್ನೆ)(?![\p{L}])/iu, -1],
   [/(?<![\p{L}])(?:today|aaj|आज|ee roju|eeroju|ఈరోజు|ఈ రోజు|indu|ಇಂದು|ivattu|ಇವತ್ತು)(?![\p{L}])/iu, 0],
 ];
 
@@ -42,6 +42,15 @@ const PART_WORDS: Array<[RegExp, Part]> = [
 
 const CLOCK_RE =
   /(?<![\d,.])(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*(a\.?m\.?|p\.?m\.?|baje|बजे|o'?clock|గంటలకు|గంటకు|ಗಂಟೆಗೆ)?(?![\d,]|\.\d)/giu;
+
+/** "kal raat 10 hazaar kat gaye": a number followed by a money word is an amount, not a clock time */
+const MONEY_NEXT =
+  /^\s*(?:hazaa?r|hajaa?r|thousand|k\b|lakh|lac|laakh|crore|karod|sau|hundred|rs\b|rupees?|rupay|rupaye|₹|हज़ार|हजार|लाख|सौ|रुपये|రూపాయ|వేల|వేలు|లక్ష|వంద|ಸಾವಿರ|ಲಕ್ಷ|ನೂರು|ರೂ|vela|velu|saavira|savira|laksha)/iu;
+/** "2 din pehle", "3 days ago", "రెండు రోజుల క్రితం" */
+const DAYS_AGO_RE = new RegExp(
+  `(?<![\\p{L}\\p{M}\\d])${NUM}\\s*(?:din|dino|days?|दिन|రోజుల|రోజులు|రోజు|ದಿನ(?:ಗಳ)?)\\s*(?:pehle|pahle|ago|back|before|पहले|క్రితం|ಹಿಂದೆ|kritam|hinde)`,
+  'iu',
+);
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DATE_NUM_RE = /(?<![\d.,])(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?(?![\d/])/;
@@ -137,10 +146,20 @@ export function findTime(text: string, now: Date = new Date(), loose = false): T
     explicitDate = new Date(fullYear(num[3], now), Number(num[2]) - 1, Number(num[1]));
     raws.push(num[0]);
   }
+  // a fraud is in the past: "31/12" said on 28 Nov means last 31 Dec
+  const yearGiven = mon ? mon[3] : num?.[3];
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (explicitDate && !yearGiven && explicitDate.getTime() > todayStart) explicitDate.setFullYear(explicitDate.getFullYear() - 1);
 
   // 3. Day words + part of day
   let dayOffset: number | undefined;
-  for (const [re, off] of DAY_WORDS) {
+  const ago = DAYS_AGO_RE.exec(text);
+  const agoN = ago ? relativeAmount(ago[1]) : null;
+  if (ago && agoN !== null && agoN >= 1 && agoN <= 60) {
+    dayOffset = -Math.round(agoN);
+    raws.push(ago[0]);
+  }
+  for (const [re, off] of dayOffset === undefined ? DAY_WORDS : []) {
     const m = re.exec(text);
     if (m) {
       dayOffset = off;
@@ -169,6 +188,7 @@ export function findTime(text: string, now: Date = new Date(), loose = false): T
     const marker = m[3]?.toLowerCase();
     // a bare number is only a time when the user was asked "when?" (loose) or a part of day is given
     if (!hasColon && !marker && !(loose || part || dayOffset !== undefined)) continue;
+    if (!hasColon && !marker && MONEY_NEXT.test(textNoDate.slice(m.index! + m[0].length, m.index! + m[0].length + 16))) continue;
     if (m[2] !== undefined && !hasColon && !marker) continue; // "1.5" is not a time
     if (h > 23 || (m[2] !== undefined && Number(m[2]) > 59)) continue;
     if (!hasColon && !marker && h > 12) continue;

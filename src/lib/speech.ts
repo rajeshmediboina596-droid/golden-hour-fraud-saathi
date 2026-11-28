@@ -99,7 +99,8 @@ export function listen(opts: ListenOptions): Listening | undefined {
   let silence: ReturnType<typeof setTimeout> | undefined;
   const silenceMs = opts.silenceMs ?? 3500;
 
-  const armSilence = (): void => {
+  /** a panicked or elderly speaker often needs a few seconds to start: wait longer before the first word */
+  const armSilence = (first = false): void => {
     if (silence) clearTimeout(silence);
     silence = setTimeout(() => {
       try {
@@ -107,7 +108,7 @@ export function listen(opts: ListenOptions): Listening | undefined {
       } catch {
         /* already stopped */
       }
-    }, silenceMs);
+    }, first ? Math.max(silenceMs, 8000) : silenceMs);
   };
 
   rec.onresult = (e) => {
@@ -137,7 +138,7 @@ export function listen(opts: ListenOptions): Listening | undefined {
 
   try {
     rec.start();
-    armSilence();
+    armSilence(true);
   } catch {
     opts.onError('other');
     return undefined;

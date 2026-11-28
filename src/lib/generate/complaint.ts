@@ -2,7 +2,7 @@ import { bankName, formatINR, formatPhone } from '../extract';
 import { scrubOutput } from '../extract/mask';
 import { fmtDate } from '../extract/time';
 import type { Fields } from '../types';
-import { amountText, bankText, fraudTypeText, fraudsterText } from './format';
+import { amountText, bankText, fraudTypeText, fraudsterText, whenPhrase } from './format';
 
 export interface ComplaintLine {
   label: string;
@@ -19,8 +19,9 @@ export interface Complaint {
 const NOT_GIVEN = 'Not available (will share if found)';
 
 function describe(f: Fields): string {
-  const when = f.time?.label ? f.time.label.replace(/^Just now/, 'A few minutes ago') : 'Recently';
+  const when = whenPhrase(f.time?.label);
   const bank = f.bank ? bankName(f.bank) : 'my bank';
+  const account = f.bank ? `my ${bankName(f.bank)} account` : 'my bank account';
   const amt = f.amount ? formatINR(f.amount) : 'money';
   const to = f.fraudsterUpi ? ` to UPI ID ${f.fraudsterUpi}` : f.payeeName ? ` to ${f.payeeName}` : '';
   const ref = f.utr ? ` (UTR/Ref ${f.utr})` : '';
@@ -39,7 +40,7 @@ function describe(f: Fields): string {
   };
   const start = how[f.fraudType ?? 'other'];
   const otp = f.fraudType !== 'otp_shared' && f.fraudTags?.includes('otp_shared') ? ', including an OTP' : '';
-  return `${when}, ${start}${otp}. After this, ${amt} was debited from my ${bank} account${f.accountLast4 ? ` ending ${f.accountLast4}` : ''}${to}${ref} without my authorisation. I request that the amount be frozen / put on hold in the beneficiary account and returned to me, and that action be taken against the fraudster.`;
+  return `${when}, ${start}${otp}. After this, ${amt} was debited from ${account}${f.accountLast4 ? ` ending ${f.accountLast4}` : ''}${to}${ref} without my authorisation. I request that the amount be frozen / put on hold in the beneficiary account and returned to me, and that action be taken against the fraudster.`;
 }
 
 export function generateComplaint(f: Fields, now: Date = new Date()): Complaint {
@@ -51,7 +52,7 @@ export function generateComplaint(f: Fields, now: Date = new Date()): Complaint 
     { label: 'Transaction reference (UTR / RRN)', value: f.utr ?? '' },
     { label: "Fraudster's phone / UPI ID", value: fraudsterText(f) ?? '' },
     ...(f.payeeName ? [{ label: 'Beneficiary name (as per bank SMS)', value: f.payeeName }] : []),
-  ].map((l) => ({ ...l, missing: !l.value, value: l.value || NOT_GIVEN }));
+  ].map((l) => ({ ...l, missing: !l.value, value: l.value ? scrubOutput(l.value) : NOT_GIVEN }));
 
   const description = describe(f);
   const text = scrubOutput(

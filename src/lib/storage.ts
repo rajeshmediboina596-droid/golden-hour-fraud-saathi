@@ -107,10 +107,17 @@ export function loadScale(): number {
 
 export const saveScale = (v: number): boolean => write(KEYS.scale, String(v));
 
-/** Only a finished complaint (result screen) is persisted, so a reload brings the victim back to it. */
+const TRANSIENT = new Set(['listening', 'extracting']);
+
+/**
+ * Any started conversation is persisted (on this device only), so an accidental reload, a phone call
+ * or Android discarding the tab never makes a panicked victim start again. Transient phases
+ * (mic open, parsing) are saved as the phase they return to.
+ */
 export function saveFlow(state: FlowState): boolean {
-  if (state.phase !== 'result') return false;
-  return write(KEYS.state, JSON.stringify({ v: 1, state }));
+  if (state.messages.length === 0) return false;
+  const stable: FlowState = TRANSIENT.has(state.phase) ? { ...state, phase: state.resume } : state;
+  return write(KEYS.state, JSON.stringify({ v: 1, state: stable }));
 }
 
 export function loadFlow(): FlowState | undefined {
@@ -118,14 +125,22 @@ export function loadFlow(): FlowState | undefined {
     const raw = read(KEYS.state);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as { v?: number; state?: FlowState };
-    if (parsed.v !== 1 || !parsed.state || typeof parsed.state !== 'object' || !Array.isArray(parsed.state.messages)) return undefined;
-    return parsed.state;
+    const s = parsed.state;
+    if (parsed.v !== 1 || !s || typeof s !== 'object' || !Array.isArray(s.messages) || typeof s.fields !== 'object' || !s.fields) return undefined;
+    if (s.messages.length === 0) return undefined;
+    const phase = TRANSIENT.has(s.phase) ? s.resume : s.phase;
+    return { ...s, phase, skipped: Array.isArray(s.skipped) ? s.skipped : [], lastFilled: [] };
   } catch {
     return undefined;
   }
 }
 
+/** Forgets the current complaint and everything tied to it (ack number, follow-up ticks). */
+export function clearComplaint(): void {
+  for (const k of [KEYS.ack, KEYS.state, KEYS.steps]) remove(k);
+}
+
 /** Deletes everything personal. Language and sound preferences are kept. */
 export function clearAll(): void {
-  for (const k of [KEYS.ack, KEYS.state, KEYS.steps]) remove(k);
+  clearComplaint();
 }

@@ -27,6 +27,9 @@
   html {
     font-size: 18px;
     -webkit-text-size-adjust: 100%;
+    /* keyboard focus never lands under the sticky header or the sticky bottom bar / dock (WCAG 2.4.11) */
+    scroll-padding-top: 88px;
+    scroll-padding-bottom: 120px;
   }
   body {
     @apply bg-[#EEF2FF] font-sans text-slate-700 antialiased;

@@ -2,7 +2,7 @@ import { bankShort, formatINR, formatPhone } from '../extract';
 import { scrubOutput } from '../extract/mask';
 import { fraudLabel, localizeTime } from '../i18n';
 import type { Fields, Lang } from '../types';
-import { groupDigits } from './format';
+import { groupDigits, lowerFirst, whenPhrase } from './format';
 
 /**
  * "Say this when they answer": short lines for the 1930 call in the victim's own language.
@@ -26,7 +26,7 @@ const TEMPLATES: Record<Lang, Template> = {
   en: (p) => [
     'Hello, I want to report a financial fraud that just happened.',
     p.amount && `${p.amount} was taken from my ${p.bank ?? 'bank'} account${p.last4 ? ` ending ${p.last4}` : ''}.`,
-    p.time && `It happened ${p.time.toLowerCase().startsWith('just now') ? p.time.toLowerCase() : `on/at: ${p.time}`}.`,
+    p.time && `It happened ${lowerFirst(whenPhrase(p.time))}.`,
     p.type && `Type of fraud: ${p.type}.`,
     p.utr && `The UTR / transaction reference number is ${p.utr}.`,
     p.phone && `The fraudster called from ${p.phone}.`,

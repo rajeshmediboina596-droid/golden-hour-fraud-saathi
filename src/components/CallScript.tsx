@@ -19,7 +19,7 @@ export function CallScript({ lang, lines }: { lang: Lang; lines: string[] }) {
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden>
               {i + 1}
             </span>
-            <span>{l}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{l}</span>
           </li>
         ))}
       </ol>

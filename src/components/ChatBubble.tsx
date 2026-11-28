@@ -1,12 +1,15 @@
 import type { ChatMessage } from '../lib/flow';
-import { t } from '../lib/i18n';
+import { t, type StrKey } from '../lib/i18n';
 import type { Lang } from '../lib/types';
 import { AlertIcon, ShieldIcon, SpeakerIcon } from './Icons';
 
 export function messageText(m: ChatMessage, lang: Lang): string {
   // LLM replies are shown in the language they were written in; after a language switch, the i18n line
   if (m.text && m.aiLang && (m.aiLang === lang || !m.key)) return m.text;
-  return m.key ? t(lang, m.key, m.params) : (m.text ?? '');
+  if (!m.key) return m.text ?? '';
+  // a `field` param holds an i18n key ("fields.amount") so it follows the language too
+  const params = m.params?.field ? { ...m.params, field: t(lang, m.params.field as StrKey) } : m.params;
+  return t(lang, m.key, params);
 }
 
 interface Props {

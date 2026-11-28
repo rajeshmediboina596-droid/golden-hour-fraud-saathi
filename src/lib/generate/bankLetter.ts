@@ -2,14 +2,14 @@ import { bankName } from '../extract';
 import { scrubOutput } from '../extract/mask';
 import { fmtDate } from '../extract/time';
 import type { Fields } from '../types';
-import { amountText, fraudTypeText, fraudsterText } from './format';
+import { amountText, fraudTypeText, fraudsterText, lowerFirst, whenPhrase } from './format';
 
 /** English letter for the bank branch / grievance email: block channels, raise dispute, request lien. */
 export function generateBankLetter(f: Fields, opts: { ack?: string; now?: Date } = {}): string {
   const now = opts.now ?? new Date();
   const bank = f.bank ? bankName(f.bank) : '[Bank name]';
   const acct = f.accountLast4 ? `[Account number] (ending ${f.accountLast4})` : '[Account number]';
-  const when = f.time?.label ?? '[date and time]';
+  const when = f.time?.label ? whenPhrase(f.time.label) : 'On [date and time]';
   const amount = amountText(f) ?? '[amount]';
   const ref = f.utr ? ` (UTR / Ref. No. ${f.utr})` : '';
   const to = fraudsterText(f);
@@ -29,7 +29,7 @@ export function generateBankLetter(f: Fields, opts: { ack?: string; now?: Date }
       '',
       'Dear Sir / Madam,',
       '',
-      `I hold account ${acct} with your bank. On ${when}, ${amount} was debited from my account${ref}${to ? `, and sent to ${to}` : ''}. I did not authorise this transaction. ${type ? `This was a case of ${type.toLowerCase()}.` : 'This was a fraud.'}`,
+      `I hold account ${acct} with your bank. ${when}, ${amount} was debited from my account${ref}${to ? `, and sent to ${to}` : ''}. I did not authorise this transaction. ${type ? `This was a case of ${lowerFirst(type)}.` : 'This was a fraud.'}`,
       '',
       'I request you to:',
       '1. Immediately block my debit card, UPI and net banking access to prevent further loss.',

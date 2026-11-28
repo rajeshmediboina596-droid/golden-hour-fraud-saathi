@@ -1,4 +1,4 @@
-import { extract, mergeFields } from './extract';
+import { bankShort, extract, formatINR, formatPhone, mergeFields } from './extract';
 import type { AskField, Fields, Lang } from './types';
 import { ASK_ORDER, REQUIRED_FIELDS } from './types';
 import type { StrKey } from './i18n';
@@ -101,12 +101,51 @@ export function nextField(fields: Fields, skipped: AskField[]): AskField | undef
   return ASK_ORDER.find((f) => !isCollected(fields, f) && !skipped.includes(f));
 }
 
-const SKIP_RE =
-  /^(?:skip|no|nope|none|i don'?t (?:have|know)(?: it)?|don'?t (?:have|know)|not sure|no idea|pata nahi|nahi pata|maloom nahi|nahi hai|nahin hai|nahi|mere paas nahi hai|मेरे पास नहीं है|पता नहीं|नहीं पता|मालूम नहीं|नहीं है|नहीं|telidu|teliyadu|ledu|naa daggara ledu|నా దగ్గర లేదు|తెలియదు|లేదు|nanna bali illa|ನನ್ನ ಬಳಿ ಇಲ್ಲ|gottilla|illa|ಗೊತ್ತಿಲ್ಲ|ಇಲ್ಲ)[\s.!।]*$/iu;
+/** A whole answer that is just "no" / "none". */
+const SKIP_WHOLE = /^(?:skip|no|nope|none|nahi|nahin|नहीं|ledu|లేదు|illa|ಇಲ್ಲ)[\s.!।]*$/iu;
+/** "I don't know / have / remember" phrases, anywhere in a short answer ("mere paas SMS nahi hai", "నాకు తెలియదు"). */
+const SKIP_PHRASE = new RegExp(
+  `(?<![\\p{L}\\p{M}])(?:${[
+    'skip(?: it| this)?', "(?:i )?don'?t (?:have|know|remember)", 'do not (?:have|know|remember)', 'no idea', 'not sure', "can'?t (?:find|remember)",
+    'pata nahi', 'pata nahin', 'nahi pata', 'maloom nahi', 'yaad nahi', 'nahi hai', 'nahin hai', 'paas nahi', 'nahi mila', 'nahi pata hai',
+    'पता नहीं', 'नहीं पता', 'मालूम नहीं', 'याद नहीं', 'नहीं है', 'पास नहीं', 'नहीं मिला',
+    'telidu', 'teliyadu', 'teliyadhu', 'gurtu ledu', 'gurthu ledu', 'daggara ledu', 'ledu',
+    'తెలియదు', 'తెలీదు', 'గుర్తు లేదు', 'దగ్గర లేదు', 'లేదు',
+    'gottilla', 'gothilla', 'nenapilla', 'nenpilla', 'bali illa', 'illa',
+    'ಗೊತ್ತಿಲ್ಲ', 'ನೆನಪಿಲ್ಲ', 'ಬಳಿ ಇಲ್ಲ', 'ಇಲ್ಲ',
+  ].join('|')})(?![\\p{L}\\p{M}])`,
+  'iu',
+);
 
 export function isSkipIntent(text: string): boolean {
-  return SKIP_RE.test(text.trim());
+  const t = text.trim();
+  if (SKIP_WHOLE.test(t)) return true;
+  // a number or an ID in the answer means it is a real answer or a correction ("no, it was 25,000")
+  if (/\d|@/.test(t) || t.split(/\s+/).length > 12) return false;
+  return SKIP_PHRASE.test(t);
 }
+
+/** Fields whose change we echo back, with the value shown as-is in every language. */
+const ECHO: Array<[keyof Fields, StrKey, (f: Fields) => string]> = [
+  ['amount', 'fields.amount', (f) => formatINR(f.amount!)],
+  ['bank', 'fields.bank', (f) => bankShort(f.bank!)],
+  ['utr', 'fields.utr', (f) => f.utr!],
+  ['fraudsterPhone', 'fields.phone', (f) => formatPhone(f.fraudsterPhone!)],
+  ['fraudsterUpi', 'fields.upi', (f) => f.fraudsterUpi!],
+];
+
+/** "no, it was 25,000": a value the person already gave was replaced. */
+function correctionOf(before: Fields, after: Fields): Omit<ChatMessage, 'id'> | undefined {
+  for (const [k, label, show] of ECHO) {
+    if (before[k] !== undefined && after[k] !== undefined && before[k] !== after[k]) {
+      return { role: 'assistant', key: 'a.changed', params: { field: label, value: show(after) }, tone: 'success' };
+    }
+  }
+  return undefined;
+}
+
+/** Bank, time and fraud type have tap-able chips; the "not found" line only mentions buttons for those. */
+const notFoundKey = (f: AskField): StrKey => (f === 'utr' ? 'a.noUtr' : f === 'bank' || f === 'time' || f === 'fraudType' ? 'a.notFoundChips' : 'a.notFound');
 
 function push(state: FlowState, msg: Omit<ChatMessage, 'id'>): FlowState {
   return { ...state, messages: [...state.messages, { ...msg, id: state.nextId }], nextId: state.nextId + 1 };
@@ -176,6 +215,10 @@ function handleInput(state: FlowState, text: string, now: Date, ai?: Fields): Fl
     s = push({ ...s, maskedTotal: s.maskedTotal + result.maskedCount }, { role: 'assistant', key: 'a.masked', tone: 'warn' });
   }
 
+  if (result.isCredit) {
+    return push({ ...s, misses: s.misses + 1 }, { role: 'assistant', key: 'a.creditSms', tone: 'warn' });
+  }
+
   const before = s.fields;
   const turn = ai ? mergeFields(aiGaps(before, result.fields, ai), result.fields) : result.fields;
   const merged = mergeFields(before, turn);
@@ -183,8 +226,10 @@ function handleInput(state: FlowState, text: string, now: Date, ai?: Fields): Fl
   const changed = changedBetween(before, merged);
   s = { ...s, fields: merged, lastFilled: filled, skipped: s.skipped.filter((f) => !isCollected(merged, f)) };
 
+  const correction = correctionOf(before, merged);
   if (s.phase === 'review' || s.phase === 'result') {
-    if (changed) s = push(s, { role: 'assistant', key: 'a.updated', tone: 'success' });
+    if (correction) s = push(s, correction);
+    else if (changed) s = push(s, { role: 'assistant', key: 'a.updated', tone: 'success' });
     else s = push(s, { role: 'assistant', key: 'a.notFoundReview' });
     // a correction might also reveal something missing again (unlikely) — stay in review
     return { ...s, phase: s.phase, resume: s.phase };
@@ -193,13 +238,15 @@ function handleInput(state: FlowState, text: string, now: Date, ai?: Fields): Fl
   if (asking && !isCollected(merged, asking)) {
     if (isSkipIntent(trimmed)) return skip(s);
     if (filled.length === 0 && !changed) {
-      s = push({ ...s, misses: s.misses + 1 }, { role: 'assistant', key: asking === 'utr' ? 'a.noUtr' : 'a.notFound', tone: 'warn' });
+      s = push({ ...s, misses: s.misses + 1 }, { role: 'assistant', key: notFoundKey(asking), tone: 'warn' });
       return s;
     }
   }
 
   if (filled.includes('utr') && merged.utr) {
     s = push(s, { role: 'assistant', key: 'a.gotUtr', params: { utr: merged.utr }, tone: 'success' });
+  } else if (correction) {
+    s = push(s, correction);
   } else if (filled.length > 0 || changed) {
     s = push(s, { role: 'assistant', key: s.messages.some((m) => m.key === 'a.noted') ? 'a.ack' : 'a.noted', tone: 'success' });
   }

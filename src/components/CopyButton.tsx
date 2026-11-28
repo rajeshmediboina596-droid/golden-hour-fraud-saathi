@@ -32,8 +32,8 @@ export function CopyButton({ lang, text, label, variant = 'ghost', testId, class
       data-copied={state === 'ok'}
       className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${styles} ${className}`}
     >
-      {state === 'ok' ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
-      <span aria-live="polite">{state === 'ok' ? t(lang, 'btn.copied') : state === 'fail' ? t(lang, 'btn.copyFailed') : (label ?? t(lang, 'btn.copy'))}</span>
+      {state === 'ok' ? <CheckIcon size={18} className="shrink-0" /> : <CopyIcon size={18} className="shrink-0" />}
+      <span aria-live="polite" className="min-w-0 [overflow-wrap:anywhere]">{state === 'ok' ? t(lang, 'btn.copied') : state === 'fail' ? t(lang, 'btn.copyFailed') : (label ?? t(lang, 'btn.copy'))}</span>
     </button>
   );
 }
