@@ -1,5 +1,5 @@
 import { extract, mergeFields } from './extract';
-import type { AskField, Fields } from './types';
+import type { AskField, Fields, Lang } from './types';
 import { ASK_ORDER, REQUIRED_FIELDS } from './types';
 import type { StrKey } from './i18n';
 
@@ -18,9 +18,19 @@ export interface ChatMessage {
   /** i18n key for assistant lines (so a language switch re-renders them) */
   key?: StrKey;
   params?: Record<string, string>;
-  /** literal text (user lines; already masked) */
+  /** literal text (user lines, already masked; or an LLM reply) */
   text?: string;
+  /** language of an LLM reply; on a language switch the i18n `key` is shown instead */
+  aiLang?: Lang;
   tone?: 'info' | 'warn' | 'success';
+}
+
+/** One LLM turn from /api/chat: extra fields plus a natural reply that asks about `next`. */
+export interface AiTurn {
+  fields: Fields;
+  reply?: string;
+  next?: AskField | 'done';
+  lang: Lang;
 }
 
 export interface FlowState {
@@ -42,7 +52,7 @@ export type FlowEvent =
   | { type: 'START_LISTENING' }
   | { type: 'STOP_LISTENING' }
   | { type: 'BEGIN_PROCESSING' }
-  | { type: 'USER_INPUT'; text: string; now?: Date }
+  | { type: 'USER_INPUT'; text: string; now?: Date; ai?: AiTurn }
   | { type: 'SET_FIELD'; field: AskField; value: Partial<Fields>; label: string }
   | { type: 'SKIP'; label?: string }
   | { type: 'CONFIRM' }
@@ -124,7 +134,37 @@ function advance(state: FlowState, opts: { repeat?: boolean } = {}): FlowState {
   return push(next, { role: 'assistant', key: `q.${f}` as StrKey });
 }
 
-function handleInput(state: FlowState, text: string, now: Date): FlowState {
+/** AI values only fill gaps: never override what the user already gave or the parser found this turn. */
+function aiGaps(before: Fields, det: Fields, ai: Fields): Fields {
+  const out: Fields = {};
+  const has = (f: Fields, k: keyof Fields) => f[k] !== undefined;
+  for (const k of Object.keys(ai) as (keyof Fields)[]) {
+    if (k === 'fraudTags' || has(before, k) || has(det, k)) continue;
+    if ((k === 'fraudsterPhone' || k === 'fraudsterUpi') && (before.fraudsterPhone || before.fraudsterUpi)) continue;
+    (out as Record<string, unknown>)[k] = ai[k];
+  }
+  return out;
+}
+
+/**
+ * Swap this turn's canned assistant lines for the LLM reply, but only when the LLM asked about the
+ * same thing the state machine decided to ask next. Safety notes (masked numbers) always stay.
+ */
+function applyAiReply(before: FlowState, after: FlowState, ai: AiTurn): FlowState {
+  const reply = ai.reply?.trim();
+  if (!reply || reply.length > 400) return after;
+  const expected = after.phase === 'review' || after.phase === 'result' ? 'done' : after.asking;
+  if (!ai.next || ai.next !== expected) return after;
+  const fresh = after.messages.slice(before.messages.length);
+  const canned = fresh.filter((m) => m.role === 'assistant' && m.key !== 'a.masked');
+  if (canned.length === 0) return after;
+  const fallback = canned[canned.length - 1];
+  const kept = fresh.filter((m) => !canned.includes(m));
+  const msg: ChatMessage = { id: fallback.id, role: 'assistant', key: fallback.key, params: fallback.params, tone: fallback.tone, text: reply, aiLang: ai.lang };
+  return { ...after, messages: [...before.messages, ...kept, msg] };
+}
+
+function handleInput(state: FlowState, text: string, now: Date, ai?: Fields): FlowState {
   const trimmed = text.trim();
   if (!trimmed) return { ...state, phase: state.resume };
   let s: FlowState = { ...state, phase: state.resume };
@@ -137,7 +177,8 @@ function handleInput(state: FlowState, text: string, now: Date): FlowState {
   }
 
   const before = s.fields;
-  const merged = mergeFields(before, result.fields);
+  const turn = ai ? mergeFields(aiGaps(before, result.fields, ai), result.fields) : result.fields;
+  const merged = mergeFields(before, turn);
   const filled = filledBetween(before, merged);
   const changed = changedBetween(before, merged);
   s = { ...s, fields: merged, lastFilled: filled, skipped: s.skipped.filter((f) => !isCollected(merged, f)) };
@@ -196,8 +237,10 @@ export function reducer(state: FlowState, event: FlowEvent): FlowState {
             phase: 'extracting',
             resume: state.phase === 'listening' || state.phase === 'extracting' ? state.resume : state.phase,
           };
-    case 'USER_INPUT':
-      return handleInput(state, event.text, event.now ?? new Date());
+    case 'USER_INPUT': {
+      const next = handleInput(state, event.text, event.now ?? new Date(), event.ai?.fields);
+      return event.ai ? applyAiReply(state, next, event.ai) : next;
+    }
     case 'SET_FIELD': {
       let s = push(
         { ...state, phase: state.phase === 'listening' || state.phase === 'extracting' ? state.resume : state.phase },

@@ -4,6 +4,8 @@ import type { Lang } from '../lib/types';
 import { AlertIcon, ShieldIcon, SpeakerIcon } from './Icons';
 
 export function messageText(m: ChatMessage, lang: Lang): string {
+  // LLM replies are shown in the language they were written in; after a language switch, the i18n line
+  if (m.text && m.aiLang && (m.aiLang === lang || !m.key)) return m.text;
   return m.key ? t(lang, m.key, m.params) : (m.text ?? '');
 }
 
@@ -24,7 +26,7 @@ export function ChatBubble({ message, lang, onReplay }: Props) {
   }
   const warn = message.tone === 'warn';
   return (
-    <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="bubble-assistant" data-key={message.key}>
+    <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="bubble-assistant" data-key={message.key} data-ai={message.aiLang ? '1' : undefined}>
       <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
         <ShieldIcon size={18} />
       </span>

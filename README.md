@@ -136,7 +136,7 @@ The home screen then shows an opt-in "Improve with AI" toggle. When it is on, th
 Put `SARVAM_API_KEY=...` in `.env` (git-ignored). `npm run dev:server`, `npm start` and `docker compose up` all pick it up. Check the key with `npm run sarvam:check`.
 
 - **Speech-to-text:** the mic records up to 29 s. It stops on silence and posts the audio to `POST /api/stt`, which calls Sarvam `saaras:v4` with the selected language (`hi-IN`, `te-IN`, `kn-IN`, `en-IN`). This also gives a mic on browsers without Web Speech (for example Firefox).
-- **LLM:** "Improve with AI" uses `sarvam-105b-conversations` with a strict JSON schema. Sarvam takes priority over Claude when both keys are set.
+- **LLM chat:** with a key, every chat turn goes to `POST /api/chat`. The LLM (`sarvam-105b-conversations`, or Claude if only `ANTHROPIC_API_KEY` is set) reads the masked text, the details collected so far and the recent chat. It writes Saathi's reply in the user's language and fills in details the parser missed. The state machine still decides what to ask next. The LLM reply is used only when it asks for the same thing; otherwise the canned question is shown. LLM values never overwrite what the parser found or the user already gave. On a timeout (9 s) or error the canned flow continues. The AI toggle is on by default when a key is set.
 - With no key, `/api/stt` answers `{ sttAvailable: false }` and the browser's own recognizer is used, exactly as before.
 
 Audio goes to Sarvam only when the key is set, and the server does not store or log it.

@@ -215,3 +215,62 @@ describe('flow state machine', () => {
     }
   });
 });
+
+describe('LLM chat turns', () => {
+  const ai = (text: string, turn: Partial<import('../lib/flow').AiTurn>): FlowEvent => ({
+    type: 'USER_INPUT',
+    text,
+    now: NOW,
+    ai: { fields: {}, lang: 'hi', ...turn },
+  });
+
+  it('uses the LLM reply when it asks for the same next field as the state machine', () => {
+    // the sample gives bank, amount, time ("abhi") and type, so the next question is the fraudster's contact
+    const s = run([ai(SAMPLES.hi.story, { reply: 'मुझे बहुत अफ़सोस है। किस नंबर से कॉल आया था?', next: 'fraudsterId' })]);
+    expect(s.asking).toBe('fraudsterId');
+    const last = lastAssistant(s)!;
+    expect(last.text).toBe('मुझे बहुत अफ़सोस है। किस नंबर से कॉल आया था?');
+    expect(last.aiLang).toBe('hi');
+    expect(last.key).toBe('q.fraudsterId'); // kept as the fallback after a language switch
+    // the canned "noted" line is replaced, so there is exactly one assistant line after the user line
+    expect(s.messages.filter((m) => m.role === 'assistant')).toHaveLength(1);
+  });
+
+  it('keeps the canned lines when the LLM asks about something else', () => {
+    const s = run([ai(SAMPLES.hi.story, { reply: 'Which bank?', next: 'bank' })]);
+    expect(lastAssistant(s)!.text).toBeUndefined();
+    expect(lastAssistant(s)!.key).toBe('q.fraudsterId');
+  });
+
+  it('ignores empty or overlong replies', () => {
+    expect(lastAssistant(run([ai(SAMPLES.hi.story, { reply: '  ', next: 'fraudsterId' })]))!.text).toBeUndefined();
+    expect(lastAssistant(run([ai(SAMPLES.hi.story, { reply: 'x'.repeat(401), next: 'fraudsterId' })]))!.text).toBeUndefined();
+  });
+
+  it('lets LLM fields fill gaps but never override the parser or earlier answers', () => {
+    const s = run([ai('kuch paise kat gaye', { fields: { amount: 24999, bank: 'HDFC' }, reply: 'Kab hua?', next: 'time' })]);
+    expect(s.fields.amount).toBe(24999);
+    expect(s.fields.bank).toBe('HDFC');
+    expect(s.asking).toBe('time');
+    // the parser finds SBI in this line, so the LLM's "HDFC" must not win
+    const s2 = run([ai('SBI se 5000 gaye', { fields: { bank: 'HDFC', amount: 9999 }, reply: 'Kab?', next: 'time' })]);
+    expect(s2.fields.bank).toBe('SBI');
+    expect(s2.fields.amount).toBe(5000);
+    // an earlier answer is not overwritten by a later LLM guess
+    const s3 = reducer(s2, ai('pata nahi', { fields: { amount: 1 }, next: 'time' }));
+    expect(s3.fields.amount).toBe(5000);
+  });
+
+  it('keeps the masked-number safety note next to an LLM reply', () => {
+    const s = run([ai('SBI se 5000 gaye, otp 482913 bataya', { reply: 'Kab hua?', next: 'time' })]);
+    expect(s.messages.some((m) => m.key === 'a.masked')).toBe(true);
+    expect(lastAssistant(s)!.text).toBe('Kab hua?');
+  });
+
+  it('uses "done" replies once everything is collected', () => {
+    const full = 'SBI se 24999 kat gaye abhi, OTP share kiya, 9876543210 se call aaya, UTR 633112345678';
+    const s = run([ai(full, { reply: 'Sab mil gaya, neeche dekh lijiye.', next: 'done' })]);
+    expect(s.phase).toBe('review');
+    expect(lastAssistant(s)!.text).toBe('Sab mil gaya, neeche dekh lijiye.');
+  });
+});

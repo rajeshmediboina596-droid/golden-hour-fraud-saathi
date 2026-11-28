@@ -11,6 +11,7 @@ export const KEYS = {
   steps: 'saathi.steps',
   sound: 'saathi.sound',
   scale: 'saathi.scale',
+  ai: 'saathi.ai',
 } as const;
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -91,6 +92,13 @@ export function loadSound(): boolean {
 }
 
 export const saveSound = (on: boolean): boolean => write(KEYS.sound, on ? 'on' : 'off');
+
+/** Server LLM for the chat: on by default (only used when the server has a key). */
+export function loadAi(): boolean {
+  return read(KEYS.ai) !== 'off';
+}
+
+export const saveAi = (on: boolean): boolean => write(KEYS.ai, on ? 'on' : 'off');
 
 export function loadScale(): number {
   const v = Number(read(KEYS.scale));

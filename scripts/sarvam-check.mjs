@@ -5,11 +5,11 @@ if (!key) {
   console.error('SARVAM_API_KEY is not set. Paste your key into .env and run again.');
   process.exit(1);
 }
-const res = await fetch('https://api.sarvam.ai/v1/chat/completions', {
+const res = await fetch(`${process.env.SARVAM_BASE_URL || 'https://api.sarvam.ai'}/v1/chat/completions`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'api-subscription-key': key },
   body: JSON.stringify({
-    model: 'sarvam-105b-conversations',
+    model: process.env.SARVAM_LLM_MODEL || 'sarvam-105b-conversations',
     max_tokens: 200,
     messages: [{ role: 'user', content: 'Say hello in Hindi, Telugu and Kannada, one short line each.' }],
   }),

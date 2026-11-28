@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import compression from 'compression';
-import { SarvamError, sarvamAvailable, sarvamExtract, transcribe } from './sarvam.js';
+import { SarvamError, sarvamAvailable, sarvamJson, transcribe } from './sarvam.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Local dev convenience: read ./.env if present (Docker passes env vars instead). Never in tests.
@@ -68,22 +68,110 @@ export function scrub(text: string): string {
 
 let client: Anthropic | undefined;
 
-async function aiExtract(text: string, lang: string): Promise<Record<string, unknown>> {
-  if (sarvamAvailable()) return sarvamExtract(text, lang, SYSTEM, FIELD_SCHEMA);
+/** One JSON answer from whichever LLM is configured (Sarvam first, then Claude). */
+async function llmJson(system: string, user: string, schema: object, name: string, maxTokens: number): Promise<Record<string, unknown>> {
+  if (sarvamAvailable()) return sarvamJson(system, user, schema, name, maxTokens);
   client ??= new Anthropic({ apiKey: API_KEY, timeout: 20_000, maxRetries: 1 });
   const response = await client.beta.messages.create({
     model: MODEL,
-    max_tokens: 1024,
+    max_tokens: Math.max(maxTokens, 1024),
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: SYSTEM,
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: FIELD_SCHEMA } },
-    messages: [{ role: 'user', content: `Language hint: ${lang}\n\nVictim said:\n${text}` }],
+    system,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: schema as Record<string, unknown> } },
+    messages: [{ role: 'user', content: user }],
   });
   if (response.stop_reason === 'refusal') throw new Error('refused');
   const block = response.content.find((b) => b.type === 'text');
   if (!block || block.type !== 'text') throw new Error('no text');
   return JSON.parse(block.text) as Record<string, unknown>;
+}
+
+const aiExtract = (text: string, lang: string) => llmJson(SYSTEM, `Language hint: ${lang}\n\nVictim said:\n${text}`, FIELD_SCHEMA, 'fraud_fields', 600);
+
+// ---------------- chat: the LLM writes Saathi's replies ----------------
+
+const ASK_ORDER = ['amount', 'bank', 'time', 'fraudType', 'fraudsterId', 'utr'] as const;
+const NEXT = [...ASK_ORDER, 'done'] as const;
+const LANG_NAMES: Record<string, string> = {
+  hi: 'Hindi, in Devanagari script',
+  te: 'Telugu, in Telugu script',
+  kn: 'Kannada, in Kannada script',
+  en: 'simple Indian English',
+};
+
+const CHAT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    fields: FIELD_SCHEMA,
+    reply: { type: 'string', description: "Saathi's next message to the person" },
+    next: { type: 'string', enum: [...NEXT], description: 'What the reply asks for, or "done"' },
+  },
+  required: ['fields', 'reply', 'next'],
+} as const;
+
+export function chatSystem(lang: string): string {
+  return `You are Saathi, a calm, warm helper for someone in India who has just lost money to a UPI or fake-bank-call fraud. You help them get their details ready for the 1930 cybercrime helpline call. You do not file anything yourself.
+
+Each turn you get the details already collected, the items the person chose to skip, the recent chat, and their latest message. Return JSON with:
+- "fields": only details clearly stated in the LATEST message, else null. amount = rupees as a number; bank = the victim's bank; timeLabel = when it happened, short English phrase; fraudType = one of ${FRAUD_TYPES.join(', ')}; fraudsterPhone = 10-digit mobile, digits only; fraudsterUpi = UPI ID like name@ybl; utr = UTR / UPI reference number. Never invent values.
+- "reply": ONE short message (at most 2 sentences, under 200 characters) in ${LANG_NAMES[lang] ?? LANG_NAMES.en}. Briefly and kindly acknowledge what they said, then ask ONE question about the first item in this order that is still missing and not skipped: amount, bank, time, fraudType (what happened: OTP shared, fake bank call, collect request, QR, link, app...), fraudsterId (the fraudster's phone number or UPI ID), utr (UTR / transaction reference; suggest pasting the bank's debit SMS). If nothing is missing, say you have everything and they can check the complaint below. If they asked a question, answer it in one short sentence first.
+- "next": the item your question asks about (${NEXT.join(', ')}).
+
+Rules: never ask for, repeat or mention digits of an OTP, PIN, CVV, password or card number (masked values look like ••••••). Never say the complaint is filed or the money is frozen; only 1930 / cybercrime.gov.in can do that. If they say they do not have an optional item (fraudType, fraudsterId, utr), treat it as skipped and move on. amount, bank and time are required: if they try to skip one, gently ask again. No markdown, no emojis.`;
+}
+
+export interface ChatBody {
+  text: string;
+  lang: string;
+  asking?: string;
+  known: Record<string, unknown>;
+  skipped: string[];
+  history: { role: string; text: string }[];
+}
+
+/** Validate and trim the request so only small, masked, expected data reaches the LLM. */
+export function readChatBody(body: unknown): ChatBody | undefined {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const text = typeof b.text === 'string' ? scrub(b.text.slice(0, 2000)).trim() : '';
+  if (!text) return undefined;
+  const lang = typeof b.lang === 'string' && b.lang in LANG_NAMES ? b.lang : 'en';
+  const asking = typeof b.asking === 'string' && (ASK_ORDER as readonly string[]).includes(b.asking) ? b.asking : undefined;
+  const known: Record<string, unknown> = {};
+  if (b.known && typeof b.known === 'object') {
+    for (const [k, v] of Object.entries(b.known as Record<string, unknown>).slice(0, 12)) {
+      if (typeof v === 'number' || typeof v === 'string') known[k.slice(0, 20)] = typeof v === 'string' ? scrub(v.slice(0, 80)) : v;
+    }
+  }
+  const skipped = Array.isArray(b.skipped) ? b.skipped.filter((x): x is string => typeof x === 'string' && (ASK_ORDER as readonly string[]).includes(x)) : [];
+  const history = Array.isArray(b.history)
+    ? (b.history as unknown[])
+        .slice(-8)
+        .filter((m): m is { role: string; text: string } => !!m && typeof m === 'object' && typeof (m as { text?: unknown }).text === 'string')
+        .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', text: scrub(m.text.slice(0, 400)) }))
+    : [];
+  return { text, lang, asking, known, skipped, history };
+}
+
+export function chatUserPrompt(c: ChatBody): string {
+  const lines = c.history.map((m) => `${m.role === 'user' ? 'Person' : 'Saathi'}: ${m.text}`).join('\n');
+  return [
+    `Already collected: ${Object.keys(c.known).length ? JSON.stringify(c.known) : 'nothing yet'}`,
+    `Skipped by the person: ${c.skipped.length ? c.skipped.join(', ') : 'none'}`,
+    c.asking ? `Saathi's last question was about: ${c.asking}` : "This is the person's first message.",
+    lines ? `Recent chat:\n${lines}` : '',
+    `Latest message from the person:\n${c.text}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Clean the LLM reply: short, one paragraph, and no OTP/card-like numbers. */
+export function cleanReply(reply: unknown): string | undefined {
+  if (typeof reply !== 'string') return undefined;
+  const r = scrub(reply.replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim());
+  return r && r.length <= 400 ? r : undefined;
 }
 
 export function createApp(): express.Express {
@@ -107,6 +195,26 @@ export function createApp(): express.Express {
       sttAvailable: sarvamAvailable(),
       message: aiAvailable() ? 'AI available' : 'AI key not set',
     });
+  });
+
+  app.post('/api/chat', async (req, res) => {
+    if (!aiAvailable()) {
+      res.json({ aiAvailable: false, message: 'AI key not set' });
+      return;
+    }
+    const body = readChatBody(req.body);
+    if (!body) {
+      res.status(400).json({ aiAvailable: true, error: 'text is required' });
+      return;
+    }
+    try {
+      const out = await llmJson(chatSystem(body.lang), chatUserPrompt(body), CHAT_SCHEMA, 'saathi_turn', 700);
+      const next = typeof out.next === 'string' && (NEXT as readonly string[]).includes(out.next) ? out.next : undefined;
+      const fields = out.fields && typeof out.fields === 'object' ? out.fields : {};
+      res.json({ aiAvailable: true, provider: aiProvider(), fields, reply: cleanReply(out.reply), next });
+    } catch {
+      res.status(502).json({ aiAvailable: true, error: 'AI chat failed, using on-device parser' });
+    }
   });
 
   app.post('/api/stt', express.raw({ type: ['audio/*', 'video/webm', 'application/octet-stream'], limit: '3mb' }), async (req, res) => {

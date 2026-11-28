@@ -70,10 +70,10 @@ export async function transcribe(audio: Buffer, mime: string, lang?: string): Pr
 }
 
 /**
- * Ask sarvam-105b-conversations for the complaint fields as strict JSON.
- * `system` and `schema` come from the caller so both providers share one contract.
+ * Ask sarvam-105b-conversations for a strict-JSON answer.
+ * `system`, `user` and `schema` come from the caller so both providers share one contract.
  */
-export async function sarvamExtract(text: string, lang: string, system: string, schema: object): Promise<Record<string, unknown>> {
+export async function sarvamJson(system: string, user: string, schema: object, name = 'answer', maxTokens = 600): Promise<Record<string, unknown>> {
   const ask = (responseFormat: object) =>
     call(
       '/v1/chat/completions',
@@ -83,12 +83,12 @@ export async function sarvamExtract(text: string, lang: string, system: string, 
         body: JSON.stringify({
           model: llmModel(),
           temperature: 0.1,
-          max_tokens: 600,
+          max_tokens: maxTokens,
           reasoning_effort: null,
           response_format: responseFormat,
           messages: [
             { role: 'system', content: system },
-            { role: 'user', content: `Language hint: ${lang}\n\nVictim said:\n${text}` },
+            { role: 'user', content: user },
           ],
         }),
       },
@@ -96,7 +96,7 @@ export async function sarvamExtract(text: string, lang: string, system: string, 
     ) as Promise<{ choices?: { message?: { content?: string | null } }[] }>;
   let j;
   try {
-    j = await ask({ type: 'json_schema', json_schema: { name: 'fraud_fields', schema, strict: true } });
+    j = await ask({ type: 'json_schema', json_schema: { name, schema, strict: true } });
   } catch (e) {
     // If the strict schema is rejected, fall back to plain JSON mode (the system prompt lists the keys).
     if (!(e instanceof SarvamError) || e.status !== 400) throw e;

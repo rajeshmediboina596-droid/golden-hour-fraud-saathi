@@ -14,13 +14,13 @@ import { SampleButton } from './components/SampleButton';
 import { SidePanel } from './components/SidePanel';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
-import { extract } from './lib/extract';
+import { askChat, buildChatRequest } from './lib/ai';
 import { initialState, reducer, type FlowState } from './lib/flow';
 import { t } from './lib/i18n';
 import { SAMPLES } from './lib/samples';
 import { isRecognitionSupported, isRecorderSupported, listen, listenServer, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
 import * as storage from './lib/storage';
-import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type FraudType, type Lang } from './lib/types';
+import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type Lang } from './lib/types';
 
 const params = new URLSearchParams(window.location.search);
 const DEMO_HOOK = params.get('demo') === '1';
@@ -34,19 +34,6 @@ function initFlow(): FlowState {
   return storage.loadFlow() ?? initialState;
 }
 
-/** Convert the optional server AI answer to Fields (only well-formed values pass). */
-function aiToFields(raw: Record<string, unknown>): Fields {
-  const f: Fields = {};
-  if (typeof raw.amount === 'number' && raw.amount > 0) f.amount = raw.amount;
-  if (typeof raw.bank === 'string' && raw.bank.trim()) f.bank = extract(raw.bank, { expect: 'bank' }).fields.bank ?? raw.bank.trim();
-  if (typeof raw.timeLabel === 'string' && raw.timeLabel.trim()) f.time = { label: raw.timeLabel.trim() };
-  if (typeof raw.fraudType === 'string') f.fraudType = raw.fraudType as FraudType;
-  if (typeof raw.fraudsterPhone === 'string' && /^\d{10}$/.test(raw.fraudsterPhone)) f.fraudsterPhone = raw.fraudsterPhone;
-  if (typeof raw.fraudsterUpi === 'string' && raw.fraudsterUpi.includes('@')) f.fraudsterUpi = raw.fraudsterUpi.toLowerCase();
-  if (typeof raw.utr === 'string' && /^[A-Z0-9]{10,22}$/i.test(raw.utr)) f.utr = raw.utr.toUpperCase();
-  return f;
-}
-
 export default function App() {
   const [lang, setLangState] = useState<Lang>(() => (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE) ? AUTO_SAMPLE : storage.loadLang('hi')));
   const [sound, setSound] = useState(() => storage.loadSound() && !MUTE);
@@ -57,7 +44,12 @@ export default function App() {
   const [typingOpen, setTypingOpen] = useState(DEMO_HOOK || !navigator.onLine);
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
-  const [aiOn, setAiOn] = useState(false);
+  // Use the server LLM for the chat whenever a key is configured; the person can switch it off.
+  const [aiOn, setAiOnState] = useState(storage.loadAi);
+  const setAiOn = (on: boolean) => {
+    setAiOnState(on);
+    storage.saveAi(on);
+  };
   // Sarvam speech-to-text on the server (only when SARVAM_API_KEY is set); else the browser recognizer
   const [sttAvailable, setSttAvailable] = useState(false);
   const [ack, setAck] = useState(storage.loadAck);
@@ -83,6 +75,8 @@ export default function App() {
   const listenRef = useRef<Listening | undefined>();
   const spokenRef = useRef(flow.messages.reduce((m, x) => Math.max(m, x.id), 0));
   const demoToken = useRef(0);
+  /** bumped on reset so a late LLM answer can't land in a fresh conversation */
+  const turnToken = useRef(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
   const langRef = useRef(lang);
@@ -148,18 +142,21 @@ export default function App() {
 
   const submit = useCallback((text: string) => {
     dispatch({ type: 'BEGIN_PROCESSING' });
+    const now = new Date();
+    const token = turnToken.current;
+    const { on, available } = aiRef.current;
+    if (on && available) {
+      // Real LLM turn: it reads the masked text, fills gaps and writes the reply. The typing bubble
+      // shows meanwhile; on any failure or timeout the on-device parser and canned lines take over.
+      const l = langRef.current;
+      const req = buildChatRequest(flowRef.current, text, l, (m) => messageText(m, l));
+      void askChat(req).then((ai) => {
+        if (turnToken.current === token) dispatch({ type: 'USER_INPUT', text, now, ai });
+      });
+      return;
+    }
     window.setTimeout(() => {
-      dispatch({ type: 'USER_INPUT', text, now: new Date() });
-      const { on, available } = aiRef.current;
-      if (on && available) {
-        const safe = extract(text).safeText;
-        fetch('/api/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: safe, lang: langRef.current }) })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: { fields?: Record<string, unknown> } | null) => {
-            if (j?.fields) dispatch({ type: 'ENRICH', fields: aiToFields(j.fields) });
-          })
-          .catch(() => undefined);
-      }
+      if (turnToken.current === token) dispatch({ type: 'USER_INPUT', text, now });
     }, FAST ? 0 : 450);
   }, []);
 
@@ -199,6 +196,7 @@ export default function App() {
 
   const reset = () => {
     demoToken.current++;
+    turnToken.current++;
     setDemo(null);
     listenRef.current?.abort();
     stopSpeaking();
@@ -216,6 +214,7 @@ export default function App() {
       const alive = () => demoToken.current === token;
       const sample = SAMPLES[l];
       listenRef.current?.abort();
+      turnToken.current++;
       dispatch({ type: 'RESET' });
       spokenRef.current = 0;
       setDemo(l);
@@ -232,7 +231,8 @@ export default function App() {
       };
       /** wait until the reducer has processed the last input (React state is async) */
       const settled = async (prevCount: number) => {
-        for (let i = 0; i < 200 && alive(); i++) {
+        // up to ~12 s: an LLM turn can take a few seconds
+        for (let i = 0; i < 480 && alive(); i++) {
           const s = flowRef.current;
           if (s.messages.length > prevCount && s.phase !== 'extracting' && s.phase !== 'listening') return;
           await new Promise((r) => window.setTimeout(r, 25));
