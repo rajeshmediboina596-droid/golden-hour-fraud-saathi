@@ -2,6 +2,9 @@
  * Thin wrappers over the browser's free, key-less speech APIs:
  *  - SpeechRecognition / webkitSpeechRecognition for voice in
  *  - speechSynthesis for voice out
+ * plus the optional Sarvam AI voice (via our server) when SARVAM_API_KEY is set:
+ *  - listenServer(): MediaRecorder -> /api/stt (saaras)
+ *  - speak() with setServerVoice(true): /api/tts (bulbul), browser voice as fallback
  * Everything degrades gracefully: callers get an error code and fall back to typing.
  */
 
@@ -316,9 +319,69 @@ export function hasVoice(locale: string): boolean {
   return pickVoice(window.speechSynthesis.getVoices(), locale) !== undefined;
 }
 
-/** Speak text. Resolves when finished (or immediately if synthesis is unavailable). */
-export function speak(text: string, locale: string, opts: { rate?: number; onEnd?: () => void } = {}): boolean {
-  if (!synthesisSupported() || !text.trim()) {
+// ---------------- server text-to-speech (Sarvam bulbul, optional) ----------------
+
+/**
+ * When on, speak() first asks /api/tts for a Sarvam voice (natural Hindi / Telugu / Kannada even
+ * on phones with no Indic voice installed) and falls back to speechSynthesis if that fails.
+ * The app turns it on only when the server reports a key AND the person keeps AI assist on.
+ */
+let serverVoice = false;
+let serverVoiceEndpoint = '/api/tts';
+export function setServerVoice(on: boolean, endpoint = '/api/tts'): void {
+  serverVoice = on;
+  serverVoiceEndpoint = endpoint;
+}
+export const serverVoiceOn = (): boolean => serverVoice && typeof Audio !== 'undefined';
+
+/** Any way to speak at all? (browser voice or Sarvam) */
+export const canSpeak = (): boolean => synthesisSupported() || serverVoiceOn();
+
+let token = 0;
+let audio: HTMLAudioElement | undefined;
+let inflight: AbortController | undefined;
+/** small cache so "replay" and "read it again" don't call the service twice */
+const voiceCache = new Map<string, string[]>();
+
+async function fetchVoice(text: string, locale: string, signal: AbortSignal): Promise<string[] | undefined> {
+  const key = `${locale}|${text}`;
+  const hit = voiceCache.get(key);
+  if (hit) return hit;
+  const r = await fetch(serverVoiceEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, lang: locale }),
+    signal: typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, AbortSignal.timeout(15_000)]) : signal,
+  });
+  if (!r.ok) return undefined;
+  const j = (await r.json().catch(() => ({}))) as { audios?: unknown; mime?: unknown };
+  const mime = typeof j.mime === 'string' && /^audio\/[\w.+-]+$/.test(j.mime) ? j.mime : 'audio/mpeg';
+  const urls = Array.isArray(j.audios) ? j.audios.filter((a): a is string => typeof a === 'string' && a.length > 0).map((a) => `data:${mime};base64,${a}`) : [];
+  if (!urls.length) return undefined;
+  if (voiceCache.size >= 24) voiceCache.delete(voiceCache.keys().next().value as string);
+  voiceCache.set(key, urls);
+  return urls;
+}
+
+/** Play the pieces in order. 'done' when all played, 'failed' if playback broke, 'stopped' if cancelled. */
+function playAll(urls: string[], mine: number): Promise<'done' | 'failed' | 'stopped'> {
+  return new Promise((resolve) => {
+    let i = 0;
+    const next = (): void => {
+      if (mine !== token) return resolve('stopped');
+      if (i >= urls.length) return resolve('done');
+      const el = new Audio(urls[i++]);
+      audio = el;
+      el.onended = next;
+      el.onerror = () => resolve(mine === token ? 'failed' : 'stopped');
+      el.play().catch(() => resolve(mine === token ? 'failed' : 'stopped'));
+    };
+    next();
+  });
+}
+
+function speakBrowser(text: string, locale: string, opts: { rate?: number; onEnd?: () => void }): boolean {
+  if (!synthesisSupported()) {
     opts.onEnd?.();
     return false;
   }
@@ -335,6 +398,40 @@ export function speak(text: string, locale: string, opts: { rate?: number; onEnd
   return v !== undefined;
 }
 
+/**
+ * Speak text. Returns true when a voice for the locale is (probably) available.
+ * With the Sarvam voice on, the browser voice is used only if the server voice fails.
+ */
+export function speak(text: string, locale: string, opts: { rate?: number; onEnd?: () => void } = {}): boolean {
+  stopSpeaking();
+  if (!text.trim()) {
+    opts.onEnd?.();
+    return false;
+  }
+  if (!serverVoiceOn()) return speakBrowser(text, locale, opts);
+  const mine = token;
+  const ctrl = new AbortController();
+  inflight = ctrl;
+  void (async () => {
+    const urls = await fetchVoice(text, locale, ctrl.signal).catch(() => undefined);
+    if (mine !== token) return;
+    const outcome = urls ? await playAll(urls, mine) : 'failed';
+    if (outcome === 'stopped') return;
+    if (outcome === 'done') opts.onEnd?.();
+    else speakBrowser(text, locale, opts); // Sarvam unreachable: the device voice takes over
+  })();
+  return true;
+}
+
 export function stopSpeaking(): void {
+  token++;
+  inflight?.abort();
+  inflight = undefined;
+  if (audio) {
+    audio.onended = null;
+    audio.onerror = null;
+    audio.pause();
+    audio = undefined;
+  }
   if (synthesisSupported()) window.speechSynthesis.cancel();
 }

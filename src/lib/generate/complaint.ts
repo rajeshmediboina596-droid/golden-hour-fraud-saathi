@@ -13,7 +13,16 @@ export interface ComplaintLine {
 export interface Complaint {
   lines: ComplaintLine[];
   description: string;
+  /** the victim's own account, machine-translated to English (only with Sarvam on) */
+  ownWords?: string;
   text: string;
+}
+
+export interface ComplaintOptions {
+  /** the victim's first spoken account, already translated to English */
+  ownWords?: string;
+  /** English name of the language it was translated from, e.g. "Hindi" */
+  ownWordsFrom?: string;
 }
 
 const NOT_GIVEN = 'Not available (will share if found)';
@@ -43,7 +52,7 @@ function describe(f: Fields): string {
   return `${when}, ${start}${otp}. After this, ${amt} was debited from ${account}${f.accountLast4 ? ` ending ${f.accountLast4}` : ''}${to}${ref} without my authorisation. I request that the amount be frozen / put on hold in the beneficiary account and returned to me, and that action be taken against the fraudster.`;
 }
 
-export function generateComplaint(f: Fields, now: Date = new Date()): Complaint {
+export function generateComplaint(f: Fields, now: Date = new Date(), opts: ComplaintOptions = {}): Complaint {
   const lines: ComplaintLine[] = [
     { label: 'Type of fraud', value: fraudTypeText(f) ?? '' },
     { label: 'Date & time of incident', value: f.time?.label ?? '' },
@@ -55,6 +64,10 @@ export function generateComplaint(f: Fields, now: Date = new Date()): Complaint 
   ].map((l) => ({ ...l, missing: !l.value, value: l.value ? scrubOutput(l.value) : NOT_GIVEN }));
 
   const description = describe(f);
+  const ownWords = opts.ownWords?.replace(/\s+/g, ' ').trim().slice(0, 1500) || undefined;
+  const ownBlock = ownWords
+    ? ['', `In my own words${opts.ownWordsFrom ? ` (machine-translated from ${opts.ownWordsFrom})` : ''}:`, `"${ownWords}"`]
+    : [];
   const text = scrubOutput(
     [
       'COMPLAINT: ONLINE FINANCIAL FRAUD (UPI / BANKING)',
@@ -64,9 +77,10 @@ export function generateComplaint(f: Fields, now: Date = new Date()): Complaint 
       '',
       'Description:',
       description,
+      ...ownBlock,
       '',
       'Complainant: [Your name] · Mobile: [Your mobile] · Account no.: [Your account number]',
     ].join('\n'),
   );
-  return { lines, description, text };
+  return { lines, description, ownWords: ownWords && scrubOutput(ownWords), text };
 }

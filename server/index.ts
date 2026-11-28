@@ -1,13 +1,20 @@
 /**
  * Saathi server: serves the built web app and three tiny APIs.
  *
- *   GET  /api/health   -> { ok: true, aiAvailable, aiProvider, sttAvailable }
+ *   GET  /api/health   -> { ok: true, aiAvailable, aiProvider, sttAvailable, ttsAvailable, translateAvailable }
  *   POST /api/extract  -> optional AI extraction (Sarvam if SARVAM_API_KEY is set, else Claude if
  *                         ANTHROPIC_API_KEY is set). With no key it answers
  *                         { aiAvailable: false, message: "AI key not set" } and the app keeps
  *                         using its on-device parser.
  *   POST /api/stt      -> optional Sarvam speech-to-text (raw audio body, <= 30 s). With no key it
  *                         answers { sttAvailable: false } and the browser's own recognizer is used.
+ *   POST /api/tts      -> optional Sarvam text-to-speech { text, lang } -> { audios: [base64 mp3] }.
+ *                         With no key: { ttsAvailable: false } and the browser's speechSynthesis speaks.
+ *   POST /api/assist   -> AI mode of the open-ended assistant: { lang, messages } -> server-sent
+ *                         events { delta } ... { done }. With no key: { aiAvailable: false,
+ *                         message: "AI key not set" } and the browser's offline playbooks answer.
+ *   POST /api/translate-> optional Sarvam translation { text, source, target } -> { translatedText }.
+ *                         With no key: { translateAvailable: false } and the UI hides translations.
  * Nothing is stored or logged.
  */
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -16,7 +23,8 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import compression from 'compression';
-import { SarvamError, sarvamAvailable, sarvamJson, transcribe } from './sarvam.js';
+import { SarvamError, sarvamAvailable, sarvamJson, synthesize, transcribe, translate } from './sarvam.js';
+import { assistSystem, readAssistBody, streamSarvam } from './assist.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Local dev convenience: read ./.env if present (Docker passes env vars instead). Never in tests.
@@ -228,8 +236,100 @@ export function createApp(): express.Express {
       aiAvailable: aiAvailable(),
       aiProvider: aiProvider(),
       sttAvailable: sarvamAvailable(),
+      ttsAvailable: sarvamAvailable(),
+      translateAvailable: sarvamAvailable(),
       message: aiAvailable() ? 'AI available' : 'AI key not set',
+      sarvam: sarvamAvailable() ? 'Sarvam AI available' : 'Sarvam key not set',
     });
+  });
+
+  app.post('/api/assist', async (req, res) => {
+    if (!aiAvailable()) {
+      res.json({ aiAvailable: false, message: 'AI key not set' });
+      return;
+    }
+    const body = readAssistBody(req.body, scrub);
+    if (!body) {
+      res.status(400).json({ aiAvailable: true, error: 'messages are required' });
+      return;
+    }
+    res.status(200);
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+    const send = (o: object) => {
+      res.write(`data: ${JSON.stringify(o)}
+
+`);
+      (res as unknown as { flush?: () => void }).flush?.(); // compression middleware buffers otherwise
+    };
+    const ctrl = new AbortController();
+    res.on('close', () => ctrl.abort());
+    try {
+      let full: string;
+      if (sarvamAvailable()) {
+        full = await streamSarvam(body, (d) => send({ delta: d }), ctrl.signal);
+      } else {
+        client ??= new Anthropic({ apiKey: API_KEY, timeout: 20_000, maxRetries: 1 });
+        const r = await client.messages.create({
+          model: MODEL,
+          max_tokens: 1024,
+          system: assistSystem(body.lang, body.context),
+          messages: body.messages.map((m) => ({ role: m.role, content: m.text })),
+        });
+        full = r.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+        send({ delta: full });
+      }
+      if (!full.trim()) throw new Error('empty');
+      send({ done: true, provider: aiProvider() });
+    } catch {
+      if (!res.writableEnded) send({ error: 'AI reply failed, using offline guidance' });
+    }
+    res.end();
+  });
+
+  app.post('/api/tts', async (req, res) => {
+    if (!sarvamAvailable()) {
+      res.json({ ttsAvailable: false, message: 'Sarvam key not set' });
+      return;
+    }
+    // never read an OTP / card number aloud through a third-party voice
+    const text = typeof req.body?.text === 'string' ? scrub(req.body.text.slice(0, 6000)).trim() : '';
+    const lang = typeof req.body?.lang === 'string' ? req.body.lang.slice(0, 8) : 'en';
+    if (!text) {
+      res.status(400).json({ ttsAvailable: true, error: 'text is required' });
+      return;
+    }
+    try {
+      const out = await synthesize(text, lang);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ ttsAvailable: true, audios: out.audios, mime: out.mime });
+    } catch (e) {
+      const status = e instanceof SarvamError && e.status === 429 ? 429 : 502;
+      res.status(status).json({ ttsAvailable: true, error: 'Voice service failed, using the device voice' });
+    }
+  });
+
+  app.post('/api/translate', async (req, res) => {
+    if (!sarvamAvailable()) {
+      res.json({ translateAvailable: false, message: 'Sarvam key not set' });
+      return;
+    }
+    const text = typeof req.body?.text === 'string' ? scrub(req.body.text.slice(0, 4000)).trim() : '';
+    const source = typeof req.body?.source === 'string' ? req.body.source.slice(0, 8) : 'auto';
+    const target = typeof req.body?.target === 'string' ? req.body.target.slice(0, 8) : '';
+    if (!text || !target) {
+      res.status(400).json({ translateAvailable: true, error: 'text and target are required' });
+      return;
+    }
+    try {
+      const out = await translate(text, source, target);
+      res.json({ translateAvailable: true, translatedText: scrub(out.text), sourceLanguageCode: out.sourceLanguageCode });
+    } catch (e) {
+      const status = e instanceof SarvamError && (e.status === 429 || e.status === 400) ? e.status : 502;
+      res.status(status).json({ translateAvailable: true, error: 'Translation failed' });
+    }
   });
 
   app.post('/api/chat', async (req, res) => {
@@ -331,6 +431,6 @@ export function createApp(): express.Express {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   createApp().listen(PORT, () => {
-    console.log(`Saathi listening on http://localhost:${PORT} (AI ${aiAvailable() ? 'enabled' : 'key not set, using on-device parser'})`);
+    console.log(`Saathi listening on http://localhost:${PORT} (AI ${aiAvailable() ? `enabled: ${aiProvider()}` : 'key not set, using on-device parser'}; Sarvam ${sarvamAvailable() ? 'speech + translation on' : 'key not set, using browser Web Speech API'})`);
   });
 }

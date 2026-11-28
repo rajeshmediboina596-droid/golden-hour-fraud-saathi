@@ -2,7 +2,12 @@
  * Optional Sarvam AI provider (https://docs.sarvam.ai), used only when SARVAM_API_KEY is set.
  *
  *  - Speech-to-text: POST https://api.sarvam.ai/speech-to-text  (model saaras:v4, <= 30 s audio)
+ *  - Text-to-speech: POST https://api.sarvam.ai/text-to-speech  (model bulbul:v3, mp3 out)
+ *  - Translation:    POST https://api.sarvam.ai/translate       (model mayura:v1)
  *  - LLM extraction: POST https://api.sarvam.ai/v1/chat/completions (model sarvam-105b-conversations)
+ *
+ * With no key none of these are called: the browser's Web Speech API and the on-device
+ * rule-based parser do the work instead.
  *
  * Plain fetch, no SDK. The key is read from the environment and never logged or returned.
  */
@@ -67,6 +72,122 @@ export async function transcribe(audio: Buffer, mime: string, lang?: string): Pr
   form.append('language_code', sarvamLanguage(lang));
   const j = (await call('/speech-to-text', { method: 'POST', body: form }, 30_000)) as { transcript?: string; language_code?: string | null };
   return { transcript: (j.transcript ?? '').trim(), languageCode: j.language_code ?? null };
+}
+
+// ---------------- text-to-speech (bulbul) ----------------
+
+export const ttsModel = (): string => process.env.SARVAM_TTS_MODEL || 'bulbul:v3';
+/** Optional fixed speaker; when unset Sarvam's default voice for the model is used. */
+const ttsSpeaker = (): string | undefined => process.env.SARVAM_TTS_SPEAKER?.trim() || undefined;
+
+/** Languages bulbul speaks. Anything else (or "unknown") is spoken as Indian English. */
+const TTS_LANGS = new Set(['bn-IN', 'en-IN', 'gu-IN', 'hi-IN', 'kn-IN', 'ml-IN', 'mr-IN', 'od-IN', 'pa-IN', 'ta-IN', 'te-IN']);
+export function ttsLanguage(lang: string | undefined): string {
+  const code = sarvamLanguage(lang);
+  return TTS_LANGS.has(code) ? code : 'en-IN';
+}
+
+/**
+ * Split text into pieces of at most `max` characters, preferring sentence ends
+ * (".", "?", "!", "।", newline), then spaces. Never returns empty pieces.
+ */
+export function chunkText(text: string, max: number): string[] {
+  const out: string[] = [];
+  let rest = text.replace(/\s+/g, ' ').trim();
+  while (rest.length > max) {
+    const window = rest.slice(0, max + 1);
+    let cut = Math.max(...['. ', '? ', '! ', '। ', '\n'].map((p) => window.lastIndexOf(p)));
+    if (cut < max * 0.4) cut = window.lastIndexOf(' ');
+    if (cut <= 0) cut = max;
+    else cut += 1;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
+export interface Speech {
+  /** base64 audio pieces, played one after another */
+  audios: string[];
+  mime: string;
+}
+
+/** Speak `text` in `lang` with bulbul. Long text is split (Sarvam takes <= 2,500 characters per call). */
+export async function synthesize(text: string, lang?: string): Promise<Speech> {
+  const pieces = chunkText(text, 1500).slice(0, 4);
+  const language_code = ttsLanguage(lang);
+  const speaker = ttsSpeaker();
+  const audios = await Promise.all(
+    pieces.map(async (piece) => {
+      const j = (await call(
+        '/text-to-speech',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: piece,
+            language_code,
+            model: ttsModel(),
+            ...(speaker ? { speaker } : {}),
+            pace: 0.95,
+            output_audio_codec: 'mp3',
+            enable_preprocessing: true,
+          }),
+        },
+        20_000,
+      )) as { audios?: unknown };
+      const a = Array.isArray(j.audios) ? j.audios.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
+      if (!a.length) throw new SarvamError('no audio', 502);
+      return a.join('');
+    }),
+  );
+  return { audios, mime: 'audio/mpeg' };
+}
+
+// ---------------- translation (mayura) ----------------
+
+export const translateModel = (): string => process.env.SARVAM_TRANSLATE_MODEL || 'mayura:v1';
+
+export interface Translation {
+  text: string;
+  sourceLanguageCode: string | null;
+}
+
+/**
+ * Translate between Indian languages and English. `source` may be "auto" (mayura detects
+ * romanized Hinglish too). Long input is split into <= 900-character pieces.
+ */
+export async function translate(text: string, source: string | undefined, target: string): Promise<Translation> {
+  const src = source === 'auto' || !source ? 'auto' : sarvamLanguage(source);
+  const tgt = sarvamLanguage(target);
+  if (tgt === 'unknown') throw new SarvamError('unsupported target language', 400);
+  const pieces = chunkText(text, 900).slice(0, 5);
+  let detected: string | null = null;
+  const parts = await Promise.all(
+    pieces.map(async (input) => {
+      const j = (await call(
+        '/translate',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            input,
+            source_language_code: src === 'unknown' ? 'auto' : src,
+            target_language_code: tgt,
+            model: translateModel(),
+            mode: 'formal',
+            numerals_format: 'international',
+          }),
+        },
+        20_000,
+      )) as { translated_text?: unknown; source_language_code?: unknown };
+      if (typeof j.translated_text !== 'string') throw new SarvamError('no translation', 502);
+      if (!detected && typeof j.source_language_code === 'string') detected = j.source_language_code;
+      return j.translated_text.trim();
+    }),
+  );
+  return { text: parts.join(' ').trim(), sourceLanguageCode: detected };
 }
 
 /**

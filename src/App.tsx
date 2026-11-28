@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, BankIcon, ClockIcon, HashIcon, MuteIcon, PhoneIcon, RestartIcon, RupeeIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, BackIcon, BankIcon, ClockIcon, HashIcon, MuteIcon, PhoneIcon, RestartIcon, RupeeIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
 import { HowItWorks } from './components/HowItWorks';
 import { TextSizeToggle } from './components/TextSizeToggle';
 import { TrustChips } from './components/TrustChips';
@@ -15,11 +15,14 @@ import { SampleButton } from './components/SampleButton';
 import { SidePanel } from './components/SidePanel';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
+import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
 import { askChat, buildChatRequest } from './lib/ai';
+import { classify, initialAssist, recordAiTurn, respond, storyForComplaint, type AssistState } from './lib/assist';
+import { buildAssistRequest, streamAssist } from './lib/assist/ai';
 import { initialState, reducer, type FlowState } from './lib/flow';
 import { t } from './lib/i18n';
 import { SAMPLES } from './lib/samples';
-import { isRecognitionSupported, isRecorderSupported, listen, listenServer, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
+import { isRecognitionSupported, isRecorderSupported, listen, listenServer, setServerVoice, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
 import * as storage from './lib/storage';
 import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type Lang } from './lib/types';
 
@@ -28,6 +31,8 @@ const DEMO_HOOK = params.get('demo') === '1';
 const FAST = params.get('fast') === '1';
 const MUTE = params.get('mute') === '1' || FAST;
 const AUTO_SAMPLE = params.get('sample') as Lang | null;
+/** ?tool=complaint opens the structured complaint builder directly (tests, deep links) */
+const TOOL_COMPLAINT = params.get('tool') === 'complaint';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +41,14 @@ const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, FAST
 function initFlow(): FlowState {
   return storage.loadFlow() ?? initialState;
 }
+
+/** Free-form chat is the default; the complaint builder opens when asked for, or to resume one. */
+function initMode(): storage.Mode {
+  if (TOOL_COMPLAINT || AUTO_SAMPLE) return 'complaint';
+  return storage.loadMode() === 'complaint' && storage.loadFlow() ? 'complaint' : 'assist';
+}
+
+type AssistPhase = 'idle' | 'listening' | 'thinking';
 
 export default function App() {
   const [lang, setLangState] = useState<Lang>(() => (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE) ? AUTO_SAMPLE : storage.loadLang('hi')));
@@ -56,6 +69,21 @@ export default function App() {
   };
   // Sarvam speech-to-text on the server (only when SARVAM_API_KEY is set); else the browser recognizer
   const [sttAvailable, setSttAvailable] = useState(false);
+  // Sarvam voice (bulbul) and translation (mayura), also only with SARVAM_API_KEY
+  const [ttsAvailable, setTtsAvailable] = useState(false);
+  const [translateAvailable, setTranslateAvailable] = useState(false);
+  const [mode, setModeState] = useState<storage.Mode>(initMode);
+  const setMode = (m: storage.Mode) => {
+    setModeState(m);
+    storage.saveMode(m);
+  };
+  const [assist, setAssist] = useState<AssistState>(() => storage.loadAssist() ?? initialAssist());
+  const assistRef = useRef(assist);
+  assistRef.current = assist;
+  const [assistPhase, setAssistPhase] = useState<AssistPhase>('idle');
+  const [pendingUser, setPendingUser] = useState('');
+  const [streamText, setStreamText] = useState('');
+  const assistToken = useRef(0);
   const [ack, setAck] = useState(storage.loadAck);
   // audio only leaves the phone when the person keeps AI assist switched on
   const useServerStt = sttAvailable && aiOn && isRecorderSupported();
@@ -118,16 +146,36 @@ export default function App() {
     let alive = true;
     fetch('/api/health')
       .then((r) => (r.ok ? r.json() : { aiAvailable: false }))
-      .then((j: { aiAvailable?: boolean; sttAvailable?: boolean }) => {
+      .then((j: { aiAvailable?: boolean; sttAvailable?: boolean; ttsAvailable?: boolean; translateAvailable?: boolean }) => {
         if (!alive) return;
         setAiAvailable(Boolean(j.aiAvailable));
         setSttAvailable(Boolean(j.sttAvailable));
+        setTtsAvailable(Boolean(j.ttsAvailable));
+        setTranslateAvailable(Boolean(j.translateAvailable));
       })
       .catch(() => alive && setAiAvailable(false));
     return () => {
       alive = false;
     };
   }, []);
+
+  // Sarvam's voice reads replies when the key is set and AI assist is on; else the browser voice.
+  useEffect(() => {
+    setServerVoice(ttsAvailable && aiOn);
+  }, [ttsAvailable, aiOn]);
+
+  useEffect(() => {
+    storage.saveAssist(assist);
+  }, [assist]);
+
+  // Speak each new assistant reply in the chat (voice-first), never while the mic is open.
+  const assistSpoken = useRef(assist.messages.at(-1)?.id ?? 0);
+  useEffect(() => {
+    const m = assist.messages.at(-1);
+    if (!m || m.id <= assistSpoken.current) return;
+    assistSpoken.current = m.id;
+    if (m.role === 'assistant' && m.reply && sound && mode === 'assist') speak(spokenText(m.reply), SPEECH_LOCALE[m.reply.lang]);
+  }, [assist.messages, sound, mode]);
 
   // Persist the conversation (this device only) so a reload or a phone call never loses it.
   // A running "Try a sample" demo is not the person's own complaint: only its finished result is kept.
@@ -180,6 +228,59 @@ export default function App() {
     }, FAST ? 0 : 450);
   }, []);
 
+  /** One assistant turn: AI mode streams from the server; offline (or on any failure) the playbooks answer. */
+  const submitAssist = useCallback((raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    const token = ++assistToken.current;
+    const l = langRef.current;
+    setAssistPhase('thinking');
+    setPendingUser(text);
+    setStreamText('');
+    const finish = (next: AssistState) => {
+      if (assistToken.current !== token) return;
+      setAssist(next);
+      setPendingUser('');
+      setStreamText('');
+      setAssistPhase('idle');
+    };
+    const { on, available } = aiRef.current;
+    if (on && available) {
+      const before = assistRef.current;
+      const cls = classify(text);
+      const context = cls.playbooks.length ? `likely: ${cls.playbooks.map((p) => p.title[0]).join('; ')}${cls.danger ? '; possible danger' : ''}` : undefined;
+      void streamAssist(buildAssistRequest(before, text, l, context), (soFar) => {
+        if (assistToken.current === token) setStreamText(soFar);
+      }).then((reply) => finish(reply ? recordAiTurn(before, text, reply, l) : respond(before, text, l)));
+      return;
+    }
+    window.setTimeout(() => finish(respond(assistRef.current, text, l)), FAST ? 0 : 350);
+  }, []);
+
+  const resetAssist = () => {
+    assistToken.current++;
+    stopSpeaking();
+    setAssist(initialAssist());
+    setPendingUser('');
+    setStreamText('');
+    setAssistPhase('idle');
+    setDraft('');
+  };
+
+  /** "Prepare my complaint": hand the person's own words to the structured complaint builder. */
+  const openComplaint = (seed?: string) => {
+    stopSpeaking();
+    demoToken.current++;
+    turnToken.current++;
+    setDemo(null);
+    storage.clearComplaint();
+    setAck('');
+    dispatch({ type: 'RESET' });
+    spokenRef.current = 0;
+    setMode('complaint');
+    if (seed) window.setTimeout(() => submit(seed), 0);
+  };
+
   const stopMic = () => listenRef.current?.stop();
 
   /** Starting over deletes the saved complaint and its ack number, so ask first. */
@@ -187,7 +288,41 @@ export default function App() {
     if (window.confirm(t(lang, ack ? 'confirm.reset' : 'confirm.resetNoAck'))) reset();
   };
 
+  const onAssistMic = () => {
+    if (assistPhase === 'listening') {
+      stopMic();
+      return;
+    }
+    stopSpeaking();
+    navigator.vibrate?.(25);
+    setMicError(undefined);
+    setPartial('');
+    setAssistPhase('listening');
+    listenRef.current = (useServerStt ? listenServer : listen)({
+      lang,
+      locale: SPEECH_LOCALE[lang],
+      onPartial: setPartial,
+      onFinal: (text) => {
+        setPartial('');
+        listenRef.current = undefined;
+        submitAssist(text);
+      },
+      onError: (code) => {
+        listenRef.current = undefined;
+        setAssistPhase('idle');
+        setPartial('');
+        setMicError(code);
+        if (code === 'not-allowed' || code === 'unsupported' || code === 'network') setTypingOpen(true);
+      },
+    });
+    if (!listenRef.current) setAssistPhase('idle');
+  };
+
   const onMic = () => {
+    if (mode === 'assist') {
+      onAssistMic();
+      return;
+    }
     if (flow.phase === 'listening') {
       stopMic();
       return;
@@ -240,6 +375,8 @@ export default function App() {
       const token = ++demoToken.current;
       const alive = () => demoToken.current === token;
       const sample = SAMPLES[l];
+      setModeState('complaint');
+      storage.saveMode('complaint');
       listenRef.current?.abort();
       turnToken.current++;
       storage.remove(storage.KEYS.state); // a reload mid-demo starts fresh instead of a half-finished sample
@@ -304,15 +441,43 @@ export default function App() {
     if (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE)) void runSample(AUTO_SAMPLE);
     if (DEMO_HOOK) {
       (window as unknown as { __saathi: unknown }).__saathi = {
-        feed: (text: string) => submit(text),
+        // feed() drives the structured complaint builder (it opens it first); ask() drives the chat
+        feed: (text: string) => {
+          setModeState('complaint');
+          submit(text);
+        },
+        ask: (text: string) => {
+          setModeState('assist');
+          submitAssist(text);
+        },
+        assist: () => assistRef.current,
         state: () => flowRef.current,
         sample: (l: Lang) => runSample(l),
       };
     }
-  }, [runSample, submit]);
+  }, [runSample, submit, submitAssist]);
 
-  const micState: MicState = flow.phase === 'listening' ? 'listening' : flow.phase === 'extracting' ? 'processing' : micError && micError !== 'no-speech' ? 'error' : 'idle';
-  const isHome = flow.messages.length === 0 && (flow.phase === 'idle' || flow.phase === 'listening' || flow.phase === 'extracting');
+  const inAssist = mode === 'assist';
+  const micState: MicState = inAssist
+    ? assistPhase === 'listening'
+      ? 'listening'
+      : assistPhase === 'thinking'
+        ? 'processing'
+        : micError && micError !== 'no-speech'
+          ? 'error'
+          : 'idle'
+    : flow.phase === 'listening'
+      ? 'listening'
+      : flow.phase === 'extracting'
+        ? 'processing'
+        : micError && micError !== 'no-speech'
+          ? 'error'
+          : 'idle';
+  const assistHome = assist.messages.length === 0 && assistPhase !== 'thinking';
+  const isHome = inAssist ? assistHome : flow.messages.length === 0 && (flow.phase === 'idle' || flow.phase === 'listening' || flow.phase === 'extracting');
+  // the composer only needs a phase from the chat: idle / listening / processing
+  const assistFlow: FlowState = { ...initialState, phase: assistPhase === 'listening' ? 'listening' : assistPhase === 'thinking' ? 'extracting' : 'idle' };
+  const lastReply = [...assist.messages].reverse().find((m) => m.role === 'assistant');
   const step: 0 | 1 | 2 = flow.phase === 'result' ? 2 : flow.phase === 'review' ? 1 : 0;
   const lastAssistant = [...flow.messages].reverse().find((m) => m.role === 'assistant');
   const showStrip = !isHome && flow.phase !== 'result' && !checklistInView;
@@ -320,7 +485,7 @@ export default function App() {
   const dock = (
     <ComposerDock
       lang={lang}
-      flow={flow}
+      flow={inAssist ? assistFlow : flow}
       micState={micState}
       micSupported={micSupported}
       micError={micError}
@@ -331,7 +496,7 @@ export default function App() {
       setTypingOpen={setTypingOpen}
       demo={demo !== null}
       onMic={onMic}
-      onSubmit={submit}
+      onSubmit={inAssist ? submitAssist : submit}
       onChip={onChip}
       onSkip={(label) => dispatch({ type: 'SKIP', label })}
       onPrepare={() => dispatch({ type: 'CONFIRM' })}
@@ -399,15 +564,71 @@ export default function App() {
           </p>
         )}
         {/* on the home screen the hero and "How it works" explain the steps; keep the mic above the fold */}
-        {!isHome && <StepIndicator lang={lang} step={step} />}
+        {!isHome && !inAssist && <StepIndicator lang={lang} step={step} />}
+        {!isHome && (
+          <div className="px-4 pt-3">
+            <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
+          </div>
+        )}
+        {!inAssist && (
+          <div className="px-4 pt-2">
+            <button
+              type="button"
+              data-testid="back-to-chat"
+              onClick={() => {
+                stopSpeaking();
+                setMode('assist');
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+            >
+              <BackIcon size={16} /> {t(lang, 'assist.backToChat')}
+            </button>
+          </div>
+        )}
 
         {/* Screen-reader announcement of the assistant's latest line */}
         <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="live-region">
-          {lastAssistant ? messageText(lastAssistant, lang) : ''}
+          {inAssist ? (lastReply && assistPhase === 'idle' ? lastReply.text : '') : lastAssistant ? messageText(lastAssistant, lang) : ''}
         </div>
 
         <main className="flex flex-1 flex-col px-4 py-4">
-          {flow.phase === 'result' ? (
+          {inAssist && !assistHome ? (
+            <div className="flex flex-1 flex-col gap-4" data-testid="assist-chat">
+              <div className="-mb-2 flex justify-end">
+                <button
+                  type="button"
+                  data-testid="assist-restart"
+                  onClick={() => {
+                    if (window.confirm(t(lang, 'assist.confirmReset'))) resetAssist();
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                >
+                  <RestartIcon size={16} /> {t(lang, 'assist.startOver')}
+                </button>
+              </div>
+              <div className="flex flex-col gap-3" role="log" aria-label="Saathi" data-testid="assist-messages">
+                {assist.messages.map((m) => (
+                  <AssistBubble
+                    key={m.id}
+                    message={m}
+                    lang={lang}
+                    onReplay={(txt, l) => speak(txt, SPEECH_LOCALE[l])}
+                    showPrepare={m.role === 'assistant' && m.id === lastReply?.id && assist.financial && assistPhase === 'idle'}
+                    onPrepare={() => openComplaint(storyForComplaint(assist))}
+                  />
+                ))}
+                {pendingUser && <UserBubble text={pendingUser} />}
+                {assistPhase === 'thinking' &&
+                  (streamText ? (
+                    <AssistBubble message={{ id: -1, role: 'assistant', text: streamText }} lang={lang} streaming />
+                  ) : (
+                    <TypingBubble lang={lang} />
+                  ))}
+                <div ref={chatEnd} />
+              </div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+            </div>
+          ) : flow.phase === 'result' ? (
             <ResultScreen
               ref={resultHeading}
               lang={lang}
@@ -418,6 +639,7 @@ export default function App() {
               onBack={() => dispatch({ type: 'BACK' })}
               onReset={confirmReset}
               scale={scale}
+              translate={translateAvailable && aiOn}
             />
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
@@ -444,17 +666,20 @@ export default function App() {
                     {t(lang, 'home.badge')}
                   </span>
                   <h1 className="mt-2.5 text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, 'home.subtitle')}</p>
+                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
                   <div className="mt-4">
                     <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
                   </div>
                   <div className="relative mt-5">
-                    {flow.phase === 'idle' && <OrbitChips lang={lang} />}
+                    {!inAssist && flow.phase === 'idle' && <OrbitChips lang={lang} />}
                     {dock}
                   </div>
-                  {flow.phase === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
+                  {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
                   <div className="mt-5">
                     <TrustChips lang={lang} tone="dark" />
+                  </div>
+                  <div className="mt-3">
+                    <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
                   </div>
                 </div>
               </section>
@@ -488,8 +713,8 @@ export default function App() {
                 {t(lang, 'home.urgent')}
               </p>
 
-              <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); }} />
-              <AiStatus lang={lang} available={aiAvailable} on={aiOn} setOn={setAiOn} />
+              <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
+              <AiStatus lang={lang} available={aiAvailable} sarvam={ttsAvailable} on={aiOn} setOn={setAiOn} />
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">
@@ -558,19 +783,30 @@ function OrbitChips({ lang }: { lang: Lang }) {
   );
 }
 
-function AiStatus({ lang, available, on, setOn }: { lang: Lang; available: boolean | null; on: boolean; setOn: (v: boolean) => void }) {
+function AiStatus({ lang, available, sarvam, on, setOn }: { lang: Lang; available: boolean | null; sarvam: boolean; on: boolean; setOn: (v: boolean) => void }) {
   if (available === null) return null;
+  const sarvamLine = (
+    <p className="flex items-center justify-center gap-2 text-center text-sm text-slate-700" data-testid="sarvam-status" data-on={sarvam ? '1' : '0'}>
+      <SpeakerIcon size={16} /> {t(lang, sarvam ? 'sarvam.on' : 'sarvam.notSet')}
+    </p>
+  );
   if (!available) {
     return (
-      <p className="flex items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
-        <SparkIcon size={16} /> {t(lang, 'ai.notSet')}
-      </p>
+      <div className="space-y-1">
+        <p className="flex items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
+          <SparkIcon size={16} /> {t(lang, 'ai.notSet')}
+        </p>
+        {sarvamLine}
+      </div>
     );
   }
   return (
-    <label className="flex min-h-[44px] items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
-      <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 accent-blue-700" />
-      {t(lang, 'ai.toggle')}
-    </label>
+    <div className="space-y-1">
+      <label className="flex min-h-[44px] items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 accent-blue-700" />
+        {t(lang, 'ai.toggle')}
+      </label>
+      {sarvamLine}
+    </div>
   );
 }

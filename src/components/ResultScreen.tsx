@@ -1,4 +1,4 @@
-import { forwardRef, useMemo } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 import type { FlowState } from '../lib/flow';
 import { generateBankLetter } from '../lib/generate/bankLetter';
 import { generateComplaint } from '../lib/generate/complaint';
@@ -6,6 +6,7 @@ import { generateCallScript } from '../lib/generate/script';
 import { groupDigits } from '../lib/generate/format';
 import { bankShort, formatINR } from '../lib/extract';
 import { t, type StrKey } from '../lib/i18n';
+import { translateText } from '../lib/translate';
 import type { Fields, Lang } from '../lib/types';
 import { AckTracker } from './AckTracker';
 import { BankLetter } from './BankLetter';
@@ -24,12 +25,45 @@ interface Props {
   onReset: () => void;
   /** text-size multiplier applied around the app */
   scale?: number;
+  /** Sarvam translation available and allowed (AI assist on) */
+  translate?: boolean;
+}
+
+const LANG_EN: Record<Lang, string> = { hi: 'Hindi', te: 'Telugu', kn: 'Kannada', en: 'English' };
+
+/** The person's first free-form account (already masked when it was stored). */
+export function firstStory(flow: FlowState): string | undefined {
+  const m = flow.messages.find((x) => x.role === 'user' && (x.text?.trim().length ?? 0) >= 15);
+  return m?.text?.trim();
+}
+
+/**
+ * With Sarvam on, the victim's own words are machine-translated to English and added to the
+ * complaint (the portal form is English). Without a key this returns nothing and the
+ * rule-based description stands alone.
+ */
+function useOwnWords(flow: FlowState, lang: Lang, on: boolean): { text?: string; from?: string } {
+  const story = on && lang !== 'en' ? firstStory(flow) : undefined;
+  const [res, setRes] = useState<{ for: string; text?: string }>();
+  useEffect(() => {
+    if (!story) return;
+    let alive = true;
+    void translateText(story, 'en', { source: 'auto' }).then((out) => alive && setRes({ for: story, text: out }));
+    return () => {
+      alive = false;
+    };
+  }, [story]);
+  if (!story || res?.for !== story || !res.text) return {};
+  // nothing changed: the story was already English
+  if (res.text.toLowerCase() === story.toLowerCase()) return {};
+  return { text: res.text, from: LANG_EN[lang] };
 }
 
 export const PORTAL_URL = 'https://cybercrime.gov.in/';
 
-export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function ResultScreen({ lang, flow, ack, onAckChange, onEdit, onBack, onReset, scale }, headingRef) {
-  const complaint = useMemo(() => generateComplaint(flow.fields), [flow.fields]);
+export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function ResultScreen({ lang, flow, ack, onAckChange, onEdit, onBack, onReset, scale, translate = false }, headingRef) {
+  const own = useOwnWords(flow, lang, translate);
+  const complaint = useMemo(() => generateComplaint(flow.fields, new Date(), { ownWords: own.text, ownWordsFrom: own.from }), [flow.fields, own.text, own.from]);
   const script = useMemo(() => generateCallScript(flow.fields, lang), [flow.fields, lang]);
   const letter = useMemo(() => generateBankLetter(flow.fields, { ack }), [flow.fields, ack]);
 
@@ -129,10 +163,10 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         <CallScript lang={lang} lines={script} />
       </div>
       <div id="sec-complaint" className="scroll-mt-24">
-        <ComplaintCard lang={lang} fields={flow.fields} complaint={complaint} onEdit={onEdit} />
+        <ComplaintCard lang={lang} fields={flow.fields} complaint={complaint} onEdit={onEdit} translate={translate} />
       </div>
       <div id="sec-letter" className="scroll-mt-24">
-        <BankLetter lang={lang} letter={letter} />
+        <BankLetter lang={lang} letter={letter} translate={translate} />
       </div>
       <div id="sec-after" className="scroll-mt-24">
         <AckTracker lang={lang} onAckChange={onAckChange} />

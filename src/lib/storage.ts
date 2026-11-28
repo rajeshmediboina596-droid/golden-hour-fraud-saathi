@@ -1,3 +1,4 @@
+import type { AssistState } from './assist';
 import type { FlowState } from './flow';
 import type { Lang } from './types';
 import { LANGS } from './types';
@@ -12,6 +13,8 @@ export const KEYS = {
   sound: 'saathi.sound',
   scale: 'saathi.scale',
   ai: 'saathi.ai',
+  assist: 'saathi.assist',
+  mode: 'saathi.mode',
 } as const;
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -140,7 +143,37 @@ export function clearComplaint(): void {
   for (const k of [KEYS.ack, KEYS.state, KEYS.steps]) remove(k);
 }
 
+/** The open-ended assistant chat (masked text only), kept on this device so a reload never loses it. */
+export function saveAssist(state: AssistState): boolean {
+  if (state.messages.length === 0) {
+    remove(KEYS.assist);
+    return false;
+  }
+  return write(KEYS.assist, JSON.stringify({ v: 1, state: { ...state, messages: state.messages.slice(-40) } }));
+}
+
+export function loadAssist(): AssistState | undefined {
+  try {
+    const raw = read(KEYS.assist);
+    if (!raw) return undefined;
+    const p = JSON.parse(raw) as { v?: number; state?: AssistState };
+    const s = p.state;
+    if (p.v !== 1 || !s || !Array.isArray(s.messages) || !Array.isArray(s.sent) || !s.details) return undefined;
+    return s;
+  } catch {
+    return undefined;
+  }
+}
+
+export type Mode = 'assist' | 'complaint';
+export function loadMode(): Mode {
+  return read(KEYS.mode) === 'complaint' ? 'complaint' : 'assist';
+}
+export const saveMode = (m: Mode): boolean => write(KEYS.mode, m);
+
 /** Deletes everything personal. Language and sound preferences are kept. */
 export function clearAll(): void {
   clearComplaint();
+  remove(KEYS.assist);
+  remove(KEYS.mode);
 }

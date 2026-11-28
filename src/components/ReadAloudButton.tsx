@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '../lib/i18n';
-import { hasVoice, speak, stopSpeaking, synthesisSupported } from '../lib/speech';
+import { canSpeak, hasVoice, serverVoiceOn, speak, stopSpeaking } from '../lib/speech';
 import { SPEECH_LOCALE, type Lang } from '../lib/types';
 import { SpeakerIcon, StopIcon } from './Icons';
 
@@ -8,7 +8,7 @@ export function ReadAloudButton({ lang, text, speechLang, testId, label }: { lan
   const [playing, setPlaying] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
   useEffect(() => () => stopSpeaking(), []);
-  if (!synthesisSupported()) return null;
+  if (!canSpeak()) return null;
   const locale = SPEECH_LOCALE[speechLang ?? lang];
   return (
     <span className="inline-flex flex-col">
@@ -21,7 +21,8 @@ export function ReadAloudButton({ lang, text, speechLang, testId, label }: { lan
             setPlaying(false);
             return;
           }
-          setNoVoice(!hasVoice(locale));
+          // Sarvam speaks every Indian language; only the device voice can be missing
+          setNoVoice(!serverVoiceOn() && !hasVoice(locale));
           setPlaying(true);
           speak(text, locale, { onEnd: () => setPlaying(false) });
         }}

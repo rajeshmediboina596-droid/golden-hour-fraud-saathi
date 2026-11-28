@@ -6,6 +6,7 @@ import { FRAUD_TYPES, type Fields, type FraudType, type Lang } from '../lib/type
 import { CopyButton } from './CopyButton';
 import { DocIcon, EditIcon } from './Icons';
 import { ReadAloudButton } from './ReadAloudButton';
+import { TranslateToggle } from './TranslateToggle';
 
 type EditKey = 'amount' | 'bank' | 'time' | 'fraudType' | 'fraudsterPhone' | 'fraudsterUpi' | 'utr' | 'accountLast4';
 
@@ -88,9 +89,11 @@ interface Props {
   fields: Fields;
   complaint: Complaint;
   onEdit: (patch: Partial<Fields>) => void;
+  /** Sarvam translation is on: offer the description in the person's language */
+  translate?: boolean;
 }
 
-export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
+export function ComplaintCard({ lang, fields, complaint, onEdit, translate = false }: Props) {
   const [editing, setEditing] = useState<EditKey | null>(null);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<StrKey | null>(null);
@@ -209,6 +212,12 @@ export function ComplaintCard({ lang, fields, complaint, onEdit }: Props) {
         <CopyButton lang={lang} text={complaint.text} label={t(lang, 'btn.copyComplaint')} testId="copy-complaint" />
         <ReadAloudButton lang={lang} text={complaint.text} speechLang="en" label={lang === 'en' ? undefined : t(lang, 'btn.readAloudEn')} testId="read-complaint" />
       </div>
+      {complaint.ownWords && (
+        <p className="mt-2 text-sm text-ok-700" data-testid="own-words-note">
+          {t(lang, 'tr.ownWords')}
+        </p>
+      )}
+      {translate && <TranslateToggle lang={lang} text={complaint.description} testId="translate-complaint" />}
     </section>
   );
 }

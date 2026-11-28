@@ -67,7 +67,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('home loads with no API key: trust banner, privacy, AI fallback notice, call link', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?tool=complaint');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('trust-banner')).toContainText('1930');
   await expect(page.getByTestId('privacy-note')).toBeVisible();
@@ -77,7 +77,7 @@ test('home loads with no API key: trust banner, privacy, AI fallback notice, cal
 });
 
 test('full voice flow in Hindi: story -> one question -> SMS -> result', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?tool=complaint');
   await page.getByTestId('lang-hi').click();
   await speakInto(page, HINDI_STORY);
   await expect(page.getByTestId('field-amount')).toHaveAttribute('data-status', 'collected');
@@ -107,7 +107,7 @@ test('full voice flow in Hindi: story -> one question -> SMS -> result', async (
 
 for (const lang of ['hi', 'te', 'kn'] as const) {
   test(`"Try a sample" completes the whole flow in ${lang}`, async ({ page }) => {
-    await page.goto('/?fast=1');
+    await page.goto('/?tool=complaint&fast=1');
     await page.getByTestId(`lang-${lang}`).click();
     const start = Date.now();
     await page.getByTestId('sample-button').click();
@@ -120,7 +120,7 @@ for (const lang of ['hi', 'te', 'kn'] as const) {
 
 test('sample at normal speed takes about 30 seconds or less', async ({ page }) => {
   test.slow();
-  await page.goto('/?mute=1&sample=hi');
+  await page.goto('/?tool=complaint&mute=1&sample=hi');
   const start = Date.now();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 45_000 });
   const secs = (Date.now() - start) / 1000;
@@ -128,7 +128,7 @@ test('sample at normal speed takes about 30 seconds or less', async ({ page }) =
 });
 
 test('typing flow with skipped fields shows "Not given" and amber skips', async ({ page }) => {
-  await page.goto('/?demo=1');
+  await page.goto('/?tool=complaint&demo=1');
   await page.getByTestId('lang-en').click();
   await typeInto(page, 'I lost money');
   await expect(page.locator('[data-key="q.amount"]')).toBeVisible();
@@ -158,7 +158,7 @@ test('typing flow with skipped fields shows "Not given" and amber skips', async 
 });
 
 test('correction: "no, it was 25,000" updates the amount', async ({ page }) => {
-  await page.goto('/?demo=1');
+  await page.goto('/?tool=complaint&demo=1');
   await page.getByTestId('lang-en').click();
   await typeInto(page, HINDI_STORY);
   await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
@@ -169,7 +169,7 @@ test('correction: "no, it was 25,000" updates the amount', async ({ page }) => {
 test('copy buttons put the complaint, script and letter on the clipboard', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/?fast=1');
+  await page.goto('/?tool=complaint&fast=1');
   await page.getByTestId('lang-hi').click();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
@@ -185,7 +185,7 @@ test('copy buttons put the complaint, script and letter on the clipboard', async
 });
 
 test('acknowledgement number and checklist persist after reload', async ({ page }) => {
-  await page.goto('/?fast=1');
+  await page.goto('/?tool=complaint&fast=1');
   await page.getByTestId('lang-en').click();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
@@ -213,7 +213,7 @@ test('acknowledgement number and checklist persist after reload', async ({ page 
 });
 
 test('a reload in the middle of "Try a sample" starts fresh, not a half-finished demo', async ({ page }) => {
-  await page.goto('/?mute=1');
+  await page.goto('/?tool=complaint&mute=1');
   await page.getByTestId('lang-hi').click();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('chat')).toBeVisible();
@@ -223,7 +223,7 @@ test('a reload in the middle of "Try a sample" starts fresh, not a half-finished
 });
 
 test('a conversation in progress survives a reload', async ({ page }) => {
-  await page.goto('/?demo=1');
+  await page.goto('/?tool=complaint&demo=1');
   await page.getByTestId('lang-en').click();
   await typeInto(page, HINDI_STORY);
   await expect(page.getByTestId('field-amount')).toContainText('₹24,999');
@@ -234,7 +234,7 @@ test('a conversation in progress survives a reload', async ({ page }) => {
 });
 
 test('edit a field on the result screen', async ({ page }) => {
-  await page.goto('/?fast=1');
+  await page.goto('/?tool=complaint&fast=1');
   await page.getByTestId('lang-en').click();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
@@ -246,7 +246,7 @@ test('edit a field on the result screen', async ({ page }) => {
 });
 
 test('OTPs are hidden in the chat and a warning is shown', async ({ page }) => {
-  await page.goto('/?demo=1');
+  await page.goto('/?tool=complaint&demo=1');
   await typeInto(page, 'OTP 482913 bataya, SBI se 24,999 kat gaye abhi');
   await expect(page.getByTestId('bubble-user').first()).toContainText('••••••');
   await expect(page.getByTestId('messages')).not.toContainText('482913');
@@ -255,7 +255,7 @@ test('OTPs are hidden in the chat and a warning is shown', async ({ page }) => {
 
 test('mic permission denied falls back to typing with a kind message', async ({ page }) => {
   await installFakeSpeech(page, 'deny');
-  await page.goto('/');
+  await page.goto('/?tool=complaint');
   await page.getByTestId('mic-button').click();
   await expect(page.getByTestId('mic-error')).toBeVisible();
   await expect(page.getByTestId('text-input')).toBeVisible();
@@ -265,7 +265,7 @@ test('mic permission denied falls back to typing with a kind message', async ({ 
 
 test('after a mic denial the mic stays available to try again', async ({ page }) => {
   await installFakeSpeech(page, 'deny');
-  await page.goto('/');
+  await page.goto('/?tool=complaint');
   await page.getByTestId('mic-button').click();
   await expect(page.getByTestId('mic-error')).toBeVisible();
   // the person allows the mic in the browser, then taps it again
@@ -277,7 +277,7 @@ test('after a mic denial the mic stays available to try again', async ({ page })
 });
 
 test('the SMS step shows one input, and a credit SMS is explained, not used', async ({ page }) => {
-  await page.goto('/?demo=1');
+  await page.goto('/?tool=complaint&demo=1');
   await page.getByTestId('lang-en').click();
   await typeInto(page, HINDI_STORY);
   await expect(page.locator('[data-key="q.fraudsterId"]')).toBeVisible();
@@ -291,7 +291,7 @@ test('the SMS step shows one input, and a credit SMS is explained, not used', as
 });
 
 test('result screen: add a UPI ID next to a phone, and edit errors say what is wrong', async ({ page }) => {
-  await page.goto('/?fast=1');
+  await page.goto('/?tool=complaint&fast=1');
   await page.getByTestId('lang-en').click();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
@@ -309,14 +309,14 @@ test('result screen: add a UPI ID next to a phone, and edit errors say what is w
 });
 
 test('browser without speech recognition shows the typing box straight away', async ({ page }) => {
-  await page.goto('/?nomic=1');
+  await page.goto('/?tool=complaint&nomic=1');
   await expect(page.getByTestId('mic-error')).toBeVisible();
   await expect(page.getByTestId('text-input')).toBeVisible();
   await expect(page.getByTestId('mic-button')).toHaveCount(0);
 });
 
 test('language switch is instant and persisted', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?tool=complaint');
   await page.getByTestId('lang-te').click();
   await expect(page.locator('h1')).toHaveText('ఏం జరిగిందో చెప్పండి');
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');

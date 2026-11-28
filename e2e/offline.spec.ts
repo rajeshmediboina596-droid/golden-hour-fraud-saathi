@@ -9,7 +9,7 @@ test('installable, and works fully offline after the first visit', async ({ page
   await page.addInitScript(() => {
     if ('speechSynthesis' in window) window.speechSynthesis.speak = () => undefined;
   });
-  await page.goto('/?mute=1');
+  await page.goto('/?tool=complaint&mute=1');
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, { timeout: 15_000 });
 
   await context.setOffline(true);

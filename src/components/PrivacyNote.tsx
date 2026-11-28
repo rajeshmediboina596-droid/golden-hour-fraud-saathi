@@ -3,7 +3,7 @@ import { t } from '../lib/i18n';
 import type { Lang } from '../lib/types';
 import { LockIcon, TrashIcon } from './Icons';
 
-export function PrivacyNote({ lang, onDelete, aiOn = false }: { lang: Lang; onDelete: () => void; aiOn?: boolean }) {
+export function PrivacyNote({ lang, onDelete, aiOn = false, sarvamOn = false }: { lang: Lang; onDelete: () => void; aiOn?: boolean; sarvamOn?: boolean }) {
   const [deleted, setDeleted] = useState(false);
   return (
     <section className="flex gap-3 rounded-2xl border border-ok-600/20 bg-ok-50/60 p-4 text-[15px] leading-snug text-slate-700" aria-labelledby="privacy-title" data-testid="privacy-note">
@@ -16,6 +16,7 @@ export function PrivacyNote({ lang, onDelete, aiOn = false }: { lang: Lang; onDe
       </h2>
       <p>{t(lang, 'privacy.body')}</p>
       {aiOn && <p className="mt-1" data-testid="privacy-ai">{t(lang, 'privacy.ai')}</p>}
+      {sarvamOn && <p className="mt-1" data-testid="privacy-sarvam">{t(lang, 'privacy.sarvam')}</p>}
       <button
         type="button"
         onClick={() => {
