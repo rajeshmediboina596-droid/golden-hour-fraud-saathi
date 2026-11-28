@@ -3,11 +3,16 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* Anek ships one (regular) weight here; anything bold is set in Baloo instead of a faux-bold Anek */
+  /* Emphasis uses the display family: Plus Jakarta Sans for Latin, Baloo for Indic
+     (Anek ships one regular weight here, so bold Indic text must not be a faux-bold Anek) */
   .font-semibold,
   .font-bold {
     font-family: theme('fontFamily.display');
     font-weight: 600;
+    font-synthesis-weight: none;
+  }
+  .font-bold {
+    font-weight: 700;
   }
   /* amounts, UTRs and phone numbers line up and are easier to read out */
   .nums {
@@ -45,7 +50,26 @@
   }
   h1, h2, h3 {
     @apply font-display font-semibold text-navy-900;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  /* Indic headings keep their natural spacing: negative tracking crowds matras */
+  :lang(hi) :is(h1, h2, h3), :lang(te) :is(h1, h2, h3), :lang(kn) :is(h1, h2, h3) {
+    letter-spacing: 0;
+  }
+  /* browser surfaces carry the palette too */
+  ::selection {
+    background: rgb(59 108 240 / 0.28);
+  }
+  input, textarea {
+    caret-color: #1d4ed8;
+  }
+  :root {
+    accent-color: #1d4ed8;
+    color-scheme: light;
   }
   b, strong {
     @apply font-display;
@@ -57,7 +81,84 @@
   :focus-visible {
     outline-offset: 2px;
   }
+  a {
+    text-underline-offset: 3px;
+  }
 }
+
+/* ---------------------------------------------------------------------------
+ * Dark theme. Follows the phone's setting by default (toggle in the header).
+ * Components keep their light-theme utility classes; this layer remaps the shared
+ * surface / text / border tokens in one place so both themes stay consistent.
+ * The hero, header and coloured buttons are already dark and stay as they are.
+ * ------------------------------------------------------------------------- */
+.dark {
+  color-scheme: dark;
+  accent-color: #7ea3ff;
+}
+.dark body {
+  background-color: #07111f;
+  color: #cbd5e1;
+}
+.dark ::selection {
+  background: rgb(126 163 255 / 0.35);
+}
+.dark input,
+.dark textarea {
+  caret-color: #7ea3ff;
+}
+.dark .app-shell,
+.dark .app-frame {
+  background: radial-gradient(circle at 0% 0%, rgb(30 58 138 / 0.45), transparent 40%), radial-gradient(circle at 100% 100%, rgb(146 64 14 / 0.22), transparent 45%), #07111f;
+}
+.dark .app-frame {
+  border-color: #1b2a44;
+}
+/* surfaces */
+.dark .bg-white,
+.dark .hover\:bg-white:hover { background-color: #0f1c30; }
+.dark .bg-white\/95 { background-color: rgb(15 28 48 / 0.95); }
+.dark .bg-slate-50 { background-color: #0b1627; }
+.dark .bg-slate-100,
+.dark .hover\:bg-slate-100:hover { background-color: #17253c; }
+.dark .bg-brand-50,
+.dark .hover\:bg-brand-50:hover { background-color: rgb(59 108 240 / 0.16); }
+.dark .bg-ok-50 { background-color: rgb(22 163 74 / 0.14); }
+.dark .bg-ok-50\/60 { background-color: rgb(22 163 74 / 0.1); }
+.dark .bg-warn-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .bg-danger-50 { background-color: rgb(220 38 38 / 0.14); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .from-brand-50 { --tw-gradient-from: rgb(59 108 240 / 0.14) var(--tw-gradient-from-position); --tw-gradient-to: rgb(59 108 240 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .to-white { --tw-gradient-to: #0f1c30 var(--tw-gradient-to-position); }
+/* text */
+.dark .text-navy-900,
+.dark .hover\:text-navy-900:hover { color: #e6edf7; }
+.dark .text-slate-700 { color: #c3cddb; }
+.dark .text-slate-600 { color: #a3b0c2; }
+.dark .text-slate-500,
+.dark .placeholder\:text-slate-500::placeholder { color: #8b98ab; }
+.dark .text-brand-700 { color: #9dbbff; }
+.dark .text-ok-700 { color: #5ee08f; }
+.dark .text-warn-700 { color: #fbbf4d; }
+.dark .text-danger-700 { color: #ff9b9b; }
+.dark .text-amber-800 { color: #fcd068; }
+/* lines */
+.dark .border-slate-100 { border-color: #1b2a44; }
+.dark .border-slate-200 { border-color: #22324d; }
+.dark .border-slate-300 { border-color: #2d3f5e; }
+.dark .border-brand-100 { border-color: #24396a; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1b2a44; }
+.dark .ring-brand-100,
+.dark .focus\:ring-brand-100:focus,
+.dark .focus-visible\:ring-brand-100:focus-visible { --tw-ring-color: rgb(59 108 240 / 0.35); }
+.dark .ring-slate-300 { --tw-ring-color: #2d3f5e; }
+.dark .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / 0.35); }
+.dark .from-white { --tw-gradient-from: #0f1c30 var(--tw-gradient-from-position); --tw-gradient-to: rgb(15 28 48 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .shadow-card { --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35); }
+.dark .disabled\:bg-slate-300:disabled { background-color: #2d3f5e; }
+
+/* scrollbars: `color-scheme` above gives native light / dark scrollbars without forcing classic ones */
+
 
 /* static first-paint shell in index.html: show only the current language */
 html:not([lang='hi']) [data-l='hi'],

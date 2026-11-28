@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -11,9 +12,11 @@ export default {
         danger: { 50: '#FEF2F2', 600: '#DC2626', 700: '#B91C1C' },
       },
       fontFamily: {
-        display: ['"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Latin"', 'system-ui', 'sans-serif'],
+        // Latin: Plus Jakarta Sans (headings) + Inter (body). Indic glyphs fall through to Baloo / Anek.
+        display: ['"Plus Jakarta Sans Variable"', '"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Inter Variable"', 'system-ui', 'sans-serif'],
         sans: [
-          '"Anek Latin"',
+          '"Inter Variable"',
+          '"Inter Fallback"',
           '"Anek Devanagari"',
           '"Anek Telugu"',
           '"Anek Kannada"',

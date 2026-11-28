@@ -17,6 +17,9 @@
         var q = new URLSearchParams(location.search).get('sample');
         var l = q || localStorage.getItem('saathi.lang') || 'hi';
         if (['hi', 'te', 'kn', 'en'].indexOf(l) >= 0) document.documentElement.lang = l;
+        // theme before first paint (no flash): saved choice, else the phone's setting
+        var th = localStorage.getItem('saathi.theme');
+        if (th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>
   </head>

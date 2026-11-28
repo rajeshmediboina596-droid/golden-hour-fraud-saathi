@@ -1,23 +1,23 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { FieldChecklist } from './components/FieldChecklist';
 import { AlertIcon, BackIcon, BankIcon, ClockIcon, HashIcon, MuteIcon, PhoneIcon, RestartIcon, RupeeIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
 import { HowItWorks } from './components/HowItWorks';
 import { TextSizeToggle } from './components/TextSizeToggle';
+import { ThemeToggle } from './components/ThemeToggle';
 import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
 import { ProgressStrip } from './components/ProgressStrip';
-import { ResultScreen } from './components/ResultScreen';
 import { SampleButton } from './components/SampleButton';
 import { SidePanel } from './components/SidePanel';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
 import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
 import { askChat, buildChatRequest } from './lib/ai';
-import { classify, initialAssist, recordAiTurn, respond, storyForComplaint, type AssistState } from './lib/assist';
+import { initialAssist, storyForComplaint, type AssistState } from './lib/assist/state';
 import { buildAssistRequest, streamAssist } from './lib/assist/ai';
 import { initialState, reducer, type FlowState } from './lib/flow';
 import { t } from './lib/i18n';
@@ -33,6 +33,12 @@ const MUTE = params.get('mute') === '1' || FAST;
 const AUTO_SAMPLE = params.get('sample') as Lang | null;
 /** ?tool=complaint opens the structured complaint builder directly (tests, deep links) */
 const TOOL_COMPLAINT = params.get('tool') === 'complaint';
+
+/** The offline assistant (engine + 50+ playbooks in four languages) loads after first paint. */
+const loadEngine = () => import('./lib/assist');
+/** The result screen (complaint, call script, bank letter) is not needed for first paint either. */
+const loadResult = () => import('./components/ResultScreen');
+const ResultScreen = lazy(() => loadResult().then((m) => ({ default: m.ResultScreen })));
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -159,6 +165,18 @@ export default function App() {
     };
   }, []);
 
+  // fetch the offline engine once the page is idle, so the first reply is instant (and works offline later)
+  // (a few seconds after load: it must never compete with the first screen on a slow network)
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const go = () => {
+      void loadEngine();
+      void loadResult();
+    };
+    const t = window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 4000 }) : go()), FAST ? 0 : 4000);
+    return () => window.clearTimeout(t);
+  }, []);
+
   // Sarvam's voice reads replies when the key is set and AI assist is on; else the browser voice.
   useEffect(() => {
     setServerVoice(ttsAvailable && aiOn);
@@ -197,10 +215,15 @@ export default function App() {
 
   // Focus management between steps.
   useEffect(() => {
-    if (flow.phase === 'result') {
-      resultHeading.current?.focus();
-      window.scrollTo({ top: 0 });
-    }
+    if (flow.phase !== 'result') return;
+    window.scrollTo({ top: 0 });
+    // the screen may still be loading its chunk: focus the heading as soon as it exists
+    let tries = 0;
+    const focus = () => {
+      if (resultHeading.current) resultHeading.current.focus();
+      else if (tries++ < 60) window.requestAnimationFrame(focus);
+    };
+    focus();
   }, [flow.phase]);
   useEffect(() => {
     if (flow.phase === 'result' || flow.messages.length === 0) return;
@@ -247,14 +270,16 @@ export default function App() {
     const { on, available } = aiRef.current;
     if (on && available) {
       const before = assistRef.current;
-      const cls = classify(text);
-      const context = cls.playbooks.length ? `likely: ${cls.playbooks.map((p) => p.title[0]).join('; ')}${cls.danger ? '; possible danger' : ''}` : undefined;
-      void streamAssist(buildAssistRequest(before, text, l, context), (soFar) => {
-        if (assistToken.current === token) setStreamText(soFar);
-      }).then((reply) => finish(reply ? recordAiTurn(before, text, reply, l) : respond(before, text, l)));
+      void loadEngine().then(({ classify, recordAiTurn, respond }) => {
+        const cls = classify(text);
+        const context = cls.playbooks.length ? `likely: ${cls.playbooks.map((p) => p.title[0]).join('; ')}${cls.danger ? '; possible danger' : ''}` : undefined;
+        return streamAssist(buildAssistRequest(before, text, l, context), (soFar) => {
+          if (assistToken.current === token) setStreamText(soFar);
+        }).then((reply) => finish(reply ? recordAiTurn(before, text, reply, l) : respond(before, text, l)));
+      });
       return;
     }
-    window.setTimeout(() => finish(respond(assistRef.current, text, l)), FAST ? 0 : 350);
+    void Promise.all([loadEngine(), new Promise((r) => window.setTimeout(r, FAST ? 0 : 350))]).then(([{ respond }]) => finish(respond(assistRef.current, text, l)));
   }, []);
 
   const resetAssist = () => {
@@ -506,9 +531,9 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
+    <div className="app-shell min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
       <SidePanel lang={lang} />
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
+      <div className="app-frame relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
         <header className="sticky top-0 z-30 bg-gradient-to-r from-navy-900 to-navy-800 text-white shadow-md lg:rounded-t-[28px]">
           <div className="flex items-center gap-2 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
@@ -629,6 +654,7 @@ export default function App() {
               <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
             </div>
           ) : flow.phase === 'result' ? (
+            <Suspense fallback={<p className="py-10 text-center text-slate-700" role="status">…</p>}>
             <ResultScreen
               ref={resultHeading}
               lang={lang}
@@ -641,6 +667,7 @@ export default function App() {
               scale={scale}
               translate={translateAvailable && aiOn}
             />
+            </Suspense>
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
               {/* the hero (title, big mic) is already large: it stays at 1x when the text-size control is raised, so the mic stays on the first screen */}
@@ -658,15 +685,15 @@ export default function App() {
                   aria-hidden
                 />
                 <div className="relative">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 font-display text-[14px] font-semibold text-amber-200">
+                  <h1 className="text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
+                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
+                  <p className="mt-3 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-200" data-testid="golden-hour">
                     <span className="relative flex h-2 w-2" aria-hidden>
                       <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
                     </span>
                     {t(lang, 'home.badge')}
-                  </span>
-                  <h1 className="mt-2.5 text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
+                  </p>
                   <div className="mt-4">
                     <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
                   </div>
@@ -715,6 +742,7 @@ export default function App() {
 
               <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
               <AiStatus lang={lang} available={aiAvailable} sarvam={ttsAvailable} on={aiOn} setOn={setAiOn} />
+              <ThemeToggle lang={lang} />
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">

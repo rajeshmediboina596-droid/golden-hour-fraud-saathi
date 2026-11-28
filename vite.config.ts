@@ -24,8 +24,20 @@ function inlineCss(): Plugin {
   };
 }
 
+/** List every JS chunk (including lazy ones) so the service worker can precache them for offline use. */
+function chunkList(): Plugin {
+  return {
+    name: 'saathi-chunk-list',
+    apply: 'build',
+    generateBundle(_opts, bundle) {
+      const js = Object.keys(bundle).filter((n) => n.startsWith('assets/') && n.endsWith('.js'));
+      this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(js.map((n) => `/${n}`)) });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), inlineCss()],
+  plugins: [react(), inlineCss(), chunkList()],
   // Preact's React-compatible runtime: same components, ~35 KB less JS on slow phones
   resolve: {
     alias: {

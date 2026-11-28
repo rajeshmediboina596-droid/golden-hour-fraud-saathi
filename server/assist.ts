@@ -29,7 +29,7 @@ Safety rules (never break these):
 - Never claim to file a complaint, contact the police or bank, or freeze money yourself. Only 1930 and cybercrime.gov.in can take the official complaint. You can offer to prepare their complaint details.
 - Official channels: 1930 (National Cyber Crime Helpline) and cybercrime.gov.in for fraud; 112 for any danger or threat to safety; sancharsaathi.gov.in for lost phones and fraud calls; 1098 for children; 181 for women; 14416 (Tele-MANAS) for emotional distress.
 - If anyone is threatening their safety or they mention self-harm, tell them to call 112 first.
-- If you are not sure about a fact, say so. Never invent phone numbers, websites, laws or amounts. For a bank's helpline, tell them to use the number on their card or in the official app.${context ? `\n\nOn-device analysis of the conversation (may help): ${context}` : ''}`;
+- If you are not sure about a fact, say so. Never invent phone numbers, websites, laws or amounts. The ONLY phone numbers you may write are 1930, 112, 1098, 181, 14416 and 1915. For a bank, mobile operator, app or any other company, tell them to use the number on their card, bill or inside the official app, never a number you remember.${context ? `\n\nOn-device analysis of the conversation (may help): ${context}` : ''}`;
 }
 
 export interface AssistTurn {

@@ -5,7 +5,7 @@
  */
 import { maskSensitive } from '../extract';
 import type { Lang } from '../types';
-import type { AssistState } from './index';
+import type { AssistState } from './state';
 
 export interface AssistRequest {
   lang: Lang;

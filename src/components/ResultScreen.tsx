@@ -115,7 +115,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       </p>
 
       <ol className="grid gap-3">
-        <li className="rounded-2xl border border-danger-600/30 bg-white p-4 shadow-card">
+        <li className="min-w-0 rounded-2xl border border-danger-600/30 bg-white p-4 shadow-card">
           <p className="flex items-center gap-2 text-[15px] font-semibold text-danger-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-600 text-[13px] text-white">1</span>{t(lang, 'result.step1')}</p>
           <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step1Hint')}</p>
           <a
@@ -126,7 +126,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
             <PhoneIcon size={22} /> {t(lang, 'btn.call1930')}
           </a>
         </li>
-        <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
+        <li className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
           <p className="flex items-center gap-2 text-[15px] font-semibold text-brand-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[13px] text-white">2</span>{t(lang, 'result.step2')}</p>
           <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step2Hint')}</p>
           <div className="flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
               target="_blank"
               rel="noopener noreferrer"
               data-testid="open-portal"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-brand-600 px-4 text-[15px] font-semibold text-brand-700 hover:bg-brand-50"
+              className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl border border-brand-600 px-4 py-2 text-[15px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 active:scale-[0.98] [overflow-wrap:anywhere]"
             >
               {t(lang, 'btn.openPortal')} <ExternalIcon size={16} />
             </a>
@@ -145,7 +145,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       </ol>
 
       <nav aria-label={t(lang, 'result.jump')} className="-mx-4">
-        <p className="px-4 pb-1.5 text-[13px] font-semibold uppercase tracking-wide text-slate-700">{t(lang, 'result.jump')}</p>
+        <p className="px-4 pb-1.5 text-[14px] font-semibold text-slate-700">{t(lang, 'result.jump')}</p>
         <div className="scroll-x flex gap-2 overflow-x-auto px-4 pb-1">
           {nav.map(([id, key]) => (
             <a

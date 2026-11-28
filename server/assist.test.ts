@@ -52,6 +52,7 @@ describe('assist prompt and parsing', () => {
     expect(p).toContain('cybercrime.gov.in');
     expect(p).toContain('112');
     expect(p).toMatch(/Never invent phone numbers/);
+    expect(p).toMatch(/ONLY phone numbers you may write are 1930, 112, 1098, 181, 14416 and 1915/);
   });
   it('validates, trims and masks the conversation', () => {
     const b = readAssistBody(

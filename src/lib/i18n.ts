@@ -221,7 +221,11 @@ const en = {
   'assist.subtitle': "Speak or type in your own language. I will tell you exactly what to do next, and can prepare your 1930 complaint.",
   'assist.verify': "Verify helpline numbers on official .gov.in sites.",
   'assist.confirmReset': "Start a new conversation? This chat will be deleted from this phone.",
-  'assist.aiWrote': "Written by AI · check before acting",
+  'assist.aiWrote': "Written by AI, check before acting",
+  'theme.light': "Light",
+  'theme.dark': "Dark",
+  'theme.system': "Phone",
+  'theme.label': "Screen theme",
 } as const;
 
 export type StrKey = keyof typeof en;
@@ -429,7 +433,11 @@ const hi: Dict = {
   'assist.subtitle': "अपनी भाषा में बोलें या लिखें। साथी बताएगा कि अब ठीक-ठीक क्या करना है, और आपकी 1930 शिकायत भी तैयार कर सकता है।",
   'assist.verify': "हेल्पलाइन नंबर आधिकारिक .gov.in साइट पर जाँचें।",
   'assist.confirmReset': "नई बातचीत शुरू करें? यह चैट इस फ़ोन से मिट जाएगी।",
-  'assist.aiWrote': "AI ने लिखा · करने से पहले जाँच लें",
+  'assist.aiWrote': "AI ने लिखा, करने से पहले जाँच लें",
+  'theme.light': "हल्का",
+  'theme.dark': "गहरा",
+  'theme.system': "फ़ोन जैसा",
+  'theme.label': "थीम बदलें",
 };
 
 const te: Dict = {
@@ -634,7 +642,11 @@ const te: Dict = {
   'assist.subtitle': "మీ భాషలో మాట్లాడండి లేదా టైప్ చేయండి. తర్వాత ఏం చేయాలో స్పష్టంగా చెబుతాను, మీ 1930 ఫిర్యాదు కూడా సిద్ధం చేయగలను.",
   'assist.verify': "హెల్ప్‌లైన్ నంబర్లను అధికారిక .gov.in సైట్లలో చెక్ చేయండి.",
   'assist.confirmReset': "కొత్త సంభాషణ మొదలుపెట్టాలా? ఈ చాట్ ఈ ఫోన్ నుంచి తొలగిపోతుంది.",
-  'assist.aiWrote': "AI రాసింది · చేసే ముందు సరిచూసుకోండి",
+  'assist.aiWrote': "AI రాసింది, చేసే ముందు సరిచూసుకోండి",
+  'theme.light': "లైట్",
+  'theme.dark': "డార్క్",
+  'theme.system': "ఫోన్ లాగే",
+  'theme.label': "థీమ్ మార్చండి",
 };
 
 const kn: Dict = {
@@ -839,7 +851,11 @@ const kn: Dict = {
   'assist.subtitle': "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ. ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳುತ್ತೇನೆ, ನಿಮ್ಮ 1930 ದೂರನ್ನೂ ಸಿದ್ಧಪಡಿಸಬಲ್ಲೆ.",
   'assist.verify': "ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆಗಳನ್ನು ಅಧಿಕೃತ .gov.in ಸೈಟ್‌ಗಳಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
   'assist.confirmReset': "ಹೊಸ ಸಂಭಾಷಣೆ ಶುರು ಮಾಡಬೇಕೇ? ಈ ಚಾಟ್ ಈ ಫೋನ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ.",
-  'assist.aiWrote': "AI ಬರೆದದ್ದು · ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ",
+  'assist.aiWrote': "AI ಬರೆದದ್ದು, ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ",
+  'theme.light': "ಲೈಟ್",
+  'theme.dark': "ಡಾರ್ಕ್",
+  'theme.system': "ಫೋನ್‌ನಂತೆ",
+  'theme.label': "ಥೀಮ್ ಬದಲಿಸಿ",
 };
 
 const DICTS: Record<Lang, Dict> = { en, hi, te, kn };

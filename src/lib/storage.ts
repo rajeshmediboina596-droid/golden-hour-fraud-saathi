@@ -1,4 +1,4 @@
-import type { AssistState } from './assist';
+import type { AssistState } from './assist/state';
 import type { FlowState } from './flow';
 import type { Lang } from './types';
 import { LANGS } from './types';
@@ -15,6 +15,7 @@ export const KEYS = {
   ai: 'saathi.ai',
   assist: 'saathi.assist',
   mode: 'saathi.mode',
+  theme: 'saathi.theme',
 } as const;
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -164,6 +165,13 @@ export function loadAssist(): AssistState | undefined {
     return undefined;
   }
 }
+
+export type Theme = 'system' | 'light' | 'dark';
+export function loadTheme(): Theme {
+  const v = read(KEYS.theme);
+  return v === 'light' || v === 'dark' ? v : 'system';
+}
+export const saveTheme = (t: Theme): boolean => write(KEYS.theme, t);
 
 export type Mode = 'assist' | 'complaint';
 export function loadMode(): Mode {

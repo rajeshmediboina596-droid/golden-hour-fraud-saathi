@@ -13,61 +13,12 @@ import { stepPhase, stepText, type StepId } from '../../data/playbooks/steps';
 import { maskSensitive } from '../extract';
 import type { Lang } from '../types';
 import { Bm25, tokenize, type Hit } from './bm25';
-import { detailChips, emptyDetails, has, mergeDetails, readDetails, type Details } from './details';
+import { detailChips, has, mergeDetails, readDetails, type Details } from './details';
 import { OPENERS, T, channelLabel, fill } from './text';
 
-export interface AssistReply {
-  /** everything, as one plain string (spoken aloud, and used to guarantee no repeats) */
-  text: string;
-  intro: string[];
-  steps: string[];
-  question?: string;
-  channels: string;
-  note: string;
-  /** offer the structured 1930 complaint builder */
-  offerComplaint: boolean;
-  playbooks: string[];
-  danger: boolean;
-  lang: Lang;
-  source: 'offline' | 'ai';
-}
-
-export interface AssistMessage {
-  id: number;
-  role: 'user' | 'assistant';
-  /** user text is stored masked */
-  text: string;
-  reply?: AssistReply;
-}
-
-export interface AssistState {
-  messages: AssistMessage[];
-  /** playbooks in play, most urgent first */
-  active: string[];
-  given: StepId[];
-  asked: QuestionId[];
-  details: Details;
-  /** every reply text sent so far (no repeats) */
-  sent: string[];
-  turn: number;
-  triage: number;
-  offered: boolean;
-  /** any money-related problem seen in this conversation */
-  financial: boolean;
-}
-
-export const initialAssist = (): AssistState => ({
-  messages: [],
-  active: [],
-  given: [],
-  asked: [],
-  details: emptyDetails(),
-  sent: [],
-  turn: 0,
-  triage: 0,
-  offered: false,
-  financial: false,
-});
+export type { AssistMessage, AssistReply, AssistState } from './state';
+export { initialAssist, storyForComplaint } from './state';
+import type { AssistReply, AssistState } from './state';
 
 let index: Bm25 | undefined;
 const bm25 = (): Bm25 => (index ??= new Bm25(PLAYBOOKS.map((p) => ({ id: p.id, kw: [...p.kw, ...p.title] }))));
@@ -186,7 +137,7 @@ function channelsFor(pbs: Playbook[], danger: boolean, lang: Lang): string {
   if (danger) ids.push('112');
   for (const p of pbs) for (const c of p.channels) if (!ids.includes(c)) ids.push(c);
   if (!ids.length) ids.push('1930', 'portal');
-  return fill(T.channels[lang], { c: ids.slice(0, 4).map((c) => channelLabel(c, lang)).join(' · ') });
+  return fill(T.channels[lang], { c: ids.slice(0, 4).map((c) => channelLabel(c, lang)).join(', ') });
 }
 
 /**
@@ -208,7 +159,7 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   else if (cls.danger) intro.push(T.danger[lang]);
   intro.push(opener, fill(T.youSaid[lang], { q: quote(safe) }));
   const chips = detailChips({ ...turnDetails, masked: 0 }, lang);
-  if (chips.length) intro.push(fill(T.noted[lang], { d: chips.join(' · ') }));
+  if (chips.length) intro.push(fill(T.noted[lang], { d: chips.join(', ') }));
   if (maskedNow > 0 || turnDetails.masked > 0) intro.push(T.masked[lang]);
 
   let current: Playbook[];
@@ -332,13 +283,4 @@ export function recordAiTurn(state: AssistState, userText: string, aiText: strin
     offered: state.offered || offerComplaint,
     financial,
   };
-}
-
-/** The person's own messages, joined: the seed for the structured complaint builder. */
-export function storyForComplaint(state: AssistState): string {
-  return state.messages
-    .filter((m) => m.role === 'user')
-    .map((m) => m.text)
-    .join('. ')
-    .slice(0, 1500);
 }

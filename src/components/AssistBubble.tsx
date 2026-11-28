@@ -1,4 +1,4 @@
-import type { AssistMessage, AssistReply } from '../lib/assist';
+import type { AssistMessage, AssistReply } from '../lib/assist/state';
 import { t } from '../lib/i18n';
 import type { Lang } from '../lib/types';
 import { AlertIcon, DocIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './Icons';
@@ -84,7 +84,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
         {!streaming && (
           <p className="mt-1.5 flex items-center gap-1 text-[12.5px] leading-snug text-slate-600" data-testid="assist-verify">
             <AlertIcon size={13} className="shrink-0" />
-            {ai ? `${t(lang, 'assist.aiWrote')} · ` : ''}
+            {ai ? `${t(lang, 'assist.aiWrote')}. ` : ''}
             {t(lang, 'assist.verify')}
           </p>
         )}

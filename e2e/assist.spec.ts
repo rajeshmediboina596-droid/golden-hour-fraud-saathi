@@ -130,3 +130,18 @@ test('AI mode: streams the server reply, shows the AI badge, falls back offline 
   await expect(page.getByTestId('assist-reply')).toHaveCount(2);
   await expect(lastReply(page)).toHaveAttribute('data-source', 'offline');
 });
+
+test('theme: follows the phone by default, dark/light choice applies and persists', async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: 'dark' });
+  const page = await ctx.newPage();
+  await page.goto('/?mute=1&fast=1');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.getByTestId('theme-light').click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await expect(page.getByTestId('theme-light')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  await page.getByTestId('theme-dark').click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await ctx.close();
+});

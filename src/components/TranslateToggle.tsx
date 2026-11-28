@@ -40,7 +40,7 @@ export function TranslateToggle({ lang, text, testId = 'translate' }: { lang: La
           if (open && status === 'failed') setRes(undefined); // closing after a failure: try again next time
           setOpen((o) => !o);
         }}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-brand-600 px-4 text-[15px] font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-brand-600 px-4 text-[15px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
       >
         <span aria-hidden>अ/A</span>
         {open ? t(lang, 'tr.hide') : t(lang, 'tr.show', { lang: LANG_NAMES[lang] })}
