@@ -5,5 +5,8 @@ services:
     plan: free
     healthCheckPath: /api/health
     envVars:
+      # All optional: the app works fully with no keys. Set values in the Render dashboard, never here.
+      - key: SARVAM_API_KEY
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false

@@ -7,6 +7,7 @@ let base = '';
 
 beforeAll(async () => {
   delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.SARVAM_API_KEY;
   server = createApp().listen(0);
   await new Promise((r) => server.once('listening', r));
   const addr = server.address();
@@ -18,13 +19,18 @@ describe('server with no API key', () => {
   it('reports health ok and AI unavailable', async () => {
     const r = await fetch(`${base}/api/health`);
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ ok: true, aiAvailable: false, message: 'AI key not set' });
+    expect(await r.json()).toEqual({ ok: true, aiAvailable: false, aiProvider: null, sttAvailable: false, message: 'AI key not set' });
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   });
   it('answers /api/extract gracefully', async () => {
     const r = await fetch(`${base}/api/extract`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'SBI se 5000 gaye' }) });
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ aiAvailable: false, message: 'AI key not set' });
+  });
+  it('answers /api/stt gracefully without a Sarvam key', async () => {
+    const r = await fetch(`${base}/api/stt?lang=hi`, { method: 'POST', headers: { 'content-type': 'audio/webm' }, body: new Uint8Array(2000) });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ sttAvailable: false, message: 'Sarvam key not set' });
   });
   it('404s unknown API routes', async () => {
     expect((await fetch(`${base}/api/nope`)).status).toBe(404);

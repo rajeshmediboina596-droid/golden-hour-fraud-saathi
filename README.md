@@ -131,6 +131,16 @@ ANTHROPIC_API_KEY=sk-... docker compose up --build
 
 The home screen then shows an opt-in "Improve with AI" toggle. When it is on, the masked transcript goes to `/api/extract`, which asks Claude (`claude-opus-5-5` by default, override with `ANTHROPIC_MODEL`) for a JSON object with the same fields. AI results **only fill fields the parser missed**; they never overwrite what the parser found. If the call fails, nothing changes.
 
+### Sarvam AI (Indian-language speech and LLM)
+
+Put `SARVAM_API_KEY=...` in `.env` (git-ignored). `npm run dev:server`, `npm start` and `docker compose up` all pick it up. Check the key with `npm run sarvam:check`.
+
+- **Speech-to-text:** the mic records up to 29 s. It stops on silence and posts the audio to `POST /api/stt`, which calls Sarvam `saaras:v4` with the selected language (`hi-IN`, `te-IN`, `kn-IN`, `en-IN`). This also gives a mic on browsers without Web Speech (for example Firefox).
+- **LLM:** "Improve with AI" uses `sarvam-105b-conversations` with a strict JSON schema. Sarvam takes priority over Claude when both keys are set.
+- With no key, `/api/stt` answers `{ sttAvailable: false }` and the browser's own recognizer is used, exactly as before.
+
+Audio goes to Sarvam only when the key is set, and the server does not store or log it.
+
 ## Deploying
 
 Saathi is a single Node service, so any container host works:

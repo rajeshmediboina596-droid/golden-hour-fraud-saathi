@@ -18,7 +18,7 @@ import { extract } from './lib/extract';
 import { initialState, reducer, type FlowState } from './lib/flow';
 import { t } from './lib/i18n';
 import { SAMPLES } from './lib/samples';
-import { isRecognitionSupported, listen, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
+import { isRecognitionSupported, isRecorderSupported, listen, listenServer, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
 import * as storage from './lib/storage';
 import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type FraudType, type Lang } from './lib/types';
 
@@ -58,8 +58,11 @@ export default function App() {
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   const [aiOn, setAiOn] = useState(false);
+  // Sarvam speech-to-text on the server (only when SARVAM_API_KEY is set); else the browser recognizer
+  const [sttAvailable, setSttAvailable] = useState(false);
   const [ack, setAck] = useState(storage.loadAck);
-  const micSupported = useMemo(() => isRecognitionSupported(), []);
+  const useServerStt = sttAvailable && isRecorderSupported();
+  const micSupported = useMemo(() => isRecognitionSupported() || useServerStt, [useServerStt]);
   const [online, setOnline] = useState(() => navigator.onLine);
   useEffect(() => {
     const up = () => setOnline(true);
@@ -102,7 +105,11 @@ export default function App() {
     let alive = true;
     fetch('/api/health')
       .then((r) => (r.ok ? r.json() : { aiAvailable: false }))
-      .then((j: { aiAvailable?: boolean }) => alive && setAiAvailable(Boolean(j.aiAvailable)))
+      .then((j: { aiAvailable?: boolean; sttAvailable?: boolean }) => {
+        if (!alive) return;
+        setAiAvailable(Boolean(j.aiAvailable));
+        setSttAvailable(Boolean(j.sttAvailable));
+      })
       .catch(() => alive && setAiAvailable(false));
     return () => {
       alive = false;
@@ -168,7 +175,8 @@ export default function App() {
     setMicError(undefined);
     setPartial('');
     dispatch({ type: 'START_LISTENING' });
-    listenRef.current = listen({
+    listenRef.current = (useServerStt ? listenServer : listen)({
+      lang,
       locale: SPEECH_LOCALE[lang],
       onPartial: setPartial,
       onFinal: (text) => {

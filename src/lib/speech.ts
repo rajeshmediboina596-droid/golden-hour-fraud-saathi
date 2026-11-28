@@ -162,6 +162,139 @@ export function listen(opts: ListenOptions): Listening | undefined {
   };
 }
 
+// ---------------- server speech-to-text (Sarvam, optional) ----------------
+
+export function isRecorderSupported(): boolean {
+  if (typeof window === 'undefined' || flags().get('nomic') === '1') return false;
+  return typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+}
+
+function pickMime(): string {
+  for (const m of ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) {
+    if (MediaRecorder.isTypeSupported?.(m)) return m;
+  }
+  return '';
+}
+
+export interface ServerListenOptions extends ListenOptions {
+  /** UI language, sent to the server as a hint (hi / te / kn / en) */
+  lang: string;
+  /** hard stop; Sarvam's synchronous API accepts up to 30 s */
+  maxMs?: number;
+  endpoint?: string;
+}
+
+/**
+ * Record with MediaRecorder, stop on silence (simple RMS gate) or at maxMs, then POST the audio
+ * to /api/stt for Sarvam transcription. Same callbacks as listen(), so callers can swap them.
+ */
+export function listenServer(opts: ServerListenOptions): Listening | undefined {
+  if (!isRecorderSupported()) {
+    opts.onError('unsupported');
+    return undefined;
+  }
+  let cancelled = false;
+  let stopNow: (() => void) | undefined;
+  let pendingStop = false;
+
+  void (async () => {
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    } catch {
+      if (!cancelled) opts.onError('not-allowed');
+      return;
+    }
+    if (cancelled) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    const mime = pickMime();
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const chunks: Blob[] = [];
+    rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
+
+    // silence detection: stop after `silenceMs` of quiet once the person has started talking
+    let ctx: AudioContext | undefined;
+    let raf = 0;
+    const silenceMs = opts.silenceMs ?? 2500;
+    try {
+      ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      const buf = new Float32Array(analyser.fftSize);
+      let heard = false;
+      let quietSince = performance.now();
+      const tick = () => {
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (const v of buf) sum += v * v;
+        const loud = Math.sqrt(sum / buf.length) > 0.02;
+        const now = performance.now();
+        if (loud) {
+          heard = true;
+          quietSince = now;
+        } else if (heard && now - quietSince > silenceMs) {
+          stop();
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    } catch {
+      /* no AudioContext: rely on the tap-to-stop and the max timer */
+    }
+
+    const hardStop = setTimeout(() => stop(), opts.maxMs ?? 29_000);
+    function stop(): void {
+      clearTimeout(hardStop);
+      cancelAnimationFrame(raf);
+      if (rec.state !== 'inactive') rec.stop();
+    }
+    stopNow = stop;
+
+    rec.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      void ctx?.close().catch(() => undefined);
+      if (cancelled) return;
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
+      if (blob.size < 1000) {
+        opts.onError('no-speech');
+        return;
+      }
+      opts.onPartial('…');
+      try {
+        const r = await fetch(`${opts.endpoint ?? '/api/stt'}?lang=${encodeURIComponent(opts.lang)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': blob.type },
+          body: blob,
+        });
+        const j = (await r.json().catch(() => ({}))) as { transcript?: string };
+        if (cancelled) return;
+        if (!r.ok) opts.onError('network');
+        else if (j.transcript?.trim()) opts.onFinal(j.transcript.trim());
+        else opts.onError('no-speech');
+      } catch {
+        if (!cancelled) opts.onError('network');
+      }
+    };
+    rec.start(250);
+    if (pendingStop) stop();
+  })();
+
+  return {
+    stop: () => {
+      if (stopNow) stopNow();
+      else pendingStop = true;
+    },
+    abort: () => {
+      cancelled = true;
+      stopNow?.();
+    },
+  };
+}
+
 // ---------------- speech synthesis ----------------
 
 export function synthesisSupported(): boolean {

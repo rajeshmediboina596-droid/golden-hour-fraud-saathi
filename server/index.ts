@@ -1,10 +1,14 @@
 /**
- * Saathi server: serves the built web app and two tiny APIs.
+ * Saathi server: serves the built web app and three tiny APIs.
  *
- *   GET  /api/health   -> { ok: true, aiAvailable }
- *   POST /api/extract  -> optional AI extraction. Without ANTHROPIC_API_KEY it answers
+ *   GET  /api/health   -> { ok: true, aiAvailable, aiProvider, sttAvailable }
+ *   POST /api/extract  -> optional AI extraction (Sarvam if SARVAM_API_KEY is set, else Claude if
+ *                         ANTHROPIC_API_KEY is set). With no key it answers
  *                         { aiAvailable: false, message: "AI key not set" } and the app keeps
- *                         using its on-device parser. Nothing is stored or logged.
+ *                         using its on-device parser.
+ *   POST /api/stt      -> optional Sarvam speech-to-text (raw audio body, <= 30 s). With no key it
+ *                         answers { sttAvailable: false } and the browser's own recognizer is used.
+ * Nothing is stored or logged.
  */
 import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'node:path';
@@ -12,14 +16,22 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import compression from 'compression';
+import { SarvamError, sarvamAvailable, sarvamExtract, transcribe } from './sarvam.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// Local dev convenience: read ./.env if present (Docker passes env vars instead). Never in tests.
+if (!process.env.VITEST) {
+  const envFile = path.resolve(here, '../.env');
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+}
 const DIST = process.env.STATIC_DIR ?? path.resolve(here, '../dist');
 const PORT = Number(process.env.PORT ?? 8080);
 const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
 const API_KEY = process.env.ANTHROPIC_API_KEY?.trim() || '';
 
-export const aiAvailable = (): boolean => API_KEY.length > 0;
+export const anthropicAvailable = (): boolean => API_KEY.length > 0;
+export const aiProvider = (): 'sarvam' | 'anthropic' | null => (sarvamAvailable() ? 'sarvam' : anthropicAvailable() ? 'anthropic' : null);
+export const aiAvailable = (): boolean => aiProvider() !== null;
 
 const FRAUD_TYPES = [
   'fake_bank_call', 'otp_shared', 'upi_collect', 'fake_customer_care', 'qr_scam',
@@ -42,7 +54,8 @@ const FIELD_SCHEMA = {
 } as const;
 
 const SYSTEM = `You extract facts from a fraud victim's account (Hindi, Telugu, Kannada, English or mixed) so a complaint can be filed with India's 1930 cybercrime helpline.
-Return only the JSON fields. Use null for anything not clearly stated. Never invent values.
+Return only a JSON object with exactly these keys: amount, bank, timeLabel, fraudType, fraudsterPhone, fraudsterUpi, utr.
+fraudType is one of: ${FRAUD_TYPES.join(', ')}. Use null for anything not clearly stated. Never invent values.
 Never output OTPs, PINs, CVVs, passwords or card numbers; masked values look like ••••••.`;
 
 /** Server-side safety net: the client already masks, but never forward an OTP/card number. */
@@ -56,6 +69,7 @@ export function scrub(text: string): string {
 let client: Anthropic | undefined;
 
 async function aiExtract(text: string, lang: string): Promise<Record<string, unknown>> {
+  if (sarvamAvailable()) return sarvamExtract(text, lang, SYSTEM, FIELD_SCHEMA);
   client ??= new Anthropic({ apiKey: API_KEY, timeout: 20_000, maxRetries: 1 });
   const response = await client.beta.messages.create({
     model: MODEL,
@@ -86,7 +100,33 @@ export function createApp(): express.Express {
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, aiAvailable: aiAvailable(), message: aiAvailable() ? 'AI available' : 'AI key not set' });
+    res.json({
+      ok: true,
+      aiAvailable: aiAvailable(),
+      aiProvider: aiProvider(),
+      sttAvailable: sarvamAvailable(),
+      message: aiAvailable() ? 'AI available' : 'AI key not set',
+    });
+  });
+
+  app.post('/api/stt', express.raw({ type: ['audio/*', 'video/webm', 'application/octet-stream'], limit: '3mb' }), async (req, res) => {
+    if (!sarvamAvailable()) {
+      res.json({ sttAvailable: false, message: 'Sarvam key not set' });
+      return;
+    }
+    const audio = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (audio.length < 200) {
+      res.status(400).json({ sttAvailable: true, error: 'audio is required' });
+      return;
+    }
+    const lang = typeof req.query.lang === 'string' ? req.query.lang.slice(0, 8) : undefined;
+    try {
+      const out = await transcribe(audio, req.get('content-type') ?? 'audio/webm', lang);
+      res.json({ sttAvailable: true, transcript: out.transcript, languageCode: out.languageCode });
+    } catch (e) {
+      const status = e instanceof SarvamError && e.status === 429 ? 429 : 502;
+      res.status(status).json({ sttAvailable: true, error: 'Speech service failed, please try again or type' });
+    }
   });
 
   app.post('/api/extract', async (req, res) => {

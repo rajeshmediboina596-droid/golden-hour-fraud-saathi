@@ -24,7 +24,8 @@
     "deck:pdf": "node scripts/build-deck.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "demo:record": "node scripts/record-demo.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "sarvam:check": "node --env-file-if-exists=.env scripts/sarvam-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

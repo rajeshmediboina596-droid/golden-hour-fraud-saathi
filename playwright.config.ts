@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: {
     command: 'node dist-server/index.js',
     url: `http://localhost:${PORT}/api/health`,
-    env: { PORT: String(PORT), ANTHROPIC_API_KEY: '' },
+    env: { PORT: String(PORT), ANTHROPIC_API_KEY: '', SARVAM_API_KEY: '' },
     reuseExistingServer: false,
     timeout: 30_000,
   },
