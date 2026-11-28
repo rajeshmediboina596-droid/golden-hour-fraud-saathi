@@ -9,6 +9,7 @@ import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
+import { ProgressStrip } from './components/ProgressStrip';
 import { ResultScreen } from './components/ResultScreen';
 import { SampleButton } from './components/SampleButton';
 import { SidePanel } from './components/SidePanel';
@@ -27,6 +28,8 @@ const DEMO_HOOK = params.get('demo') === '1';
 const FAST = params.get('fast') === '1';
 const MUTE = params.get('mute') === '1' || FAST;
 const AUTO_SAMPLE = params.get('sample') as Lang | null;
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, FAST ? Math.min(ms, 40) : ms));
 
@@ -81,6 +84,20 @@ export default function App() {
   const turnToken = useRef(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
+  const checklistRef = useRef<HTMLDivElement>(null);
+  // the header shows a compact progress strip once the checklist has scrolled out of view
+  const [checklistInView, setChecklistInView] = useState(true);
+  const inChat = flow.messages.length > 0 && flow.phase !== 'result';
+  useEffect(() => {
+    const el = checklistRef.current;
+    if (!inChat || !el || typeof IntersectionObserver === 'undefined') {
+      setChecklistInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setChecklistInView(e.isIntersecting), { rootMargin: '-80px 0px 0px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [inChat]);
   const langRef = useRef(lang);
   langRef.current = lang;
   const aiRef = useRef({ on: aiOn, available: aiAvailable });
@@ -298,6 +315,7 @@ export default function App() {
   const isHome = flow.messages.length === 0 && (flow.phase === 'idle' || flow.phase === 'listening' || flow.phase === 'extracting');
   const step: 0 | 1 | 2 = flow.phase === 'result' ? 2 : flow.phase === 'review' ? 1 : 0;
   const lastAssistant = [...flow.messages].reverse().find((m) => m.role === 'assistant');
+  const showStrip = !isHome && flow.phase !== 'result' && !checklistInView;
 
   const dock = (
     <ComposerDock
@@ -326,7 +344,8 @@ export default function App() {
     <div className="min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
       <SidePanel lang={lang} />
       <div className="relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
-        <header className="sticky top-0 z-30 flex items-center gap-2 bg-gradient-to-r from-navy-900 to-navy-800 px-4 py-3 text-white shadow-md lg:rounded-t-[28px]">
+        <header className="sticky top-0 z-30 bg-gradient-to-r from-navy-900 to-navy-800 text-white shadow-md lg:rounded-t-[28px]">
+          <div className="flex items-center gap-2 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
           </span>
@@ -359,6 +378,16 @@ export default function App() {
             }}
           />
           <LanguagePicker lang={lang} onChange={setLang} variant="compact" />
+          </div>
+          {showStrip && (
+            <ProgressStrip
+              lang={lang}
+              fields={flow.fields}
+              skipped={flow.skipped}
+              asking={flow.asking}
+              onOpen={() => checklistRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })}
+            />
+          )}
         </header>
         {/* everything below the header grows with the text-size control */}
         <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
@@ -474,15 +503,23 @@ export default function App() {
                   <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
                 </button>
               </div>
-              <FieldChecklist lang={lang} fields={flow.fields} skipped={flow.skipped} asking={flow.asking} lastFilled={flow.lastFilled} />
+              <div ref={checklistRef} className="scroll-mt-24">
+                <FieldChecklist lang={lang} fields={flow.fields} skipped={flow.skipped} asking={flow.asking} lastFilled={flow.lastFilled} />
+              </div>
               {demo && (
                 <div className="flex justify-center">
                   <SampleButton lang={lang} running variant="pill" onClick={() => undefined} onStop={stopSample} />
                 </div>
               )}
               <div className="flex flex-col gap-3" role="log" aria-label="Saathi" data-testid="messages">
-                {flow.messages.map((m) => (
-                  <ChatBubble key={m.id} message={m} lang={lang} onReplay={m.role === 'assistant' ? (txt) => speak(txt, SPEECH_LOCALE[lang]) : undefined} />
+                {flow.messages.map((m, i) => (
+                  <ChatBubble
+                    key={m.id}
+                    message={m}
+                    lang={lang}
+                    grouped={m.role === 'assistant' && flow.messages[i + 1]?.role === 'assistant'}
+                    onReplay={m.role === 'assistant' ? (txt) => speak(txt, SPEECH_LOCALE[lang]) : undefined}
+                  />
                 ))}
                 {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />

@@ -16,9 +16,11 @@ interface Props {
   message: ChatMessage;
   lang: Lang;
   onReplay?: (text: string) => void;
+  /** another assistant line follows directly: no avatar, tighter gap, so a run reads as one turn */
+  grouped?: boolean;
 }
 
-export function ChatBubble({ message, lang, onReplay }: Props) {
+export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) {
   const text = messageText(message, lang);
   if (message.role === 'user') {
     return (
@@ -29,12 +31,21 @@ export function ChatBubble({ message, lang, onReplay }: Props) {
   }
   const warn = message.tone === 'warn';
   return (
-    <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="bubble-assistant" data-key={message.key} data-ai={message.aiLang ? '1' : undefined}>
-      <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
-        <ShieldIcon size={18} />
-      </span>
+    <div
+      className={`flex items-end gap-2 motion-safe:animate-rise ${grouped ? '-mb-1.5' : ''}`}
+      data-testid="bubble-assistant"
+      data-key={message.key}
+      data-ai={message.aiLang ? '1' : undefined}
+    >
+      {grouped ? (
+        <span className="w-8 shrink-0" aria-hidden />
+      ) : (
+        <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
+          <ShieldIcon size={18} />
+        </span>
+      )}
       <div
-        className={`max-w-[85%] rounded-2xl rounded-bl-md border px-4 py-2.5 text-base shadow-sm ${
+        className={`max-w-[85%] rounded-2xl border px-4 py-2.5 text-base shadow-sm ${grouped ? '' : 'rounded-bl-md'} ${
           warn ? 'border-warn-500/50 bg-warn-50 text-navy-900' : 'border-slate-200 bg-white text-navy-900'
         }`}
       >

@@ -7,6 +7,7 @@ import type { MicError } from '../lib/speech';
 import { FRAUD_TYPES, type AskField, type Fields, type Lang } from '../lib/types';
 import { AlertIcon, CheckIcon, KeyboardIcon, SendIcon } from './Icons';
 import { Bars, MicButton, type MicState } from './MicButton';
+import { ReviewSummary } from './ReviewSummary';
 
 interface Props {
   lang: Lang;
@@ -247,6 +248,7 @@ export function ComposerDock(props: Props) {
           </div>
         </form>
       )}
+      {flow.phase === 'review' && <ReviewSummary lang={lang} fields={flow.fields} />}
       {flow.phase === 'review' && (
         <button
           type="button"

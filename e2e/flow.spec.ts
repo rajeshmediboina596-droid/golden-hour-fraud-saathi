@@ -142,6 +142,16 @@ test('typing flow with skipped fields shows "Not given" and amber skips', async 
   await expect(page.getByTestId('field-fraudsterId')).toHaveAttribute('data-status', 'skipped');
   await page.getByTestId('skip-button').click();
   await expect(page.getByTestId('field-utr')).toHaveAttribute('data-status', 'skipped');
+  // what was understood is shown right where the person is asked to check it
+  await expect(page.getByTestId('review-amount')).toContainText('₹5,000');
+  await expect(page.getByTestId('review-utr')).toContainText('Not given');
+  // once the checklist has scrolled away, the header shows the progress and jumps back to it
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.getByTestId('progress-strip')).toBeVisible();
+  await expect(page.getByTestId('progress-strip')).toHaveAttribute('aria-label', /4 of 6/);
+  await page.getByTestId('progress-strip').click();
+  await expect(page.getByTestId('checklist')).toBeInViewport();
+  await expect(page.getByTestId('progress-strip')).toHaveCount(0);
   await page.getByTestId('prepare-button').click();
   await expect(page.getByTestId('row-utr')).toContainText('Not given');
   await expect(page.getByTestId('complaint-text')).toContainText('QR code scam', { useInnerText: false });

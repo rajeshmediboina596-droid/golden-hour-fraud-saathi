@@ -201,6 +201,8 @@ const en = {
   'mic.retry': 'Try the mic again',
   'a.creditSms': 'This SMS is about money you received, not money taken. Please paste the SMS that says your account was debited, or tap “I don\'t have it”.',
   'confirm.resetNoAck': 'Start a new complaint? The details saved on this phone will be deleted.',
+  'review.title': 'Here is what I understood',
+  'review.editLater': 'Something wrong? Say the correction now, or fix it on the next screen.',
 } as const;
 
 export type StrKey = keyof typeof en;
@@ -388,6 +390,8 @@ const hi: Dict = {
   'mic.retry': 'माइक फिर से आज़माएँ',
   'a.creditSms': 'यह SMS आपके खाते में आए पैसों का है, कटे पैसों का नहीं। कृपया वह SMS पेस्ट करें जिसमें पैसे कटने (debited) की बात हो, या “मेरे पास नहीं है” दबाएँ।',
   'confirm.resetNoAck': 'नई शिकायत शुरू करें? इस फ़ोन पर सहेजी जानकारी मिट जाएगी।',
+  'review.title': 'मैंने यह समझा',
+  'review.editLater': 'कुछ गलत है? अभी सही बात बोलिए, या अगली स्क्रीन पर ठीक कीजिए।',
 };
 
 const te: Dict = {
@@ -572,6 +576,8 @@ const te: Dict = {
   'mic.retry': 'మైక్‌ను మళ్ళీ ప్రయత్నించండి',
   'a.creditSms': 'ఈ SMS మీకు వచ్చిన డబ్బు గురించి, పోయిన డబ్బు గురించి కాదు. ఖాతా నుండి డబ్బు కట్ అయిందని (debited) ఉన్న SMS పేస్ట్ చేయండి, లేదా “నా దగ్గర లేదు” నొక్కండి.',
   'confirm.resetNoAck': 'కొత్త ఫిర్యాదు ప్రారంభించాలా? ఈ ఫోన్‌లో సేవ్ చేసిన వివరాలు తొలగించబడతాయి.',
+  'review.title': 'నేను అర్థం చేసుకున్నది ఇది',
+  'review.editLater': 'ఏదైనా తప్పుగా ఉందా? ఇప్పుడే సరైనది చెప్పండి, లేదా తర్వాతి స్క్రీన్‌లో సరిచేయండి.',
 };
 
 const kn: Dict = {
@@ -756,6 +762,8 @@ const kn: Dict = {
   'mic.retry': 'ಮೈಕ್ ಅನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   'a.creditSms': 'ಈ SMS ನಿಮಗೆ ಬಂದ ಹಣದ ಬಗ್ಗೆ, ಹೋದ ಹಣದ ಬಗ್ಗೆ ಅಲ್ಲ. ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತವಾಗಿದೆ (debited) ಎಂಬ SMS ಪೇಸ್ಟ್ ಮಾಡಿ, ಅಥವಾ “ನನ್ನ ಬಳಿ ಇಲ್ಲ” ಒತ್ತಿರಿ.',
   'confirm.resetNoAck': 'ಹೊಸ ದೂರು ಆರಂಭಿಸಬೇಕೆ? ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ವಿವರಗಳು ಅಳಿಸಲ್ಪಡುತ್ತವೆ.',
+  'review.title': 'ನಾನು ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದು ಇದು',
+  'review.editLater': 'ಏನಾದರೂ ತಪ್ಪಿದೆಯೇ? ಈಗಲೇ ಸರಿಯಾದದ್ದನ್ನು ಹೇಳಿ, ಅಥವಾ ಮುಂದಿನ ಪರದೆಯಲ್ಲಿ ಸರಿಪಡಿಸಿ.',
 };
 
 const DICTS: Record<Lang, Dict> = { en, hi, te, kn };
