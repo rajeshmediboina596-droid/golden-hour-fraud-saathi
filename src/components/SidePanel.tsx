@@ -18,18 +18,29 @@ function Stats({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
   );
 }
 
-/** Phones and tablets: the problem Saathi solves, shown on the home screen below the mic. */
-export function ProblemCard({ lang }: { lang: Lang }) {
+/** Phones and tablets: the first thing on the home screen says why Saathi exists (desktop has the side panel). */
+// `scale` undoes the text-size zoom, like the hero: this card sits above the mic and must not push it off the first screen
+export function ProblemCard({ lang, scale = 1 }: { lang: Lang; scale?: number }) {
   return (
-    <section aria-labelledby="problem-title" className="rounded-3xl border border-slate-200 bg-slate-50 p-4 lg:hidden" data-testid="problem-card">
-      <h2 id="problem-title" className="flex items-center gap-2 text-[19px]">
-        <AlertIcon size={20} className="shrink-0 text-brand-700" />
-        {t(lang, 'side.title')}
+    <section
+      aria-labelledby="problem-title"
+      className="rounded-3xl border border-brand-100 bg-white px-4 py-3 shadow-card lg:hidden"
+      style={scale !== 1 ? { zoom: 1 / scale } : undefined}
+      data-testid="problem-card"
+    >
+      <h2 id="problem-title" className="flex items-center gap-2 text-[17px] leading-tight">
+        <AlertIcon size={18} className="shrink-0 text-brand-700" />
+        {t(lang, 'why.title')}
       </h2>
-      <p className="mt-2 text-[16px] leading-relaxed text-slate-700">{t(lang, 'side.body')}</p>
-      <div className="mt-3">
-        <Stats lang={lang} compact />
-      </div>
+      <p className="mt-1 text-[16px] leading-snug text-slate-700">{t(lang, 'why.body')}</p>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] leading-snug text-slate-700">
+        <li>
+          <strong className="font-display text-ink-900">24 lakh+</strong> {t(lang, 'why.stat1')}
+        </li>
+        <li>
+          <strong className="font-display text-ok-700">₹11,158 cr</strong> {t(lang, 'why.stat2')}
+        </li>
+      </ul>
     </section>
   );
 }
@@ -39,7 +50,8 @@ export function SidePanel({ lang }: { lang: Lang }) {
   const points = [t(lang, 'side.p1'), t(lang, 'side.p2'), t(lang, 'side.p3')];
   return (
     <aside
-      className="hidden min-w-0 max-w-xl flex-1 flex-col gap-6 self-start py-10 lg:sticky lg:top-16 lg:flex lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto"
+      // scrolls with the page: no inner scrollbar, which on short laptop screens clipped the text and looked like a separate window
+      className="hidden min-w-0 max-w-xl flex-1 flex-col gap-6 self-start py-10 lg:flex"
       aria-label={t(lang, 'side.how')}
       data-testid="side-panel"
     >

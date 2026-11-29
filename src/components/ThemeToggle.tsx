@@ -52,7 +52,7 @@ export function ThemeToggle({ lang }: { lang: Lang }) {
   ];
   return (
     <div role="group" aria-label={t(lang, 'theme.label')} className="flex justify-center" data-testid="theme-toggle" data-theme={theme}>
-      <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="inline-flex max-w-full flex-wrap justify-center rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
         {options.map(([value, Icon, key]) => {
           const on = theme === value;
           return (

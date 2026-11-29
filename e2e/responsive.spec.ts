@@ -48,23 +48,45 @@ for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
   }
 }
 
-for (const lang of ['en', 'te'] as const) {
-  test(`360x740, ${lang}, text 1.5x: the mic is on the first screen`, async ({ page }) => {
-    await page.addInitScript((l) => {
-      localStorage.setItem('saathi.lang', l);
-      localStorage.setItem('saathi.scale', '1.5');
-      (window as unknown as Record<string, unknown>).webkitSpeechRecognition = class {
-        start() {}
-        stop() {}
-        abort() {}
-      };
-    }, lang);
+const withMic = ([lang, scale]: string[]) => {
+  localStorage.setItem('saathi.lang', lang);
+  localStorage.setItem('saathi.scale', scale);
+  (window as unknown as Record<string, unknown>).webkitSpeechRecognition = class {
+    start() {}
+    stop() {}
+    abort() {}
+  };
+};
+
+// Phones: "Why Saathi?" (the problem) is the first thing on the home screen, above the mic, at any text size.
+for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
+  test(`360x740, ${lang}, text 1.5x: the problem card is on the first screen, above the mic, no overflow`, async ({ page }) => {
+    await page.addInitScript(withMic, [lang, '1.5']);
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/?mute=1');
+    const card = (await page.getByTestId('problem-card').boundingBox())!;
+    const mic = (await page.getByTestId('mic-button').boundingBox())!;
+    expect(card.y + card.height).toBeLessThanOrEqual(740);
+    expect(card.y + card.height).toBeLessThan(mic.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  // On a typical phone the mic is on the first screen too (on very small phones it is one short scroll away).
+  test(`390x844, ${lang}: the mic is on the first screen`, async ({ page }) => {
+    await page.addInitScript(withMic, [lang, '1']);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?mute=1');
     const box = (await page.getByTestId('mic-button').boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(740);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
   });
 }
+
+test('desktop: the side panel explains the problem and the mobile card is hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?mute=1');
+  await expect(page.getByTestId('side-panel')).toBeVisible();
+  await expect(page.getByTestId('problem-card')).toBeHidden();
+});
 
 test('keyboard focus on the result screen is never hidden under the sticky bar', async ({ page }) => {
   await page.addInitScript(() => {

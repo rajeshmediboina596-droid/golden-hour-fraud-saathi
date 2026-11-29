@@ -76,7 +76,8 @@ export function ComposerDock(props: Props) {
   const home = size === 'lg';
 
   useEffect(() => {
-    if (typingOpen) inputRef.current?.focus();
+    // preventScroll: the box sits right under its toggle (or in the sticky dock), so focusing it must not jump the page past the "Why Saathi?" card on load
+    if (typingOpen) inputRef.current?.focus({ preventScroll: true });
   }, [typingOpen]);
 
   const submit = (e: FormEvent) => {

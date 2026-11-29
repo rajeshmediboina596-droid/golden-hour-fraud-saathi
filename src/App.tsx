@@ -674,6 +674,8 @@ export default function App() {
             </Suspense>
           ) : isHome ? (
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
+              {/* phones and tablets: say why Saathi exists before anything else (desktop shows this in the side panel) */}
+              <ProblemCard lang={lang} scale={scale} />
               {/* the hero (title, big mic) is already large: it stays at 1x when the text-size control is raised, so the mic stays on the first screen */}
               <section
                 className="relative overflow-hidden rounded-[28px] bg-ink-900 px-4 pb-5 pt-5 text-center text-white shadow-[0_24px_48px_-20px_rgba(24,25,26,0.55)]"
@@ -690,7 +692,8 @@ export default function App() {
                 />
                 <div className="relative">
                   <h1 className="text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-stone-300">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
+                  {/* phones and tablets: the "Why Saathi?" card above already explains this, and the mic must stay on the first screen */}
+                  <p className="mx-auto mt-2 hidden max-w-[32ch] text-balance text-[17px] leading-snug text-stone-300 lg:block">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
                   <p className="mt-3 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-200" data-testid="golden-hour">
                     <span className="relative flex h-2 w-2" aria-hidden>
                       <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
@@ -728,8 +731,6 @@ export default function App() {
                   <span className="text-left font-display text-[18px] font-semibold leading-tight">{t(lang, 'home.callNow')}</span>
                 </a>
               </div>
-
-              <ProblemCard lang={lang} />
 
               <figure className="relative rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4 pl-12 shadow-sm">
                 <span className="absolute left-4 top-3 font-display text-[44px] leading-none text-brand-500/40" aria-hidden>
