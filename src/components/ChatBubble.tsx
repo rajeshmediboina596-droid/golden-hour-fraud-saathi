@@ -40,13 +40,13 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
       {grouped ? (
         <span className="w-8 shrink-0" aria-hidden />
       ) : (
-        <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
+        <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-brand-100" aria-hidden>
           <ShieldIcon size={18} />
         </span>
       )}
       <div
         className={`max-w-[85%] rounded-2xl border px-4 py-2.5 text-base shadow-sm ${grouped ? '' : 'rounded-bl-md'} ${
-          warn ? 'border-warn-500/50 bg-warn-50 text-navy-900' : 'border-slate-200 bg-white text-navy-900'
+          warn ? 'border-warn-500/50 bg-warn-50 text-ink-900' : 'border-slate-200 bg-white text-ink-900'
         }`}
       >
         <div className="flex items-start gap-2">
@@ -72,7 +72,7 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
 export function TypingBubble({ lang }: { lang: Lang }) {
   return (
     <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="typing-bubble">
-      <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-brand-100" aria-hidden>
+      <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-brand-100" aria-hidden>
         <ShieldIcon size={18} />
       </span>
       <div className="flex items-center gap-3 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">

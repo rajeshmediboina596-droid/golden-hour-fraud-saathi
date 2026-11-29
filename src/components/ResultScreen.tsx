@@ -84,7 +84,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
 
   return (
     <div className="space-y-4" data-testid="result-screen">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 p-5 text-white shadow-card">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-900 to-ink-700 p-5 text-white shadow-card">
         <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-500/20" aria-hidden />
         <div className="relative">
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ok-600 ring-4 ring-ok-600/25 motion-safe:animate-pop" aria-hidden>
@@ -109,7 +109,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         </div>
       </div>
 
-      <p role="note" className="flex items-start gap-2 rounded-2xl border border-warn-500/60 bg-warn-50 p-3 text-[15px] font-semibold text-navy-900" data-testid="official-note">
+      <p role="note" className="flex items-start gap-2 rounded-2xl border border-warn-500/60 bg-warn-50 p-3 text-[15px] font-semibold text-ink-900" data-testid="official-note">
         <AlertIcon size={20} className="mt-0.5 shrink-0 text-warn-700" />
         {t(lang, 'result.official')}
       </p>
@@ -151,7 +151,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
             <a
               key={id}
               href={`#${id}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-[15px] font-semibold text-navy-900 shadow-sm hover:border-brand-600 hover:bg-brand-50"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-[15px] font-semibold text-ink-900 shadow-sm hover:border-brand-600 hover:bg-brand-50"
             >
               {t(lang, key)}
             </a>
@@ -184,7 +184,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           type="button"
           onClick={onReset}
           data-testid="start-over"
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-navy-900 hover:bg-slate-50"
+          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-ink-900 hover:bg-slate-50"
         >
           {t(lang, 'btn.startOver')}
         </button>

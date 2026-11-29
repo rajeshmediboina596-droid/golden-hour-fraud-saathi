@@ -531,10 +531,10 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell min-h-screen bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_0%_0%,#C7D2FE_0%,transparent_38%),radial-gradient(circle_at_100%_100%,#FED7AA_0%,transparent_42%),linear-gradient(135deg,#EEF2FF,#F8FAFC_50%,#FFF7ED)] lg:px-8">
+    <div className="app-shell min-h-screen bg-[#F3F2EF] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_100%_0%,rgba(135,72,45,0.10),transparent_40%),#EEEDE9] lg:px-8">
       <SidePanel lang={lang} />
-      <div className="app-frame relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[linear-gradient(180deg,#E0E7FF_0%,#EEF2FF_22%,#F8FAFC_50%,#FFF1E0_100%)] lg:shadow-2xl">
-        <header className="sticky top-0 z-30 bg-gradient-to-r from-navy-900 to-navy-800 text-white shadow-md lg:rounded-t-[28px]">
+      <div className="app-frame relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[#F3F2EF] lg:shadow-2xl">
+        <header className="sticky top-0 z-30 bg-gradient-to-r from-ink-900 to-ink-800 text-white shadow-md lg:rounded-t-[28px]">
           <div className="flex items-center gap-2 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={24} />
@@ -583,7 +583,7 @@ export default function App() {
         <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} scale={scale} />
         {!online && (
-          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-navy-900">
+          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-ink-900">
             <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
             {t(lang, 'net.offline')}
           </p>
@@ -626,7 +626,7 @@ export default function App() {
                   onClick={() => {
                     if (window.confirm(t(lang, 'assist.confirmReset'))) resetAssist();
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'assist.startOver')}
                 </button>
@@ -651,7 +651,7 @@ export default function App() {
                   ))}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
             </div>
           ) : flow.phase === 'result' ? (
             <Suspense fallback={<p className="py-10 text-center text-slate-700" role="status">…</p>}>
@@ -672,12 +672,12 @@ export default function App() {
             <div className="flex flex-1 flex-col gap-5" data-testid="home">
               {/* the hero (title, big mic) is already large: it stays at 1x when the text-size control is raised, so the mic stays on the first screen */}
               <section
-                className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#0B1F3A_0%,#1E3A8A_55%,#4338CA_100%)] px-4 pb-5 pt-5 text-center text-white shadow-[0_24px_48px_-16px_rgba(30,58,138,0.6)]"
+                className="relative overflow-hidden rounded-[28px] bg-ink-900 px-4 pb-5 pt-5 text-center text-white shadow-[0_24px_48px_-20px_rgba(24,25,26,0.55)]"
                 style={scale !== 1 ? { zoom: 1 / scale } : undefined}
               >
                 {/* "golden hour" sun glow + a cool glow below (gradients, not blur filters: cheap to paint on slow phones) */}
                 <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_88%_6%,rgba(251,191,36,0.45)_0%,rgba(251,146,60,0.18)_22%,transparent_45%),radial-gradient(circle_at_0%_100%,rgba(96,165,250,0.35),transparent_45%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(232,150,80,0.42)_0%,rgba(135,72,45,0.30)_28%,transparent_58%),radial-gradient(circle_at_0%_100%,rgba(135,72,45,0.28),transparent_50%)]"
                   aria-hidden
                 />
                 <div
@@ -686,7 +686,7 @@ export default function App() {
                 />
                 <div className="relative">
                   <h1 className="text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
-                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-blue-100">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
+                  <p className="mx-auto mt-2 max-w-[32ch] text-balance text-[17px] leading-snug text-stone-300">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
                   <p className="mt-3 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-200" data-testid="golden-hour">
                     <span className="relative flex h-2 w-2" aria-hidden>
                       <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
@@ -730,12 +730,12 @@ export default function App() {
                   &ldquo;
                 </span>
                 <figcaption className="font-display text-[14px] font-semibold text-brand-700">{t(lang, 'home.tryHint')}</figcaption>
-                <blockquote className="mt-0.5 text-[17px] leading-snug text-navy-900">{t(lang, 'home.example').replace(/[\u201C\u201D]/g, '')}</blockquote>
+                <blockquote className="mt-0.5 text-[17px] leading-snug text-ink-900">{t(lang, 'home.example').replace(/[\u201C\u201D]/g, '')}</blockquote>
               </figure>
 
               <HowItWorks lang={lang} />
 
-              <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-navy-900">
+              <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
                 <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
                 {t(lang, 'home.urgent')}
               </p>
@@ -751,7 +751,7 @@ export default function App() {
                   type="button"
                   data-testid="chat-restart"
                   onClick={confirmReset}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
                 </button>
@@ -777,7 +777,7 @@ export default function App() {
                 {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(11,31,58,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
             </div>
           )}
         </main>
@@ -804,7 +804,7 @@ function OrbitChips({ lang }: { lang: Lang }) {
           style={{ animationDelay: delay }}
         >
           <Icon size={14} />
-          <span className="text-navy-900">{label}</span>
+          <span className="text-ink-900">{label}</span>
         </span>
       ))}
     </div>
@@ -831,7 +831,7 @@ function AiStatus({ lang, available, sarvam, on, setOn }: { lang: Lang; availabl
   return (
     <div className="space-y-1">
       <label className="flex min-h-[44px] items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
-        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 accent-blue-700" />
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 accent-brand-600" />
         {t(lang, 'ai.toggle')}
       </label>
       {sarvamLine}

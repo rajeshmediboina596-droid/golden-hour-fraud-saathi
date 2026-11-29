@@ -49,7 +49,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
       lang={r?.lang}
     >
       <Avatar ai={ai} />
-      <div className={`min-w-0 max-w-[90%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 text-[17px] leading-relaxed text-navy-900 shadow-sm ${r?.danger ? 'border-danger-600/40' : 'border-slate-200'}`}>
+      <div className={`min-w-0 max-w-[90%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 text-[17px] leading-relaxed text-ink-900 shadow-sm ${r?.danger ? 'border-danger-600/40' : 'border-slate-200'}`}>
         {!r || ai ? (
           <p className="whitespace-pre-wrap break-words" data-testid="assist-text">
             {message.text}
@@ -74,7 +74,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
               </ol>
             )}
             {r.question && (
-              <p className="mt-1 rounded-xl bg-amber-50 px-3 py-2 font-semibold text-navy-900 ring-1 ring-amber-200" data-testid="assist-question">
+              <p className="mt-1 rounded-xl bg-amber-50 px-3 py-2 font-semibold text-ink-900 ring-1 ring-amber-200" data-testid="assist-question">
                 {r.question}
               </p>
             )}

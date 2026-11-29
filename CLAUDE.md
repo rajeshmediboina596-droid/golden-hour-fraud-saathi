@@ -220,14 +220,14 @@ Tone: **calm, trustworthy, official but warm**. Think a modern government-grade 
 ### Palette
 | Token | Hex | Use |
 |---|---|---|
-| `navy-900` | `#0B1F3A` | headings, header, primary text on light |
-| `blue-600` | `#1D4ED8` | primary actions, mic button, links |
-| `blue-50` | `#EFF6FF` | soft surfaces |
+| `ink-900` | `#18191A` | charcoal: header, hero, headings; dark-theme page background |
+| `brand-600` | `#87482D` | rust: primary actions, mic button, links, focus (7:1 on white) |
+| `brand-50` | `#FBF3EE` | soft rust-tinted surfaces (trust banner, step badges) |
 | `green-600` | `#16A34A` | success, "collected" ticks |
 | `amber-500` | `#F59E0B` | "needs attention", skipped fields |
 | `red-600` | `#DC2626` | only for "Call 1930" urgency and errors |
-| `slate-50` | `#F8FAFC` | app background |
-| `slate-700` | `#334155` | body text |
+| page | `#F3F2EF` | warm neutral app background (greys are Tailwind `stone`, mapped to `slate`) |
+| `slate-700` (stone) | `#44403C` | body text |
 | `white` | `#FFFFFF` | cards |
 
 ### Typography

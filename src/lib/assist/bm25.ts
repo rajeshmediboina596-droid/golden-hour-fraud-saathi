@@ -46,9 +46,10 @@ export const STOPWORDS = new Set(
     'ka ki ke ko se hai hain tha thi the hua hui ho hoga gaya gayi gaye kya mera meri mere mujhe maine aur ek ne par bhi to toh wo woh ye yeh ' +
     'में का की के को से है हैं था थी थे हुआ हुई हो और एक ने पर भी तो वो वह ये यह मेरा मेरी मेरे मुझे मैंने मैं क्या जी हाँ गया गई गए रहा रही रहे ' +
     'na naa nenu naaku idi adi ani oka emi ee aa ' +
-    'నా నేను నాకు ఇది అది అని ఒక ఏమి ఈ ఆ మరియు కూడా ' +
+    'నా నేను నాకు ఇది అది అని ఒక ఏమి ఈ ఆ మరియు కూడా అయింది అయ్యింది ఆయింది ఉంది ఉన్నాయి వచ్చింది చేశారు ' +
     'nanna naanu nanage idu adu mattu ondu enu ' +
-    'ನನ್ನ ನಾನು ನನಗೆ ಇದು ಅದು ಮತ್ತು ಒಂದು ಏನು ಈ ಆ ಕೂಡ'
+    'ನನ್ನ ನಾನು ನನಗೆ ಇದು ಅದು ಮತ್ತು ಒಂದು ಏನು ಈ ಆ ಕೂಡ ಆಗಿದೆ ಆಯಿತು ಇದೆ ಬಂತು ಮಾಡಿದರು ' +
+    'है हुआ हुई हो गया गई रहा रहे'
   ).split(' '),
 );
 

@@ -2,8 +2,8 @@
 import { chromium } from '@playwright/test';
 
 const shield = (pad) => `<!doctype html><html><body style="margin:0">
-<div style="width:512px;height:512px;background:linear-gradient(135deg,#0B1F3A,#1E3A64);display:flex;align-items:center;justify-content:center">
-<svg viewBox="0 0 64 64" width="${512 - pad * 2}" height="${512 - pad * 2}"><path fill="#3B6CF0" d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13L32 4z"/><path fill="#fff" d="M28.5 40.5 19 31l3.5-3.5 6 6 13-13L45 24z"/></svg>
+<div style="width:512px;height:512px;background:#18191A;display:flex;align-items:center;justify-content:center">
+<svg viewBox="0 0 64 64" width="${512 - pad * 2}" height="${512 - pad * 2}"><path fill="#A55A39" d="M32 4 8 13v17c0 15 10 26 24 30 14-4 24-15 24-30V13L32 4z"/><path fill="#fff" d="M28.5 40.5 19 31l3.5-3.5 6 6 13-13L45 24z"/></svg>
 </div></body></html>`;
 
 const browser = await chromium.launch();

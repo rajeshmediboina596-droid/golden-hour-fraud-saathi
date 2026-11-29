@@ -23,7 +23,7 @@ export function HowItWorks({ lang }: { lang: Lang }) {
               <Icon size={20} />
             </span>
             <span className="min-w-0">
-              <span className="block font-display text-[17px] font-semibold leading-tight text-navy-900">
+              <span className="block font-display text-[17px] font-semibold leading-tight text-ink-900">
                 <span className="sr-only">{i + 1}. </span>
                 {t(lang, title)}
               </span>

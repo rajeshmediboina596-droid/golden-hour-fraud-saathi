@@ -59,7 +59,14 @@ await shot('06-result-full', { steps: toResult, fullPage: true });
 await shot('07-desktop', { width: 1280, height: 860, lang: 'en' });
 await shot('08-kannada-result', { lang: 'kn', steps: toResult, fullPage: true });
 
-await shot('09-assistant-hindi', { steps: (p) => ask(p, 'Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.'), fullPage: true });
+await shot('09-assistant-hindi', {
+  steps: async (p) => {
+    await ask(p, 'Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.');
+    // a full-page capture would paint the sticky composer mid-page: let it sit at the end instead
+    await p.addStyleTag({ content: '.sticky { position: static !important; }' });
+  },
+  fullPage: true,
+});
 await shot('10-assistant-multi', { lang: 'en', steps: (p) => ask(p, 'my phone was stolen and someone did upi transactions from my account') });
 await shot('11-assistant-telugu-dark', { lang: 'te', dark: true, steps: (p) => ask(p, 'నా వాట్సాప్ హ్యాక్ అయింది, స్నేహితులకు డబ్బు అడుగుతూ మెసేజ్‌లు వెళ్తున్నాయి') });
 await shot('12-home-dark', { lang: 'en', dark: true });

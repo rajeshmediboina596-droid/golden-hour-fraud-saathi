@@ -53,7 +53,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
               : state === 'error'
                 ? 'bg-gradient-to-br from-slate-500 to-slate-700'
                 : dark
-                  ? 'bg-gradient-to-br from-sky-400 via-brand-500 to-brand-600 hover:scale-[1.03] active:scale-95'
+                  ? 'bg-gradient-to-br from-brand-400 via-brand-500 to-brand-600 hover:scale-[1.03] active:scale-95'
                   : 'bg-gradient-to-br from-brand-500 to-brand-700 hover:scale-[1.03] active:scale-95'
           }`}
         >
@@ -71,7 +71,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
       {lg ? (
         <div className="flex min-h-[28px] items-center gap-2">
           {listening && <Bars />}
-          <span className={`text-[17px] font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-navy-900'}`}>{caption}</span>
+          <span className={`text-[17px] font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-ink-900'}`}>{caption}</span>
         </div>
       ) : (
         <span className="sr-only">{caption}</span>

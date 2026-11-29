@@ -66,12 +66,14 @@ export function classify(text: string): Classification {
     if (p.id === 'general_unknown') continue;
     const own = tokensOf(p);
     const adds = [...qTokens].filter((t) => own.has(t) && !covered.has(t));
-    // a second problem needs its own evidence: a phrase, a very distinctive word ("anydesk"),
-    // or two words the first one doesn't explain
+    // a second problem needs its own evidence: a matching phrase the first one doesn't explain,
+    // or a rare word ("anydesk", "instagram")
     const named = new Set(tokenize(p.title[0]));
-    const distinctive = adds.some((t) => bm25().docFreq(t) <= 2 || (named.has(t) && bm25().docFreq(t) <= 6));
+    const distinctive = adds.some((t) => bm25().docFreq(t) <= 1 || (named.has(t) && bm25().docFreq(t) <= 6));
     if (h.score < top * (distinctive ? 0.25 : 0.45)) continue;
-    if (h.phrases.length === 0 && adds.length < 2 && !distinctive) continue;
+    // generic words ("cannot", "login", "account") never prove a second problem on their own
+    const phraseAdds = h.phrases.some((ph) => ph.split(' ').some((w) => !covered.has(w)));
+    if (!phraseAdds && !distinctive) continue;
     if (adds.length === 0) continue;
     picked.push(p);
     own.forEach((t) => covered.add(t));

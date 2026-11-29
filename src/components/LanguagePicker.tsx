@@ -5,7 +5,7 @@ interface Props {
   lang: Lang;
   onChange: (l: Lang) => void;
   variant?: 'segmented' | 'compact';
-  /** 'dark' when placed on the navy hero */
+  /** 'dark' when placed on the charcoal hero */
   tone?: 'light' | 'dark';
 }
 
@@ -22,7 +22,7 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = '
           data-testid="lang-select"
         >
           {LANGS.map((l) => (
-            <option key={l} value={l} className="text-navy-900">
+            <option key={l} value={l} className="text-ink-900">
               {LANG_NAMES[l]}
             </option>
           ))}
@@ -54,11 +54,11 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = '
             className={`min-h-[44px] rounded-xl px-1 text-[16px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
               active
                 ? dark
-                  ? 'bg-white text-navy-900 shadow'
-                  : 'bg-navy-900 text-white shadow'
+                  ? 'bg-white text-ink-900 shadow'
+                  : 'bg-ink-900 text-white shadow'
                 : dark
                   ? 'text-white/90 hover:bg-white/10 hover:text-white'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-navy-900'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-ink-900'
             }`}
           >
             {LANG_NAMES[l]}

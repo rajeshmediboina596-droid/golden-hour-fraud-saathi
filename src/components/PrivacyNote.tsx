@@ -11,7 +11,7 @@ export function PrivacyNote({ lang, onDelete, aiOn = false, sarvamOn = false }: 
         <LockIcon size={18} />
       </span>
       <div className="min-w-0">
-      <h2 id="privacy-title" className="mb-0.5 text-[16px] font-semibold text-navy-900">
+      <h2 id="privacy-title" className="mb-0.5 text-[16px] font-semibold text-ink-900">
         {t(lang, 'privacy.title')}
       </h2>
       <p>{t(lang, 'privacy.body')}</p>

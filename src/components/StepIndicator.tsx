@@ -26,7 +26,7 @@ export function StepIndicator({ lang, step }: { lang: Lang; step: 0 | 1 | 2 }) {
                 >
                   {done ? <CheckIcon size={16} /> : i + 1}
                 </span>
-                <span className={`max-w-full text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] ${current ? 'text-navy-900' : 'text-slate-700'}`}>{s}</span>
+                <span className={`max-w-full text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] ${current ? 'text-ink-900' : 'text-slate-700'}`}>{s}</span>
               </li>
               {i < steps.length - 1 && <li aria-hidden className={`mt-3.5 h-0.5 min-w-[8px] flex-1 rounded ${done ? 'bg-ok-600' : 'bg-slate-300'}`} />}
             </Fragment>

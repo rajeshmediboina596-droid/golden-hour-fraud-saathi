@@ -7,17 +7,17 @@ export function SidePanel({ lang }: { lang: Lang }) {
   const points = [t(lang, 'side.p1'), t(lang, 'side.p2'), t(lang, 'side.p3')];
   return (
     <aside className="hidden max-w-md flex-1 flex-col gap-5 self-start py-8 lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:overflow-y-auto" aria-label={t(lang, 'side.how')}>
-      <div className="flex items-center gap-3 text-navy-900">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-brand-100">
+      <div className="flex items-center gap-3 text-ink-900">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink-900 text-brand-100">
           <ShieldIcon size={28} />
         </span>
         <span className="text-2xl font-bold">Saathi</span>
       </div>
-      <h2 className="text-4xl font-bold leading-tight text-navy-900">{t(lang, 'side.title')}</h2>
+      <h2 className="text-4xl font-bold leading-tight text-ink-900">{t(lang, 'side.title')}</h2>
       <p className="text-lg text-slate-700">{t(lang, 'side.body')}</p>
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-white p-4 shadow-card">
-          <p className="text-2xl font-bold text-navy-900">24 lakh+</p>
+          <p className="text-2xl font-bold text-ink-900">24 lakh+</p>
           <p className="text-sm text-slate-700">{t(lang, 'side.stat1')}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-card">
@@ -26,7 +26,7 @@ export function SidePanel({ lang }: { lang: Lang }) {
         </div>
       </div>
       <div>
-        <h2 className="mb-3 text-lg font-bold text-navy-900">{t(lang, 'side.how')}</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink-900">{t(lang, 'side.how')}</h2>
         <ol className="space-y-3">
           {points.map((p, i) => (
             <li key={i} className="flex gap-3">
@@ -36,7 +36,7 @@ export function SidePanel({ lang }: { lang: Lang }) {
           ))}
         </ol>
       </div>
-      <p className="rounded-2xl border border-ok-600/30 bg-ok-50 p-4 text-sm font-semibold text-navy-900">{t(lang, 'side.trust')}</p>
+      <p className="rounded-2xl border border-ok-600/30 bg-ok-50 p-4 text-sm font-semibold text-ink-900">{t(lang, 'side.trust')}</p>
     </aside>
   );
 }

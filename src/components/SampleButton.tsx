@@ -17,7 +17,7 @@ export function SampleButton({ lang, onClick, running, onStop, variant = 'tile' 
       <button
         type="button"
         onClick={onStop}
-        className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-warn-500 bg-warn-50 px-4 text-[15px] font-semibold text-navy-900 ${variant === 'tile' ? 'min-h-[96px] rounded-3xl' : ''}`}
+        className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-warn-500 bg-warn-50 px-4 text-[15px] font-semibold text-ink-900 ${variant === 'tile' ? 'min-h-[96px] rounded-3xl' : ''}`}
         data-testid="sample-stop"
       >
         <span className="h-2.5 w-2.5 rounded-full bg-warn-500 motion-safe:animate-pulse" aria-hidden />
@@ -38,7 +38,7 @@ export function SampleButton({ lang, onClick, running, onStop, variant = 'tile' 
         <PlayIcon size={16} />
       </span>
       <span>
-        <span className="block font-display text-[18px] font-semibold leading-tight text-navy-900">{t(lang, 'home.sample')}</span>
+        <span className="block font-display text-[18px] font-semibold leading-tight text-ink-900">{t(lang, 'home.sample')}</span>
         <span className="block text-[13px] leading-snug text-slate-700">{t(lang, 'home.sampleHint')}</span>
       </span>
     </button>

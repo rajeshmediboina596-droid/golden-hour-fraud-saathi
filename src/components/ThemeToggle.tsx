@@ -11,7 +11,7 @@ function systemDark(): boolean {
 export function applyTheme(theme: storage.Theme): void {
   const dark = theme === 'dark' || (theme === 'system' && systemDark());
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#07111F' : '#0B1F3A');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#18191A');
 }
 
 const Sun = () => (

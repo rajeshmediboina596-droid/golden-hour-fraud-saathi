@@ -23,7 +23,7 @@ export function CopyButton({ lang, text, label, variant = 'ghost', testId, class
   const styles =
     variant === 'primary'
       ? 'bg-brand-600 text-white hover:bg-brand-700 shadow-card'
-      : 'border border-slate-300 bg-white text-navy-900 hover:border-brand-600 hover:bg-brand-50';
+      : 'border border-slate-300 bg-white text-ink-900 hover:border-brand-600 hover:bg-brand-50';
   return (
     <button
       type="button"

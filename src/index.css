@@ -37,7 +37,7 @@
     scroll-padding-bottom: 120px;
   }
   body {
-    @apply bg-[#EEF2FF] font-sans text-slate-700 antialiased;
+    @apply bg-[#F3F2EF] font-sans text-slate-700 antialiased;
     line-height: 1.6;
     font-feature-settings: 'kern';
     text-rendering: optimizeLegibility;
@@ -49,7 +49,7 @@
     line-height: 1.7;
   }
   h1, h2, h3 {
-    @apply font-display font-semibold text-navy-900;
+    @apply font-display font-semibold text-ink-900;
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
@@ -62,13 +62,13 @@
   }
   /* browser surfaces carry the palette too */
   ::selection {
-    background: rgb(59 108 240 / 0.28);
+    background: rgb(135 72 45 / 0.22);
   }
   input, textarea {
-    caret-color: #1d4ed8;
+    caret-color: #87482d;
   }
   :root {
-    accent-color: #1d4ed8;
+    accent-color: #87482d;
     color-scheme: light;
   }
   b, strong {
@@ -92,70 +92,75 @@
  * surface / text / border tokens in one place so both themes stay consistent.
  * The hero, header and coloured buttons are already dark and stay as they are.
  * ------------------------------------------------------------------------- */
+/* charcoal palette: #18191A page, raised surfaces a step lighter, warm off-white text, light rust for links */
 .dark {
   color-scheme: dark;
-  accent-color: #7ea3ff;
+  accent-color: #d9966f;
 }
 .dark body {
-  background-color: #07111f;
-  color: #cbd5e1;
+  background-color: #18191a;
+  color: #d4cfca;
 }
 .dark ::selection {
-  background: rgb(126 163 255 / 0.35);
+  background: rgb(217 150 111 / 0.35);
 }
 .dark input,
 .dark textarea {
-  caret-color: #7ea3ff;
+  caret-color: #d9966f;
 }
 .dark .app-shell,
 .dark .app-frame {
-  background: radial-gradient(circle at 0% 0%, rgb(30 58 138 / 0.45), transparent 40%), radial-gradient(circle at 100% 100%, rgb(146 64 14 / 0.22), transparent 45%), #07111f;
+  background: radial-gradient(circle at 100% 0%, rgb(135 72 45 / 0.16), transparent 42%), #18191a;
 }
 .dark .app-frame {
-  border-color: #1b2a44;
+  border-color: #2b2c2f;
 }
 /* surfaces */
 .dark .bg-white,
-.dark .hover\:bg-white:hover { background-color: #0f1c30; }
-.dark .bg-white\/95 { background-color: rgb(15 28 48 / 0.95); }
-.dark .bg-slate-50 { background-color: #0b1627; }
+.dark .hover\:bg-white:hover { background-color: #222325; }
+.dark .bg-white\/95 { background-color: rgb(34 35 37 / 0.95); }
+.dark .bg-slate-50 { background-color: #1e1f21; }
 .dark .bg-slate-100,
-.dark .hover\:bg-slate-100:hover { background-color: #17253c; }
+.dark .hover\:bg-slate-100:hover { background-color: #2b2c2f; }
 .dark .bg-brand-50,
-.dark .hover\:bg-brand-50:hover { background-color: rgb(59 108 240 / 0.16); }
+.dark .hover\:bg-brand-50:hover { background-color: rgb(165 90 57 / 0.2); }
 .dark .bg-ok-50 { background-color: rgb(22 163 74 / 0.14); }
 .dark .bg-ok-50\/60 { background-color: rgb(22 163 74 / 0.1); }
 .dark .bg-warn-50 { background-color: rgb(245 158 11 / 0.12); }
 .dark .bg-danger-50 { background-color: rgb(220 38 38 / 0.14); }
 .dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
-.dark .from-brand-50 { --tw-gradient-from: rgb(59 108 240 / 0.14) var(--tw-gradient-from-position); --tw-gradient-to: rgb(59 108 240 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.dark .to-white { --tw-gradient-to: #0f1c30 var(--tw-gradient-to-position); }
+.dark .from-brand-50 { --tw-gradient-from: rgb(165 90 57 / 0.16) var(--tw-gradient-from-position); --tw-gradient-to: rgb(165 90 57 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .to-white { --tw-gradient-to: #222325 var(--tw-gradient-to-position); }
+.dark .from-white { --tw-gradient-from: #222325 var(--tw-gradient-from-position); --tw-gradient-to: rgb(34 35 37 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .to-brand-50 { --tw-gradient-to: rgb(165 90 57 / 0.16) var(--tw-gradient-to-position); }
 /* text */
-.dark .text-navy-900,
-.dark .hover\:text-navy-900:hover { color: #e6edf7; }
-.dark .text-slate-700 { color: #c3cddb; }
-.dark .text-slate-600 { color: #a3b0c2; }
+.dark .text-ink-900,
+.dark .hover\:text-ink-900:hover { color: #efebe7; }
+.dark .text-slate-700 { color: #cfc9c3; }
+.dark .text-slate-600 { color: #b3aca5; }
 .dark .text-slate-500,
-.dark .placeholder\:text-slate-500::placeholder { color: #8b98ab; }
-.dark .text-brand-700 { color: #9dbbff; }
+.dark .placeholder\:text-slate-500::placeholder { color: #97908a; }
+.dark .text-brand-700 { color: #e3a383; }
 .dark .text-ok-700 { color: #5ee08f; }
 .dark .text-warn-700 { color: #fbbf4d; }
 .dark .text-danger-700 { color: #ff9b9b; }
 .dark .text-amber-800 { color: #fcd068; }
 /* lines */
-.dark .border-slate-100 { border-color: #1b2a44; }
-.dark .border-slate-200 { border-color: #22324d; }
-.dark .border-slate-300 { border-color: #2d3f5e; }
-.dark .border-brand-100 { border-color: #24396a; }
-.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1b2a44; }
+.dark .border-slate-100 { border-color: #2b2c2f; }
+.dark .border-slate-200 { border-color: #333438; }
+.dark .border-slate-300 { border-color: #3e3f44; }
+.dark .border-brand-100 { border-color: #5a3424; }
+.dark .border-brand-600 { border-color: #c0754f; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #2b2c2f; }
 .dark .ring-brand-100,
 .dark .focus\:ring-brand-100:focus,
-.dark .focus-visible\:ring-brand-100:focus-visible { --tw-ring-color: rgb(59 108 240 / 0.35); }
-.dark .ring-slate-300 { --tw-ring-color: #2d3f5e; }
+.dark .focus-visible\:ring-brand-100:focus-visible { --tw-ring-color: rgb(192 117 79 / 0.45); }
+.dark .ring-slate-300 { --tw-ring-color: #3e3f44; }
 .dark .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / 0.35); }
-.dark .from-white { --tw-gradient-from: #0f1c30 var(--tw-gradient-from-position); --tw-gradient-to: rgb(15 28 48 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.dark .shadow-card { --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35); }
-.dark .disabled\:bg-slate-300:disabled { background-color: #2d3f5e; }
+.dark .shadow-card { --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 6px 20px rgb(0 0 0 / 0.35); }
+.dark .disabled\:bg-slate-300:disabled { background-color: #3e3f44; }
+/* the header sits on the same charcoal as the page: a hairline keeps it distinct */
+.dark header { box-shadow: 0 1px 0 #2b2c2f; }
 
 /* scrollbars: `color-scheme` above gives native light / dark scrollbars without forcing classic ones */
 

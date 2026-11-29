@@ -24,7 +24,7 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
 
   return (
     <section aria-labelledby="ack-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card" data-testid="ack-tracker">
-      <h2 id="ack-title" className="mb-2 text-lg font-bold text-navy-900">
+      <h2 id="ack-title" className="mb-2 text-lg font-bold text-ink-900">
         {t(lang, 'ack.title')}
       </h2>
       <form
@@ -47,7 +47,7 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
             placeholder={t(lang, 'ack.placeholder')}
             inputMode="numeric"
             autoComplete="off"
-            className="h-12 min-w-[11rem] flex-1 rounded-xl border border-slate-300 px-3 text-base text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="h-12 min-w-[11rem] flex-1 rounded-xl border border-slate-300 px-3 text-base text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
           <button type="submit" data-testid="ack-save" className="min-h-[48px] shrink-0 rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">
             {t(lang, 'ack.save')}
@@ -58,11 +58,11 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
             <p className="flex items-center gap-1.5 text-[14px] font-semibold text-ok-700">
               <CheckIcon size={16} className="shrink-0" /> {t(lang, 'ack.saved')}
             </p>
-            <p className="nums mt-0.5 break-all font-mono text-[18px] font-semibold text-navy-900">{ack}</p>
+            <p className="nums mt-0.5 break-all font-mono text-[18px] font-semibold text-ink-900">{ack}</p>
           </div>
         )}
       </form>
-      <h3 className="mb-2 mt-4 text-base font-bold text-navy-900">{t(lang, 'ack.next')}</h3>
+      <h3 className="mb-2 mt-4 text-base font-bold text-ink-900">{t(lang, 'ack.next')}</h3>
       <ul className="space-y-2">
         {STEPS.map((k, i) => (
           <li key={k}>
@@ -78,7 +78,7 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
                 }}
                 className="mt-1 h-5 w-5 shrink-0 accent-green-600"
               />
-              <span className={`text-[15px] ${steps[i] ? 'text-slate-700 line-through' : 'text-navy-900'}`}>{t(lang, k)}</span>
+              <span className={`text-[15px] ${steps[i] ? 'text-slate-700 line-through' : 'text-ink-900'}`}>{t(lang, k)}</span>
             </label>
           </li>
         ))}

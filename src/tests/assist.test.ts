@@ -69,6 +69,19 @@ describe(`classification of ${UTTERANCES.length} utterances`, () => {
     const ids = classify(text).playbooks.map((p) => p.id);
     for (const w of want) expect(ids).toContain(w);
   });
+  // one problem in, one problem out: common verbs ("అయింది", "ಆಗಿದೆ", "हो गया") must not pull in a second playbook
+  it.each([
+    ['నా వాట్సాప్ హ్యాక్ అయింది', 'whatsapp_hacked'],
+    ['ನನ್ನ ವಾಟ್ಸಾಪ್ ಹ್ಯಾಕ್ ಆಗಿದೆ', 'whatsapp_hacked'],
+    ['मेरा व्हाट्सएप हैक हो गया', 'whatsapp_hacked'],
+    ['నా ఫోన్ పోయింది', 'phone_lost'],
+    ['ನನ್ನ ಫೋನ್ ಕಳ್ಳತನವಾಯಿತು', 'phone_lost'],
+    ['my gmail is hacked, cannot login', 'email_hacked'],
+    ['someone made a deepfake video of me', 'deepfake'],
+  ])('single problem stays single: %s', (text, want) => {
+    expect(classify(text).playbooks.map((p) => p.id)).toEqual([want]);
+  });
+
   it.each(UNKNOWN)('unknown → triage: %s', (text) => {
     const ids = classify(text).playbooks.map((p) => p.id);
     expect(ids.filter((id) => id !== 'general_unknown')).toEqual([]);

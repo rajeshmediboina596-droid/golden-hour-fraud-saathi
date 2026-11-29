@@ -45,7 +45,7 @@ export function ProgressStrip({ lang, fields, skipped, asking, onOpen }: Props) 
               key={f}
               title={t(lang, `fields.${f}` as StrKey)}
               className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-navy-900' : 'bg-white/10 text-brand-100'
+                have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-ink-900' : 'bg-white/10 text-brand-100'
               } ${asking === f ? 'ring-2 ring-amber-300' : ''}`}
             >
               {have ? <CheckIcon size={12} /> : <Icon size={12} />}

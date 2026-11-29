@@ -1,3 +1,5 @@
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -5,8 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 900: '#0B1F3A', 800: '#132C4F', 700: '#1E3A64' },
-        brand: { 50: '#EFF6FF', 100: '#DBEAFE', 600: '#1D4ED8', 700: '#1E40AF', 500: '#3B6CF0' },
+        // warm neutrals everywhere (stone, not the blue-tinted slate) so greys sit with charcoal + rust
+        slate: colors.stone,
+        // charcoal ink: header, hero, headings
+        ink: { 900: '#18191A', 800: '#232426', 700: '#303134' },
+        // rust: primary actions, links, focus (#87482D is 7:1 on white)
+        brand: { 50: '#FBF3EE', 100: '#F3DFD3', 400: '#C0754F', 500: '#A55A39', 600: '#87482D', 700: '#6B3822' },
         ok: { 50: '#F0FDF4', 600: '#16A34A', 700: '#15803D' },
         warn: { 50: '#FFFBEB', 500: '#F59E0B', 700: '#B45309' },
         danger: { 50: '#FEF2F2', 600: '#DC2626', 700: '#B91C1C' },
@@ -30,8 +36,8 @@ export default {
       },
       fontSize: { base: ['18px', '1.6'] },
       boxShadow: {
-        card: '0 1px 2px rgba(11,31,58,0.06), 0 4px 16px rgba(11,31,58,0.06)',
-        lift: '0 8px 30px rgba(29,78,216,0.25)',
+        card: '0 1px 2px rgba(24,25,26,0.06), 0 4px 16px rgba(24,25,26,0.07)',
+        lift: '0 8px 30px rgba(135,72,45,0.28)',
       },
       keyframes: {
         pulsering: {

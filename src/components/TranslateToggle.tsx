@@ -55,7 +55,7 @@ export function TranslateToggle({ lang, text, testId = 'translate' }: { lang: La
           )}
           {status === 'done' && res?.text && (
             <>
-              <p className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-navy-900" lang={lang} data-testid={`${testId}-text`}>
+              <p className="whitespace-pre-wrap break-words text-[16px] leading-relaxed text-ink-900" lang={lang} data-testid={`${testId}-text`}>
                 {res.text}
               </p>
               <p className="mt-2 text-[13px] text-slate-700">{t(lang, 'tr.note')}</p>

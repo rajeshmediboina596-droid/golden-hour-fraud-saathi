@@ -143,7 +143,7 @@ Design choices:
 
 - **Type:** Plus Jakarta Sans (headings, buttons, key numbers) and Inter (reading text) for Latin, self-hosted, Latin subset only. Indic text falls through the same stack to Ek Type's [Anek](https://github.com/EkType/Anek) (reading) and [Baloo 2 / Tammudu 2 / Tamma 2](https://github.com/EkType/Baloo2) (headings), each loaded per script by `unicode-range`. Indic text gets extra line height for matras and conjuncts. Balanced headings, `text-wrap: pretty` paragraphs, tabular numbers for amounts and UTRs.
 - **Light and dark themes:** follows the phone by default; a labelled Phone / Dark / Light choice on the home screen is remembered on the device. Set before first paint (no flash). Contrast is AA in both.
-- **Palette:** navy `#0B1F3A`, blue `#1D4ED8`, green for collected, amber for attention, red only for "Call 1930" and danger.
+- **Palette:** charcoal `#18191A` (header, hero, dark theme) and rust `#87482D` (mic, buttons, links; 7:1 on white) on a warm neutral `#F3F2EF` page, with warm stone greys. The hero is the one bold element: charcoal with a rust and amber "golden hour" glow. Green for collected details, amber for attention, bright red only for "Call 1930" and danger.
 - **Friendly for older users:** text-size button (100% / 115% / 130%), 44 px+ touch targets, one question at a time, press and focus states on every control, and `prefers-reduced-motion` respected.
 
 ### Project layout

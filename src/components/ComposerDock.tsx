@@ -41,7 +41,7 @@ function Chip({ children, onClick, testId, block }: { children: ReactNode; onCli
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className={`min-h-[44px] shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-[16px] font-semibold text-navy-900 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+      className={`min-h-[44px] shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-[16px] font-semibold text-ink-900 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
         block ? 'w-full text-left' : 'whitespace-nowrap'
       }`}
     >
@@ -113,7 +113,7 @@ export function ComposerDock(props: Props) {
         placeholder={t(lang, 'input.placeholder')}
         autoComplete="off"
         enterKeyHint="send"
-        className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-[17px] text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+        className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-[17px] text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
       />
       <button
         type="submit"
@@ -138,7 +138,7 @@ export function ComposerDock(props: Props) {
         home
           ? `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 ${dark ? 'text-white hover:bg-white/10 focus-visible:ring-white' : 'text-brand-700 hover:bg-brand-50 focus-visible:ring-brand-600'}`
           : `flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
-              typingOpen ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-navy-900 hover:border-brand-600'
+              typingOpen ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-ink-900 hover:border-brand-600'
             }`
       }
     >
@@ -148,7 +148,7 @@ export function ComposerDock(props: Props) {
   );
 
   const errorNote = errKey && (
-    <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-[15px] text-navy-900">
+    <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-[15px] text-ink-900">
       <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
       {t(lang, errKey)}
     </p>
@@ -157,7 +157,7 @@ export function ComposerDock(props: Props) {
   const liveTranscript = partial && micState === 'listening' && (
     <div className="flex items-start gap-2 rounded-2xl border border-danger-600/20 bg-danger-50 px-3 py-2" aria-live="polite" data-testid="partial">
       <Bars />
-      <p className="min-w-0 flex-1 text-[16px] text-navy-900">
+      <p className="min-w-0 flex-1 text-[16px] text-ink-900">
         <span className="font-semibold text-danger-700">{t(lang, 'mic.heard')}: </span>
         {partial}
       </p>
@@ -223,7 +223,7 @@ export function ComposerDock(props: Props) {
             setSms('');
           }}
         >
-          <label htmlFor="sms-input" className="mb-1.5 block text-[15px] font-semibold text-navy-900">
+          <label htmlFor="sms-input" className="mb-1.5 block text-[15px] font-semibold text-ink-900">
             {t(lang, 'sms.title')}
           </label>
           <textarea
@@ -233,7 +233,7 @@ export function ComposerDock(props: Props) {
             onChange={(e) => setSms(e.target.value)}
             placeholder={t(lang, 'sms.placeholder')}
             rows={2}
-            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-navy-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
           <div className="mt-2 flex items-center justify-between gap-3">
             <span className="text-[13px] leading-snug text-slate-700">{t(lang, 'sms.privacy')}</span>
@@ -276,7 +276,7 @@ export function ComposerDock(props: Props) {
               type="button"
               data-testid="skip-button"
               onClick={() => props.onSkip(t(lang, 'btn.skip'))}
-              className="min-h-[48px] rounded-full border border-warn-500 bg-warn-50 px-3 text-[14px] font-semibold leading-tight text-navy-900 transition hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
+              className="min-h-[48px] rounded-full border border-warn-500 bg-warn-50 px-3 text-[14px] font-semibold leading-tight text-ink-900 transition hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
             >
               {t(lang, 'btn.skip')}
             </button>

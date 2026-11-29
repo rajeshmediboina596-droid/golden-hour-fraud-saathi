@@ -57,7 +57,7 @@ export function FieldChecklist({ lang, fields, skipped, asking, lastFilled }: Pr
         {/* progress ring */}
         <span className="relative h-10 w-10 shrink-0" aria-hidden>
           <svg viewBox="0 0 36 36" className="h-10 w-10 -rotate-90">
-            <circle cx="18" cy="18" r="15" fill="none" stroke="#E2E8F0" strokeWidth="4" />
+            <circle cx="18" cy="18" r="15" fill="none" stroke="#E7E5E4" strokeWidth="4" />
             <circle
               cx="18"
               cy="18"
@@ -70,10 +70,10 @@ export function FieldChecklist({ lang, fields, skipped, asking, lastFilled }: Pr
               className="transition-all duration-500"
             />
           </svg>
-          <span className="nums absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-navy-900">{done}</span>
+          <span className="nums absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-ink-900">{done}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span id="checklist-title" className="block text-[16px] font-semibold leading-tight text-navy-900">
+          <span id="checklist-title" className="block text-[16px] font-semibold leading-tight text-ink-900">
             {t(lang, 'checklist.title')}
           </span>
           <span className="block text-[14px] text-slate-700" aria-live="polite">
@@ -121,14 +121,14 @@ export function FieldChecklist({ lang, fields, skipped, asking, lastFilled }: Pr
                 <span className="min-w-0 flex-1 text-[13px] font-semibold leading-tight text-slate-700 [overflow-wrap:anywhere]">{t(lang, `fields.${f}` as StrKey)}</span>
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                    have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-navy-900' : 'border-2 border-dashed border-slate-300'
+                    have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-ink-900' : 'border-2 border-dashed border-slate-300'
                   } ${lastFilled.includes(f) ? 'motion-safe:animate-pop' : ''}`}
                   aria-hidden
                 >
                   {have ? <CheckIcon size={12} /> : skip ? <DashIcon size={12} /> : null}
                 </span>
               </div>
-              <p className={`nums mt-0.5 line-clamp-2 text-[15px] leading-snug [overflow-wrap:anywhere] ${value ? 'font-semibold text-navy-900' : 'text-slate-700'}`} title={value}>
+              <p className={`nums mt-0.5 line-clamp-2 text-[15px] leading-snug [overflow-wrap:anywhere] ${value ? 'font-semibold text-ink-900' : 'text-slate-700'}`} title={value}>
                 {value ?? status}
               </p>
               <span className="sr-only">
