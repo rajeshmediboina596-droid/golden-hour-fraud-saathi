@@ -22,7 +22,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 1. **Listen**: the victim taps one big button and says what happened, in their own language, in any order. Any cyber-safety problem: money gone, phone stolen, WhatsApp hacked, blackmail, loan-app harassment, a "CBI officer" on video call, or "I don't know what happened".
 2. **Understand and guide**: Saathi works out the actual problem (55 playbooks offline, or Sarvam AI), quotes the person's own details back, and gives the next steps in order: **protect first, report second**. Two problems in one sentence become one prioritised list. Threats go straight to **112**.
 3. **Ask only what is missing**: one short question at a time, spoken aloud.
-4. **Prepare the complaint** when money is involved: amount, bank, time, fraud type, fraudster phone or UPI ID and UTR (paste the bank SMS and the UTR is found automatically). The result is a ready English complaint for the portal (with the victim's own words translated), a **"say this when they answer" script for the 1930 call in the victim's language**, a **bank block-request letter**, one-tap **Call 1930**, and an acknowledgement tracker.
+4. **Prepare the complaint** when money is involved: amount, bank, time, fraud type, fraudster phone or UPI ID and UTR (paste the bank SMS and the UTR is found automatically). The result is a ready English complaint for the portal (with the victim's own words translated), a **"say this when they answer" script for the 1930 call in the victim's language**, a **bank block-request letter**, one-tap **Call 1930**, a **golden-hour timer** ("money taken 12 minutes ago: call now"), a large-text **call coach** that reads the UTR digit by digit, **Send to family** so a relative can make the call, and an acknowledgement tracker.
 
 ![Assistant reply in Hindi](screenshots/09-assistant-hindi.png)
 
@@ -97,9 +97,9 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 ### Built and tested
 
-- 377 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
-- 69 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text
-- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 81–83
+- 389 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
+- 89 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
+- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 91–98 (median 96)
 - Starts on a clean clone with no keys
 
 **Saathi: we prepare the complaint so the 1930 call succeeds the first time.**

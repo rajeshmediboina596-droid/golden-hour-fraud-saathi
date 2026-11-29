@@ -175,7 +175,9 @@ fraud-saathi/
 7. **Result screen:**
    - Structured complaint summary, each field editable.
    - Buttons: **Copy complaint**, **Read it to me**, **Call 1930** (`tel:1930`), **Open cybercrime.gov.in** (new tab).
-   - **"Say this when they answer"** script in the user's language.
+   - **"Say this when they answer"** script in the user's language, with a full-screen **Call coach** (one line at a time, large text, read aloud with UTR / phone digit by digit; `src/components/CallCoach.tsx`, `src/lib/coach.ts`).
+   - **Golden-hour timer** in the result header ("money taken about N min ago: call 1930 now"; `src/lib/golden.ts`); hidden for date-only SMS times and future guesses, never says "too late".
+   - **Send to family**: share sheet, WhatsApp link fallback; script + complaint, scrubbed of OTP / card numbers (`ShareButton.tsx`).
    - **Bank block-request draft** (copy button).
    - **Acknowledgement tracker:** input for the ack number after the call, saved to localStorage, with a follow-up checklist (call bank, visit branch, check status, keep SMS screenshots).
    - Clear note: "Final reporting must be completed on 1930 or cybercrime.gov.in."
