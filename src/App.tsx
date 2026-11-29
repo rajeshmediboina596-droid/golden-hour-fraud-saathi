@@ -12,7 +12,7 @@ import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
 import { ProgressStrip } from './components/ProgressStrip';
 import { SampleButton } from './components/SampleButton';
-import { SidePanel } from './components/SidePanel';
+import { ProblemCard, SidePanel } from './components/SidePanel';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
 import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
@@ -531,16 +531,15 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell min-h-screen bg-[#F3F2EF] lg:flex lg:items-start lg:justify-center lg:gap-16 lg:bg-[radial-gradient(circle_at_100%_0%,rgba(135,72,45,0.10),transparent_40%),#EEEDE9] lg:px-8">
-      <SidePanel lang={lang} />
-      <div className="app-frame relative mx-auto flex min-h-screen w-full max-w-[480px] flex-col lg:my-8 lg:min-h-[calc(100vh-4rem)] lg:rounded-[28px] lg:border lg:border-white lg:bg-[#F3F2EF] lg:shadow-2xl">
-        <header className="sticky top-0 z-30 bg-gradient-to-r from-ink-900 to-ink-800 text-white shadow-md lg:rounded-t-[28px]">
-          <div className="flex items-center gap-2 px-4 py-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
+    <div className="app-shell flex min-h-screen flex-col bg-[#F3F2EF] lg:bg-[radial-gradient(circle_at_100%_0%,rgba(135,72,45,0.10),transparent_40%),#EEEDE9]">
+        {/* one full-width header on every screen size; below it a single column on phones, two columns on desktop */}
+        <header className="sticky top-0 z-30 bg-gradient-to-r from-ink-900 to-ink-800 text-white shadow-md">
+          <div className="mx-auto flex w-full max-w-[480px] items-center gap-1 px-4 py-3 min-[390px]:gap-2 md:max-w-[560px] lg:max-w-6xl lg:px-8">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner min-[390px]:h-10 min-[390px]:w-10" aria-hidden>
             <ShieldIcon size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[22px] font-semibold leading-none">Saathi</p>
+            <p className="font-display text-[20px] font-semibold leading-none min-[390px]:text-[22px]">Saathi</p>
             <p className="mt-0.5 hidden text-[13px] leading-tight text-brand-100 min-[430px]:block">{t(lang, 'app.tagline')}</p>
           </div>
           <button
@@ -570,6 +569,7 @@ export default function App() {
           <LanguagePicker lang={lang} onChange={setLang} variant="compact" />
           </div>
           {showStrip && (
+            <div className="mx-auto w-full max-w-[480px] md:max-w-[560px] lg:max-w-6xl lg:px-4">
             <ProgressStrip
               lang={lang}
               fields={flow.fields}
@@ -577,8 +577,12 @@ export default function App() {
               asking={flow.asking}
               onOpen={() => checklistRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })}
             />
+            </div>
           )}
         </header>
+      <div className="mx-auto flex w-full max-w-[480px] flex-1 md:max-w-[560px] lg:max-w-6xl lg:gap-12 lg:px-8">
+      <SidePanel lang={lang} />
+      <div className="app-frame relative flex min-w-0 flex-1 flex-col lg:w-[520px] lg:flex-none lg:pt-6">
         {/* everything below the header grows with the text-size control */}
         <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} scale={scale} />
@@ -651,7 +655,7 @@ export default function App() {
                   ))}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           ) : flow.phase === 'result' ? (
             <Suspense fallback={<p className="py-10 text-center text-slate-700" role="status">…</p>}>
@@ -725,6 +729,8 @@ export default function App() {
                 </a>
               </div>
 
+              <ProblemCard lang={lang} />
+
               <figure className="relative rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4 pl-12 shadow-sm">
                 <span className="absolute left-4 top-3 font-display text-[44px] leading-none text-brand-500/40" aria-hidden>
                   &ldquo;
@@ -733,7 +739,10 @@ export default function App() {
                 <blockquote className="mt-0.5 text-[17px] leading-snug text-ink-900">{t(lang, 'home.example').replace(/[\u201C\u201D]/g, '')}</blockquote>
               </figure>
 
-              <HowItWorks lang={lang} />
+              {/* desktop: the side panel already explains the steps */}
+              <div className="lg:hidden">
+                <HowItWorks lang={lang} />
+              </div>
 
               <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
                 <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
@@ -777,11 +786,12 @@ export default function App() {
                 {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur lg:rounded-b-[28px]">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           )}
         </main>
         </div>
+      </div>
       </div>
     </div>
   );

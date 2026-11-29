@@ -190,10 +190,10 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         </button>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 -mb-4">
+      <div className="sticky bottom-0 z-20 -mx-4 -mb-4 md:bottom-4 md:mx-0 md:mb-0">
         {/* short labels + min-w-0 so long Telugu / Kannada words (and 1.5x text) never push the bar off-screen */}
         <div
-          className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur"
+          className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:rounded-3xl md:border md:pb-3 md:shadow-[0_8px_30px_rgba(24,25,26,0.12)]"
           data-testid="sticky-bar"
           // the two big buttons stay at 1x when the text-size control is raised, so they never cover a fifth of the screen
           style={scale && scale !== 1 ? { zoom: 1 / scale } : undefined}

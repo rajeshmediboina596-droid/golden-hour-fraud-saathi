@@ -14,7 +14,7 @@ Built for *Wispr Flow x Scaler: Build for Bharat* (Round 2). Theme: public infra
 |---|---|---|
 | ![Chat](docs/screenshots/03-chat-question.png) | ![Result](docs/screenshots/05-result-top.png) | ![Home in dark mode](docs/screenshots/12-home-dark.png) |
 
-![Desktop with product panel](docs/screenshots/07-desktop.png)
+![Desktop: explainer panel on the left, the app on the right](docs/screenshots/07-desktop.png)
 
 ---
 
@@ -144,6 +144,7 @@ Design choices:
 - **Type:** Plus Jakarta Sans (headings, buttons, key numbers) and Inter (reading text) for Latin, self-hosted, Latin subset only. Indic text falls through the same stack to Ek Type's [Anek](https://github.com/EkType/Anek) (reading) and [Baloo 2 / Tammudu 2 / Tamma 2](https://github.com/EkType/Baloo2) (headings), each loaded per script by `unicode-range`. Indic text gets extra line height for matras and conjuncts. Balanced headings, `text-wrap: pretty` paragraphs, tabular numbers for amounts and UTRs.
 - **Light and dark themes:** follows the phone by default; a labelled Phone / Dark / Light choice on the home screen is remembered on the device. Set before first paint (no flash). Contrast is AA in both.
 - **Palette:** charcoal `#18191A` (header, hero, dark theme) and rust `#87482D` (mic, buttons, links; 7:1 on white) on a warm neutral `#F3F2EF` page, with warm stone greys. The hero is the one bold element: charcoal with a rust and amber "golden hour" glow. Green for collected details, amber for attention, bright red only for "Call 1930" and danger.
+- **Responsive layout:** designed at 360 px first, with one full-width charcoal header on every screen size. On phones and tablets the app is a single column, and the home screen shows a short problem card (why the first minutes matter, plus the 24 lakh complaints and ₹11,158 crore saved figures) below the Sample and Call 1930 buttons. On desktop (1024 px and wider) it becomes a two-column page: an explainer panel (the problem, the figures, how Saathi helps, the trust note) on the left and the app as a 520 px column on the right, with no phone-shaped frame.
 - **Friendly for older users:** text-size button (100% / 115% / 130%), 44 px+ touch targets, one question at a time, press and focus states on every control, and `prefers-reduced-motion` respected.
 
 ### Project layout
@@ -155,8 +156,9 @@ src/lib/extract/    amount, utr, upi, phone, bank, time, fraudType, sms, mask, n
 src/lib/            flow.ts, i18n.ts (all UI text in en/hi/te/kn), speech.ts, translate.ts, storage.ts, samples.ts
 src/lib/generate/   complaint.ts, script.ts, bankLetter.ts
 src/components/     AssistBubble, ComposerDock, MicButton, FieldChecklist, ChatBubble, ResultScreen, ComplaintCard,
-                    CallScript, BankLetter, TranslateToggle, ThemeToggle, AckTracker, LanguagePicker, ...
-src/tests/          assistant fixtures (119 utterances + multi-problem + unknown), complaint fixtures (54 utterances,
+                    CallScript, BankLetter, TranslateToggle, ThemeToggle, AckTracker, LanguagePicker,
+                    SidePanel (desktop explainer) + ProblemCard (phone / tablet home), ...
+src/tests/          assistant fixtures (119 utterances + multi-problem + unknown), complaint fixtures (55 utterances,
                     12 bank SMS), extract, flow, generate, storage, clients tests
 server/             Express app, Sarvam client, assistant prompt + stream, tests (Sarvam mocked)
 e2e/                Playwright (fake SpeechRecognition drives the real voice pipeline)
@@ -169,7 +171,7 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | **377 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs, single-problem messages stay single (no unrelated second playbook); replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 54 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths |
+| Unit tests | `npm test` | **377 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs, single-problem messages stay single (no unrelated second playbook); replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 55 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths |
 | Coverage | `npm run coverage` | 98.0% lines |
 | E2E (Chromium) | `npm run e2e` | **69 passing**: 6 different problems + unknown input in the assistant, AI-mode streaming and fallback, money → complaint hand-off, 112 escalation, Telugu replies, chat survives reload, theme choice, Hindi / Telugu / Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists, offline after first visit, mic denied, 360 / 768 / 1280 px, every language at 360 px and 1.5x text |
 | Types + lint | `npm run typecheck && npm run lint` | clean |

@@ -243,7 +243,7 @@ Works offline in Docker. Base size 18px, large line height. Headings semibold, b
 - Rounded-2xl cards, soft shadows, 44px+ touch targets, high contrast (WCAG AA).
 - Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
 - Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).
-- Fully responsive: designed at 360px width first, looks good on desktop (centered max-width 480px app frame with a side panel explaining the product on wide screens is a nice touch for judges).
+- Fully responsive: designed at 360px width first. One full-width charcoal header on every size (content centred in a 480px / 560px tablet / 6xl desktop container). Phones and tablets: single column, with a problem card (golden-hour problem + the two stats) on the home screen below the Sample / Call 1930 buttons. Desktop (lg, 1024px+): a two-column page, the explainer side panel (problem, stats, how Saathi helps, trust note) on the left and the app as a 520px column on the right, with no phone frame, border or shadow.
 - Dark mode: implemented. Follows the phone by default; labelled Phone / Dark / Light choice on the home screen, persisted, applied before first paint. Shared surface/text/border classes are remapped in one `.dark` layer in `src/index.css`.
 - Loading, empty, and error states for everything. Kind error copy (e.g. mic blocked: "We couldn't use your microphone. You can type instead.").
 - All UI strings in en/hi/te/kn via `i18n.ts`; language switch is instant and persisted.

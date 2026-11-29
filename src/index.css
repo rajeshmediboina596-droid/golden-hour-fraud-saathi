@@ -108,12 +108,8 @@
 .dark textarea {
   caret-color: #d9966f;
 }
-.dark .app-shell,
-.dark .app-frame {
+.dark .app-shell {
   background: radial-gradient(circle at 100% 0%, rgb(135 72 45 / 0.16), transparent 42%), #18191a;
-}
-.dark .app-frame {
-  border-color: #2b2c2f;
 }
 /* surfaces */
 .dark .bg-white,
