@@ -189,7 +189,7 @@ Saathi is a single Node service, so any container host works:
 - **Render / Railway / Fly.io**: deploy from this repo with the included `Dockerfile` (port 8080, health check `/api/health`). `render.yaml` is included for one-click Render blueprints.
 - No environment variables are required. Add `SARVAM_API_KEY` as a secret in the host's dashboard to turn on AI mode.
 
-Live link: *not deployed yet. Add the URL here after deploying.*
+Live link: **https://golden-hour-fraud-saathi.vercel.app** (static build on Vercel). It runs in offline mode: the on-device assistant, parser and browser speech, with no keys. The `/api` routes (Sarvam speech, translation and AI chat) are not deployed there, so the badge shows "Offline mode"; run the Docker image for the full server.
 
 Other scripts: `npm run screenshots` (README images), `npm run deck:pdf` (pitch deck PDF), `npm run demo:record` (walkthrough video), `npm run icons` (PWA icons). Each takes the server URL as an argument where relevant.
 

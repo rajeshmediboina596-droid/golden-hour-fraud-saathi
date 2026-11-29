@@ -5,6 +5,7 @@ import { generateComplaint } from '../lib/generate/complaint';
 import { generateCallScript } from '../lib/generate/script';
 import { groupDigits } from '../lib/generate/format';
 import { bankShort, formatINR } from '../lib/extract';
+import { shareText } from '../lib/coach';
 import { t, type StrKey } from '../lib/i18n';
 import { translateText } from '../lib/translate';
 import type { Fields, Lang } from '../lib/types';
@@ -13,7 +14,9 @@ import { BankLetter } from './BankLetter';
 import { CallScript } from './CallScript';
 import { ComplaintCard } from './ComplaintCard';
 import { CopyButton } from './CopyButton';
+import { GoldenTimer } from './GoldenTimer';
 import { AlertIcon, BackIcon, CheckIcon, ExternalIcon, PhoneIcon } from './Icons';
+import { ShareButton } from './ShareButton';
 
 interface Props {
   lang: Lang;
@@ -66,6 +69,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
   const complaint = useMemo(() => generateComplaint(flow.fields, new Date(), { ownWords: own.text, ownWordsFrom: own.from }), [flow.fields, own.text, own.from]);
   const script = useMemo(() => generateCallScript(flow.fields, lang), [flow.fields, lang]);
   const letter = useMemo(() => generateBankLetter(flow.fields, { ack }), [flow.fields, ack]);
+  const share = useMemo(() => shareText({ intro: t(lang, 'share.intro'), script, complaint: complaint.text }), [lang, script, complaint.text]);
 
   const glance = (
     [
@@ -94,6 +98,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
             {t(lang, 'result.title')}
           </h1>
           <p className="mt-1 text-[16px] text-brand-100">{t(lang, 'result.subtitle')}</p>
+          <GoldenTimer lang={lang} time={flow.fields.time} />
           {glance.length > 0 && (
             <dl className="mt-4 grid grid-cols-2 gap-2" aria-label={t(lang, 'result.glance')} data-testid="glance">
               {glance.map(([label, value]) => (
@@ -140,6 +145,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
               {t(lang, 'btn.openPortal')} <ExternalIcon size={16} />
             </a>
             <CopyButton lang={lang} text={complaint.text} label={t(lang, 'btn.copyComplaint')} />
+            <ShareButton lang={lang} text={share} />
           </div>
         </li>
       </ol>
