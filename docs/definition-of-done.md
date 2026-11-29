@@ -1,6 +1,6 @@
 # Definition of Done: verification report
 
-Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) and re-verified on 29 Nov 2026 after the open-ended assistant, the Sarvam layer and the UI/UX pass (Docker Desktop was not running on 29 Nov; see row 1).
+Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) and re-verified on 29 Nov 2026 after the open-ended assistant, the Sarvam layer, the UI/UX pass and the charcoal + rust redesign (Docker Desktop was not running on 29 Nov; see row 1).
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
@@ -8,12 +8,12 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 | 2 | Main screen loads with no keys; AI shows "AI key not set" | ✅ | `GET /api/health` → `aiAvailable:false, ttsAvailable:false, translateAvailable:false, message:"AI key not set", sarvam:"Sarvam key not set"`; `/api/assist` and `/api/extract` → "AI key not set"; `/api/stt`, `/api/tts`, `/api/translate` → "Sarvam key not set"; badge "Offline mode · AI key not set" (e2e) |
 | 3 | Voice flow in Chrome (hi-IN, te-IN, kn-IN, en-IN); typing everywhere | ✅ automated / ⚠️ real mic is manual | e2e drives the real recognition pipeline with a fake `SpeechRecognition` and asserts locale `hi-IN`; typing, mic-denied and no-mic browser paths are tested. A live microphone must be checked by hand in Chrome (see the manual smoke list) |
 | 4 | "Try a sample" finishes in ~30 s in all 3 Indian languages | ✅ | e2e: hi / te / kn samples reach the result screen; at normal speed the Hindi sample takes about 16 s |
-| 5 | Extraction tests: 40+ utterances, 10+ SMS, coverage | ✅ | 54 utterances + 12 SMS formats with exact-field assertions, plus 119 assistant utterances in 4 languages; 370 tests pass (98% lines overall); `src/lib` coverage 97.9% lines / 97.8% functions (`speech.ts` and `clipboard.ts` are browser wrappers, covered by e2e and excluded from unit coverage) |
+| 5 | Extraction tests: 40+ utterances, 10+ SMS, coverage | ✅ | 54 utterances + 12 SMS formats with exact-field assertions, plus 119 assistant utterances in 4 languages and strict single-problem checks; 377 tests pass (98.0% lines overall); `src/lib` coverage 97.9% lines / 97.8% functions (`speech.ts` and `clipboard.ts` are browser wrappers, covered by e2e and excluded from unit coverage) |
 | 6 | Playwright e2e passes | ✅ | 69/69 passing: assistant with 6 different problems + an unknown one, AI streaming and fallback (mocked), complaint hand-off, themes, and the full complaint completed offline after the first visit |
 | 7 | No OTP / PIN / card numbers in any output | ✅ | `generate.test.ts` feeds six inputs with OTPs, PINs, CVV and card numbers and checks the chat text, complaint, all four scripts, the letter and the stored fields; e2e checks the chat bubble masks `482913` |
 | 8 | No fake filing; official-channel notice on the result screen | ✅ | No submit-to-portal code exists; `official-note` is asserted visible in e2e |
 | 9 | No personal data leaves the device; privacy note | ✅ | localStorage only; server stores nothing; AI mode is opt-in and sends masked text; privacy note with delete button on home |
-| 10 | Responsive 360 → desktop; AA contrast; Lighthouse | ✅ | e2e: no horizontal overflow at 360 / 768 / 1280 px. Lighthouse mobile, 29 Nov (5 runs against `npm start`): Performance 80, 84, 88, 83, 83 (median 83; first paint 3.0 s and LCP 3.2 s, the same as the previous release measured side by side, which scored 85–86); Accessibility 100 every run; Best practices 100; SEO 100. Light and dark themes both AA. Text size at 130% on a 360 px screen is tested for no overflow |
+| 10 | Responsive 360 → desktop; AA contrast; Lighthouse | ✅ | e2e: no horizontal overflow at 360 / 768 / 1280 px. Lighthouse mobile, 29 Nov (5 runs against `npm start`): Performance 80, 84, 88, 83, 83 (median 83; first paint 3.0 s and LCP 3.2 s, the same as the previous release measured side by side, which scored 85–86); Accessibility 100 every run; Best practices 100; SEO 100. After the charcoal + rust redesign (2 runs): Performance 81–82, Accessibility 100, colour-contrast audit passing in both light and dark themes. Text size at 130% on a 360 px screen is tested for no overflow |
 | 11 | 300+ lines of original code; commit history; README | ✅ | ~4,700 lines of app code and ~1,200 lines of tests; one commit per milestone; README with setup, architecture, screenshots and limitations. public at github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi (GitHub API reports `visibility: public`) |
 | 12 | `docs/pitch-deck.md` and demo script | ✅ | `docs/pitch-deck.md`, text-based `docs/pitch-deck.pdf` (8 pages, `npm run deck:pdf`), `docs/demo-script.md`, silent walkthrough recording `docs/demo-walkthrough.webm` |
 | 13 | Optional live link | ⏳ | `render.yaml` and Dockerfile ready; deploying needs the owner's hosting account |
@@ -23,7 +23,7 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 ```bash
 npm run typecheck   # 0 errors
 npm run lint        # clean
-npm run coverage    # 370 passed, ~98% lines
+npm run coverage    # 377 passed, 98.0% lines
 npm run e2e         # build + 69 passed
 docker compose up --build
 curl localhost:8080/api/health

@@ -236,10 +236,10 @@ Indic glyphs fall through to Ek Type's Anek (body) and Baloo 2 / Tammudu 2 / Tam
 Works offline in Docker. Base size 18px, large line height. Headings semibold, balanced.
 
 ### Components and feel
-- **Mic button:** 120px circle, blue gradient, soft pulsing ring while listening, live waveform bars driven by `AudioContext` analyser or a CSS animation fallback. States: idle, listening, processing, error.
+- **Mic button:** 120px circle, rust gradient (`brand-400` → `brand-600`), soft pulsing ring while listening, live waveform bars driven by `AudioContext` analyser or a CSS animation fallback. States: idle, listening, processing, error.
 - **Chat-style assistant bubbles** (assistant left, user right), with a speaker icon to replay.
 - **Checklist card** with animated tick as each field is captured (green check, amber dash for skipped).
-- **Result screen:** card layout, clear hierarchy, sticky bottom action bar with "Call 1930" (red) and "Copy complaint" (blue).
+- **Result screen:** card layout, clear hierarchy, sticky bottom action bar with "Call 1930" (red) and "Copy complaint" (rust).
 - Rounded-2xl cards, soft shadows, 44px+ touch targets, high contrast (WCAG AA).
 - Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
 - Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).

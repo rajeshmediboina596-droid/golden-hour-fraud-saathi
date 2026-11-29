@@ -169,11 +169,11 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | **370 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs; replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 54 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths |
-| Coverage | `npm run coverage` | ~98% lines |
+| Unit tests | `npm test` | **377 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs, single-problem messages stay single (no unrelated second playbook); replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 54 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths |
+| Coverage | `npm run coverage` | 98.0% lines |
 | E2E (Chromium) | `npm run e2e` | **69 passing**: 6 different problems + unknown input in the assistant, AI-mode streaming and fallback, money → complaint hand-off, 112 escalation, Telugu replies, chat survives reload, theme choice, Hindi / Telugu / Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists, offline after first visit, mic denied, 360 / 768 / 1280 px, every language at 360 px and 1.5x text |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
-| Lighthouse (mobile) | `npx lighthouse` against `npm start` | Performance 80–88 (median 83, 5 runs; first paint 3.0 s and LCP 3.2 s under simulated slow 4G, the same as before this release), Accessibility 100, Best practices 100, SEO 100 |
+| Lighthouse (mobile) | `npx lighthouse` against `npm start` | Performance 80–88 (median 83 over 5 runs; 81–82 after the charcoal + rust redesign; first paint 3.0 s and LCP 3.2 s under simulated slow 4G), Accessibility 100 and colour contrast passing in light and dark, Best practices 100, SEO 100 |
 | No keys | `npm ci && npm run build && npm start` on a clean clone, no env vars | starts; `/api/health` ok; assistant, complaint and all `/api/*` "key not set" answers verified |
 
 Test hooks: `?demo=1` exposes `window.__saathi.ask(text)` (assistant) and `window.__saathi.feed(text)` (complaint builder) and opens the typing box; `?tool=complaint` opens the complaint builder; `?sample=hi|te|kn|en` runs a sample on load; `?fast=1` speeds things up; `?mute=1` turns off speech; `?nomic=1` simulates a browser without speech recognition.
