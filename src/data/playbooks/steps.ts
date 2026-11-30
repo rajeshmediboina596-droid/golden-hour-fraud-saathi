@@ -6,7 +6,8 @@
  * Phase orders a combined list: protect first (stop the damage), then report, then recover,
  * then prevent. Only real, official channels are named; numbers are national helplines.
  */
-import type { Lang } from '../../lib/types';
+import { getLocale } from '../../locales';
+import { isCoreLang, type CoreLang, type Lang } from '../../lib/types';
 
 export type Phase = 0 | 1 | 2 | 3; // 0 protect, 1 report, 2 recover, 3 prevent
 
@@ -100,10 +101,11 @@ const S = {
 export type StepId = keyof typeof S;
 export const STEP_IDS = Object.keys(S) as StepId[];
 
-const COL: Record<Lang, 1 | 2 | 3 | 4> = { en: 1, hi: 2, te: 3, kn: 4 };
+const COL: Record<CoreLang, 1 | 2 | 3 | 4> = { en: 1, hi: 2, te: 3, kn: 4 };
 
 export function stepText(id: StepId, lang: Lang): string {
-  return (S[id] as Row)[COL[lang]];
+  const row = S[id] as Row;
+  return isCoreLang(lang) ? row[COL[lang]] : (getLocale(lang)?.steps[id] ?? row[1]);
 }
 
 export function stepPhase(id: StepId): Phase {

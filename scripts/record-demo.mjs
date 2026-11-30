@@ -1,5 +1,6 @@
 // Records a silent walkthrough of the Hindi sample flow: node scripts/record-demo.mjs [baseUrl]
-// Output: docs/demo-walkthrough.webm (a backup for the demo video; add voice-over from docs/demo-script.md).
+// Output: docs/demo-walkthrough.webm and public/demo-walkthrough.webm (shown on the site's /demo-video page);
+// add voice-over from docs/demo-script.md for the narrated version.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,20 @@ await page.getByTestId('sample-button').scrollIntoViewIfNeeded();
 await pause(800);
 await page.getByTestId('sample-button').click();
 await page.getByTestId('result-screen').waitFor({ timeout: 60_000 });
-await pause(2500);
+await pause(3000); // the golden-hour timer and the summary
+// the call coach: one line at a time, large text
+await page.getByTestId('open-coach').scrollIntoViewIfNeeded();
+await pause(800);
+await page.getByTestId('open-coach').click();
+for (let i = 0; i < 4; i++) {
+  await pause(1600);
+  await page.getByTestId('coach-next').click();
+}
+await pause(1200);
+await page.getByTestId('coach-close').click();
+await pause(800);
+await page.evaluate(() => window.scrollTo({ top: 0 }));
+await pause(800);
 // slow scroll through the result
 for (let y = 0; y < 3400; y += 120) {
   await page.mouse.wheel(0, 120);
@@ -45,5 +59,6 @@ await context.close();
 await browser.close();
 const out = path.resolve('docs/demo-walkthrough.webm');
 fs.copyFileSync(await video.path(), out);
+fs.copyFileSync(out, path.resolve('public/demo-walkthrough.webm'));
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('wrote', out, `${Math.round(fs.statSync(out).size / 1024)} KB`);

@@ -16,11 +16,14 @@ const NOW_WORDS = [
   'just now', 'right now', 'abhi abhi', 'abhi', 'abi', 'turant', 'just happened', 'few minutes ago', 'a few minutes ago',
   'अभी अभी', 'अभी-अभी', 'अभी', 'थोड़ी देर पहले', 'ippude', 'ippudu', 'ఇప్పుడే', 'ఇప్పుడు', 'కాసేపటి క్రితం',
   'eega taane', 'eegashte', 'ega', 'ಈಗ ತಾನೇ', 'ಈಗತಾನೇ', 'ಈಗಷ್ಟೇ', 'ಈಗ', 'ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಹಿಂದೆ',
+  // Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia (longest first)
+  'இப்போதுதான்', 'இப்பதான்', 'இப்போது', 'ഇപ്പോൾ തന്നെ', 'ഇപ്പോൾ', 'आत्ताच', 'आत्ता', 'এইমাত্র', 'এখনই',
+  'હમણાં જ', 'હમણાં', 'ਹੁਣੇ ਹੁਣੇ', 'ਹੁਣੇ', 'ଏବେ ଏବେ', 'ଏଇମାତ୍ର', 'ଏବେ',
 ];
 
-const MIN_UNITS = 'minutes?|mins?|minat|minit|मिनट|मिनिट|నిమిషాల|నిమిషాలు|నిమిషం|నిమిషాల్లో|ನಿಮಿಷ(?:ದ|ಗಳ|ಗಳು)?';
+const MIN_UNITS = 'minutes?|mins?|minat|minit|मिनट|मिनिट(?:ां)?|నిమిషాల|నిమిషాలు|నిమిషం|నిమిషాల్లో|ನಿಮಿಷ(?:ದ|ಗಳ|ಗಳು)?|நிமிட(?:ம்|ங்களுக்கு|த்துக்கு)?|മിനിറ്റ്|মিনিট|મિનિટ|ਮਿੰਟ|ମିନିଟ';
 const HOUR_UNITS = 'hours?|hrs?|ghante|ghanta|ghantey|घंटे|घंटा|గంటల|గంట|ಗಂಟೆ(?:ಯ|ಗಳ)?';
-const AGO = '(?:\\s*(?:ago|back|before|pehle|pahle|पहले|క్రితం|ಹಿಂದೆ|kritam|hinde))?';
+const AGO = '(?:\\s*(?:ago|back|before|pehle|pahle|पहले|క్రితం|ಹಿಂದೆ|kritam|hinde|முன்பு|முன்னாடி|മുമ്പ്|മുൻപ്|पूर्वी|আগে|પહેલાં|ਪਹਿਲਾਂ|ପୂର୍ବରୁ|ଆଗରୁ))?';
 const NUM = '(\\d{1,3}|[\\p{L}\\p{M}]+)';
 
 const REL_RE = new RegExp(`(?<![\\p{L}\\p{M}\\d])${NUM}\\s*(${MIN_UNITS}|${HOUR_UNITS})(?![\\p{L}\\p{M}])${AGO}`, 'giu');
@@ -28,8 +31,8 @@ const HALF_HOUR_RE = /(?:half an hour|half hour|aadha ghanta|adha ghanta|आध�
 
 const DAY_WORDS: Array<[RegExp, number]> = [
   [/(?<![\p{L}])(?:day before yesterday|parso|parson|परसों|monna|మొన్న|monne|ಮೊನ್ನೆ)(?![\p{L}])/iu, -2],
-  [/(?<![\p{L}])(?:yesterday|last(?=\s+(?:night|evening))|kal|कल|ninna|నిన్న|ninne|ನಿನ್ನೆ)(?![\p{L}])/iu, -1],
-  [/(?<![\p{L}])(?:today|aaj|आज|ee roju|eeroju|ఈరోజు|ఈ రోజు|indu|ಇಂದು|ivattu|ಇವತ್ತು)(?![\p{L}])/iu, 0],
+  [/(?<![\p{L}])(?:yesterday|last(?=\s+(?:night|evening))|kal|कल|ninna|నిన్న|ninne|ನಿನ್ನೆ|நேற்று|ഇന്നലെ|काल|গতকাল|ગઈકાલે|ਕੱਲ੍ਹ|ଗତକାଲି)(?![\p{L}\p{M}])/iu, -1],
+  [/(?<![\p{L}])(?:today|aaj|आज|ee roju|eeroju|ఈరోజు|ఈ రోజు|indu|ಇಂದು|ivattu|ಇವತ್ತು|இன்று|ഇന്ന്|আজ|આજે|ਅੱਜ|ଆଜି)(?![\p{L}\p{M}])/iu, 0],
 ];
 
 type Part = 'morning' | 'afternoon' | 'evening' | 'night';
@@ -45,7 +48,7 @@ const CLOCK_RE =
 
 /** "kal raat 10 hazaar kat gaye": a number followed by a money word is an amount, not a clock time */
 const MONEY_NEXT =
-  /^\s*(?:hazaa?r|hajaa?r|thousand|k\b|lakh|lac|laakh|crore|karod|sau|hundred|rs\b|rupees?|rupay|rupaye|₹|हज़ार|हजार|लाख|सौ|रुपये|రూపాయ|వేల|వేలు|లక్ష|వంద|ಸಾವಿರ|ಲಕ್ಷ|ನೂರು|ರೂ|vela|velu|saavira|savira|laksha)/iu;
+  /^\s*(?:hazaa?r|hajaa?r|thousand|k\b|lakh|lac|laakh|crore|karod|sau|hundred|rs\b|rupees?|rupay|rupaye|₹|हज़ार|हजार|लाख|सौ|रुपये|ஆயிரம்|லட்சம்|ரூபாய்|ആയിരം|ലക്ഷം|രൂപ|রুপি|টাকা|হাজার|লাখ|লক্ষ|હજાર|લાખ|રૂપિયા|ਹਜ਼ਾਰ|ਹਜਾਰ|ਲੱਖ|ਰੁਪਏ|ହଜାର|ଲକ୍ଷ|ଟଙ୍କା|రూపాయ|వేల|వేలు|లక్ష|వంద|ಸಾವಿರ|ಲಕ್ಷ|ನೂರು|ರೂ|vela|velu|saavira|savira|laksha)/iu;
 /** "2 din pehle", "3 days ago", "రెండు రోజుల క్రితం" */
 const DAYS_AGO_RE = new RegExp(
   `(?<![\\p{L}\\p{M}\\d])${NUM}\\s*(?:din|dino|days?|दिन|రోజుల|రోజులు|రోజు|ದಿನ(?:ಗಳ)?)\\s*(?:pehle|pahle|ago|back|before|पहले|క్రితం|ಹಿಂದೆ|kritam|hinde)`,

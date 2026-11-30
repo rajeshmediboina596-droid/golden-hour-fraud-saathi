@@ -41,7 +41,7 @@ Every lost minute lowers the chance of recovery.
 
 A voice-first web app. The victim **speaks** in their own language. The app:
 
-1. Listens to a free-form account (Hindi, Telugu, Kannada, English, mixed speech like Hinglish).
+1. Listens to a free-form account (Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English; mixed speech like Hinglish).
 2. Extracts structured fields: bank, amount, time, fraud type, fraudster phone / UPI ID, UTR.
 3. Asks **only for missing fields, one short question at a time**, on screen and spoken aloud.
 4. Accepts the pasted/spoken **debit SMS** and pulls out UTR + amount automatically.
@@ -86,14 +86,14 @@ This **complements** 1930 and NCRP, it does not replace them. The gap we fill is
 **Offline-first, key-free by default.**
 
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS. Mobile-first.
-- **Voice in:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), locales `hi-IN`, `te-IN`, `kn-IN`, `en-IN`. No key needed (works in Chrome/Edge/Android Chrome). With `SARVAM_API_KEY`: Sarvam `saaras:v4` via `POST /api/stt`.
+- **Voice in:** Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), locales for all 11 languages (`hi-IN` … `or-IN`; Sarvam uses `od-IN` for Odia). No key needed (works in Chrome/Edge/Android Chrome). With `SARVAM_API_KEY`: Sarvam `saaras:v4` via `POST /api/stt`.
 - **Voice out:** `speechSynthesis` with matching locale voices; graceful fallback if a voice is missing. With `SARVAM_API_KEY`: Sarvam `bulbul:v3` via `POST /api/tts` (browser voice if it fails).
 - **Multilingual layer: Sarvam AI** (all optional, through the Express server, key from env only, never logged or returned):
   speech-to-text (`saaras:v4`), text-to-speech (`bulbul:v3`), translation (`mayura:v1`: victim's own words to English
   in the complaint; complaint and bank letter into the user's language), and chat (`sarvam-105b-conversations`,
   streamed from `POST /api/assist`). Only used when the key is set **and** the user keeps AI assist on.
 - **Open-ended assistant:** offline engine in `src/lib/assist/` (BM25 over 55 playbooks in `src/data/playbooks/`,
-  multilingual + romanized keywords, typo/inflection matching, shared step/question library in 4 languages,
+  multilingual + romanized keywords, typo/inflection matching, shared step/question library in 11 languages (4 inline, 7 in `src/locales/`),
   personalised replies quoting the user's details, no repeats, triage when nothing matches). AI mode streams the
   Sarvam reply with a cyber-safety system prompt (only official numbers 1930/112/1098/181/14416/1915 allowed);
   any failure falls back to the offline engine. The engine and the result screen are lazy chunks, precached by the service worker.
@@ -132,7 +132,8 @@ fraud-saathi/
       speech.ts             (recognition + synthesis wrappers; Sarvam STT/TTS with browser fallback)
       translate.ts          (Sarvam translation client, masked + cached)
       assist/               (offline assistant engine: index, bm25, details, text, state, ai stream client)
-      i18n.ts               (all UI strings in en/hi/te/kn)
+      i18n.ts               (UI strings: en/hi/te/kn inline; ta/ml/mr/bn/gu/pa/or in src/locales/, lazy)
+      route.ts              (website pages: /problem, /why-voice, /who-its-for, /demo, /demo-video)
       flow.ts               (conversation state machine)
       storage.ts
       extract/
@@ -153,7 +154,7 @@ fraud-saathi/
       extract.test.ts
       flow.test.ts
       generate.test.ts
-    data/playbooks/         (55 playbooks, steps.ts, questions.ts in en/hi/te/kn)
+    data/playbooks/         (55 playbooks, steps.ts, questions.ts in en/hi/te/kn; other languages via src/locales)
   server/
     index.ts                (Express: static + /api/health, /api/assist, /api/stt, /api/tts, /api/translate, /api/chat, /api/extract)
     sarvam.ts               (Sarvam client: saaras STT, bulbul TTS, mayura translate, chat JSON)
@@ -233,7 +234,7 @@ Tone: **calm, trustworthy, official but warm**. Think a modern government-grade 
 | `white` | `#FFFFFF` | cards |
 
 ### Typography
-Plus Jakarta Sans (headings, emphasis) + Inter (body) for Latin, self-hosted Latin-only static files.
+Manrope (headings, emphasis) + Inter (body) for Latin, self-hosted Latin-only static files.
 Indic glyphs fall through to Ek Type's Anek (body) and Baloo 2 / Tammudu 2 / Tamma 2 (headings), loaded per script.
 Works offline in Docker. Base size 18px, large line height. Headings semibold, balanced.
 
@@ -245,10 +246,11 @@ Works offline in Docker. Base size 18px, large line height. Headings semibold, b
 - Rounded-2xl cards, soft shadows, 44px+ touch targets, high contrast (WCAG AA).
 - Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
 - Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).
-- Fully responsive: designed at 360px width first. One full-width charcoal header on every size (content centred in a 480px / 560px tablet / 6xl desktop container). Phones and tablets: single column, with a "Why Saathi?" problem card (golden-hour problem + the two stats) as the first thing on the home screen, above the mic (the hero subtitle is hidden there; mic on the first screen at 390x844, one short scroll on 360x740). Desktop (lg, 1024px+): a two-column page, the explainer side panel (problem, stats, how Saathi helps, trust note) on the left and the app as a 520px column on the right, with no phone frame, border or shadow.
+- Fully responsive website, the same sections on every device (designed at 360px first): sticky charcoal header (logo, page links on xl / menu below, sound, text size, language select, Call 1930), the trust strip, then the page. Home = hero (problem headline + golden-hour band left, voice card right on lg; headline, voice card, band on phones), stats, how it works, what you get, 11-language wall, safety, FAQ, footer. Content pages: /problem, /why-voice, /who-its-for, /demo, /demo-video. Below-the-fold sections use content-visibility (`.defer-render` in src/index.css). Tool screens (chat, complaint, result) are a centred 720px column.
 - Dark mode: implemented. Follows the phone by default; labelled Phone / Dark / Light choice on the home screen, persisted, applied before first paint. Shared surface/text/border classes are remapped in one `.dark` layer in `src/index.css`.
 - Loading, empty, and error states for everything. Kind error copy (e.g. mic blocked: "We couldn't use your microphone. You can type instead.").
-- All UI strings in en/hi/te/kn via `i18n.ts`; language switch is instant and persisted.
+- All UI strings in 11 languages: en/hi/te/kn in `i18n.ts`, the other seven in `src/locales/<code>.ts` (generated by `scripts/i18n/translate.mjs`, see its README); language switch loads the chunk, then switches, and is persisted. Language names render in system fonts (`.lang-name`) so the page does not download every script's webfont.
+- Website: `src/components/site/` (SiteHeader, Hero, Sections, Pages, SiteFooter). Content pages are English with a translated note.
 
 ### Accessibility
 Labels on all controls, ARIA live region for assistant messages, focus management between steps, keyboard usable, screen-reader friendly checklist.

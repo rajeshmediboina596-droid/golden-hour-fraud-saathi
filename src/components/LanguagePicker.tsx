@@ -1,16 +1,33 @@
+import { useEffect, useRef } from 'react';
 import { LANG_NAMES, t } from '../lib/i18n';
 import { LANGS, type Lang } from '../lib/types';
 
 interface Props {
   lang: Lang;
   onChange: (l: Lang) => void;
-  variant?: 'segmented' | 'compact';
+  variant?: 'chips' | 'compact';
   /** 'dark' when placed on the charcoal hero */
   tone?: 'light' | 'dark';
 }
 
-export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = 'light' }: Props) {
+/**
+ * Eleven languages, each written in its own script.
+ * - compact: a native <select> for the header (the phone's own picker, always fits)
+ * - chips: one swipeable row on phones, wrapping on wider screens; the current one scrolls into view
+ */
+export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'light' }: Props) {
   const dark = tone === 'dark';
+  const row = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (variant !== 'chips') return;
+    const el = row.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    // keep the page still: only the chip row scrolls sideways
+    if (el && row.current && row.current.scrollWidth > row.current.clientWidth) {
+      row.current.scrollLeft = el.offsetLeft - row.current.clientWidth / 2 + el.offsetWidth / 2;
+    }
+  }, [lang, variant]);
+
   if (variant === 'compact') {
     return (
       <label className="relative inline-flex items-center">
@@ -18,27 +35,30 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = '
         <select
           value={lang}
           onChange={(e) => onChange(e.target.value as Lang)}
-          className="h-11 max-w-[118px] cursor-pointer appearance-none rounded-xl border border-white/20 bg-white/10 pl-3 pr-8 text-[15px] font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="lang-name h-11 max-w-[124px] cursor-pointer appearance-none rounded-xl border border-white/20 bg-white/10 pl-3 pr-8 text-[15px] font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          // a select is sized by measuring every option in its own font: system fonts here, or the page would
+          // download a webfont for all 11 scripts just to measure them
           data-testid="lang-select"
         >
           {LANGS.map((l) => (
-            <option key={l} value={l} className="text-ink-900">
+            <option key={l} value={l} lang={l} className="lang-name text-ink-900">
               {LANG_NAMES[l]}
             </option>
           ))}
         </select>
-        <svg className="pointer-events-none absolute right-2.5 h-4 w-4 text-white/80" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-          <path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <svg className="pointer-events-none absolute right-2.5 h-4 w-4 text-white/80" viewBox="0 0 20 20" fill="none" aria-hidden>
+          <path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </label>
     );
   }
-  // One row, four equal segments: the current language is unmistakable and every option is a big target.
+
   return (
     <div
+      ref={row}
       role="radiogroup"
       aria-label={t(lang, 'lang.label')}
-      className={`grid grid-cols-4 gap-1 rounded-2xl border p-1 ${dark ? 'border-white/15 bg-white/10' : 'border-slate-200 bg-white shadow-sm'}`}
+      className="scroll-x -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 md:flex-wrap md:justify-center md:overflow-visible"
     >
       {LANGS.map((l) => {
         const active = l === lang;
@@ -51,14 +71,14 @@ export function LanguagePicker({ lang, onChange, variant = 'segmented', tone = '
             lang={l}
             onClick={() => onChange(l)}
             data-testid={`lang-${l}`}
-            className={`min-h-[44px] rounded-xl px-1 text-[16px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+            className={`lang-name min-h-[44px] shrink-0 snap-start rounded-full border px-4 text-[16px] font-semibold transition focus-visible:outline-none focus-visible:ring-4 ${
               active
                 ? dark
-                  ? 'bg-white text-ink-900 shadow'
-                  : 'bg-ink-900 text-white shadow'
+                  ? 'border-white bg-white text-ink-900 focus-visible:ring-white/40'
+                  : 'border-ink-900 bg-ink-900 text-white focus-visible:ring-brand-100'
                 : dark
-                  ? 'text-white/90 hover:bg-white/10 hover:text-white'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-ink-900'
+                  ? 'border-white/20 text-white/90 hover:border-white/50 hover:text-white focus-visible:ring-white/40'
+                  : 'border-slate-300 bg-white text-ink-900 hover:border-brand-600 focus-visible:ring-brand-100'
             }`}
           >
             {LANG_NAMES[l]}

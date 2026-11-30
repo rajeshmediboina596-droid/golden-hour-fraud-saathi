@@ -53,7 +53,7 @@ Say or type anything about a cyber-safety problem: *"my phone was stolen and som
 - **One short question at a time** when something important is missing.
 - **Nothing matched?** Triage: it reflects what was said, asks one or two targeted questions and gives steps that are always safe.
 - **Danger first.** Threats or self-harm lead with **112** (and Tele-MANAS 14416). Every reply names the official channels and reminds people to check helpline numbers on official .gov.in sites.
-- **Replies in your language**: Hindi, Telugu, Kannada or English, following the script you write in.
+- **Replies in your language**: Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English, following the script you write in.
 - When the problem involves money, Saathi offers: **"Want me to prepare your complaint?"**
 
 ### 2. Structured 1930 complaint builder (a tool the assistant offers)
@@ -72,7 +72,7 @@ Say or type anything about a cyber-safety problem: *"my phone was stolen and som
    - **Call 1930** (`tel:1930`) and **Open cybercrime.gov.in** buttons
    - an **acknowledgement-number tracker** and follow-up checklist, saved on the device
 
-**Try a sample** runs the complaint flow in Hindi, Telugu, Kannada or English in about 15–30 seconds. A silent recording is in [`docs/demo-walkthrough.webm`](docs/demo-walkthrough.webm).
+**Try a sample** runs the complaint flow in any of the 11 languages in about 15–30 seconds (the `/demo` page has one button per language). A silent recording is in [`docs/demo-walkthrough.webm`](docs/demo-walkthrough.webm).
 
 ### Works offline, installs like an app
 
@@ -92,7 +92,7 @@ After the first visit, a service worker keeps Saathi usable with **no network**.
 | | No key (default) | `SARVAM_API_KEY` set |
 |---|---|---|
 | Badge | **Offline mode · AI key not set** | **AI mode** |
-| Assistant replies | On-device playbooks (BM25 retrieval, 55 playbooks, 4 languages) | Sarvam chat (`sarvam-105b-conversations`), **streamed**, with a cyber-safety system prompt and the conversation history; offline playbooks if it fails |
+| Assistant replies | On-device playbooks (BM25 retrieval, 55 playbooks, 11 languages) | Sarvam chat (`sarvam-105b-conversations`), **streamed**, with a cyber-safety system prompt and the conversation history; offline playbooks if it fails |
 | Speech to text | Browser Web Speech API | Sarvam `saaras:v4` (also works where the browser has no recognizer, e.g. Firefox) |
 | Text to speech | Browser `speechSynthesis` (Telugu / Kannada voices missing on many phones) | Sarvam `bulbul:v3`, natural Hindi / Telugu / Kannada voices on every phone; browser voice as fallback |
 | Translation | Not shown | Sarvam `mayura:v1`: your own words into English for the complaint; complaint and bank letter into your language |
@@ -114,11 +114,11 @@ docker compose up --build # or npm start
 Browser (Preact via React-compat, TypeScript, Tailwind)
  ├─ src/lib/assist/      offline assistant: tokenizer + BM25 (typo / inflection matching), composer,
  │                       danger detection, no-repeat bookkeeping; lazy-loaded after first paint
- ├─ src/data/playbooks/  55 playbooks (multilingual + romanized keywords), shared steps and questions in 4 languages
+ ├─ src/data/playbooks/  55 playbooks (multilingual + romanized keywords), shared steps and questions (4 core languages inline, 7 more in src/locales)
  ├─ src/lib/extract/     deterministic complaint parser (no network)
  │                       normalize → mask secrets → SMS? → UPI → UTR → phone → account → time → bank → fraud type → amount
  ├─ src/lib/flow.ts      complaint state machine: idle → listening → extracting → asking(field) → sms_optional → review → result
- ├─ src/lib/generate/    complaint, 1930 call script (4 languages), bank letter
+ ├─ src/lib/generate/    complaint, 1930 call script (11 languages), bank letter
  ├─ src/lib/speech.ts    Web Speech in/out; Sarvam recorder (/api/stt) and voice (/api/tts) with browser fallback
  ├─ src/lib/translate.ts Sarvam translation client (masked, cached, best-effort)
  └─ localStorage         language, theme, conversation, complaint, ack number, checklist
@@ -144,10 +144,11 @@ Design choices:
 
 ### Design system
 
-- **Type:** Plus Jakarta Sans (headings, buttons, key numbers) and Inter (reading text) for Latin, self-hosted, Latin subset only. Indic text falls through the same stack to Ek Type's [Anek](https://github.com/EkType/Anek) (reading) and [Baloo 2 / Tammudu 2 / Tamma 2](https://github.com/EkType/Baloo2) (headings), each loaded per script by `unicode-range`. Indic text gets extra line height for matras and conjuncts. Balanced headings, `text-wrap: pretty` paragraphs, tabular numbers for amounts and UTRs.
+- **Type:** Manrope (headings, buttons, key numbers) and Inter (reading text) for Latin, self-hosted, Latin subset only. Indic text falls through the same stack to Ek Type's [Anek](https://github.com/EkType/Anek) (reading) and [Baloo 2 / Tammudu 2 / Tamma 2](https://github.com/EkType/Baloo2) (headings), each loaded per script by `unicode-range`. Indic text gets extra line height for matras and conjuncts. Balanced headings, `text-wrap: pretty` paragraphs, tabular numbers for amounts and UTRs.
 - **Light and dark themes:** follows the phone by default; a labelled Phone / Dark / Light choice on the home screen is remembered on the device. Set before first paint (no flash). Contrast is AA in both.
 - **Palette:** charcoal `#18191A` (header, hero, dark theme) and rust `#87482D` (mic, buttons, links; 7:1 on white) on a warm neutral `#F3F2EF` page, with warm stone greys. The hero is the one bold element: charcoal with a rust and amber "golden hour" glow. Green for collected details, amber for attention, bright red only for "Call 1930" and danger.
-- **Responsive layout:** designed at 360 px first, with one full-width charcoal header on every screen size. On phones and tablets the app is a single column, and the first thing on the home screen is a short "Why Saathi?" card (why the first minutes matter, plus the 24 lakh complaints and ₹11,158 crore saved figures), above the mic. On a typical phone (390 × 844) the mic is still on the first screen; on very small phones it is one short scroll away. On desktop (1024 px and wider) it becomes a two-column page: an explainer panel (the problem, the figures, how Saathi helps, the trust note) on the left and the app as a 520 px column on the right, with no phone-shaped frame.
+- **A real website, the same on every device:** one sticky header (logo, page links, sound, text size, language, Call 1930; a menu on phones), the trust strip, then the page. The home page is the tool itself: a hero that states the problem, the voice card with the mic, the golden-hour band, then stats, how it works, what you get, the 11-language wall, safety and FAQ, and a footer with 1930 / 112 / cybercrime.gov.in. Five more pages explain the project: **/problem**, **/why-voice**, **/who-its-for**, **/demo** (one sample per language) and **/demo-video**. Phones get one column, laptops the same sections laid out wider.
+- **11 languages:** Hindi, Telugu, Kannada and English are hand-written. Tamil and Malayalam were drafted with Sarvam AI (`mayura:v1`) and checked automatically (placeholders, numbers, URLs), with known slips fixed. Marathi, Bengali, Gujarati, Punjabi and Odia are AI-assisted drafts. None of the seven has been reviewed by native speakers yet; the site says so. Each loads only when chosen. See `scripts/i18n/README.md`. The content pages are in English for now and say so in the chosen language.
 - **Friendly for older users:** text-size button (100% / 115% / 130%), 44 px+ touch targets, one question at a time, press and focus states on every control, and `prefers-reduced-motion` respected.
 
 ### Project layout
@@ -156,7 +157,8 @@ Design choices:
 src/data/playbooks/ index.ts (55 playbooks), steps.ts, questions.ts
 src/lib/assist/     index.ts (engine), bm25.ts, details.ts, text.ts (reply templates), ai.ts (stream client), state.ts
 src/lib/extract/    amount, utr, upi, phone, bank, time, fraudType, sms, mask, normalize, numbers
-src/lib/            flow.ts, i18n.ts (all UI text in en/hi/te/kn), speech.ts, translate.ts, storage.ts, samples.ts
+src/lib/            flow.ts, i18n.ts (UI text: en/hi/te/kn inline), route.ts (website pages), speech.ts, translate.ts, storage.ts, samples.ts
+src/locales/        ta, ml, mr, bn, gu, pa, or: one lazily loaded file per language (see scripts/i18n/README.md)
 src/lib/generate/   complaint.ts, script.ts, bankLetter.ts
 src/components/     AssistBubble, ComposerDock, MicButton, FieldChecklist, ChatBubble, ResultScreen, ComplaintCard,
                     CallScript, BankLetter, TranslateToggle, ThemeToggle, AckTracker, LanguagePicker,
@@ -174,11 +176,11 @@ docs/               pitch deck (md + pdf), demo video script, screenshots
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | **389 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs, single-problem messages stay single (no unrelated second playbook); replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 55 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths; golden-hour timer, digit-by-digit reading and share text |
+| Unit tests | `npm test` | **435 passing**: 119 assistant utterances in 4 languages with typos, multi-problem and unknown inputs, single-problem messages stay single (no unrelated second playbook); replies differ by problem; no repeated replies, steps or questions; 112 escalation; OTP / card masking; 55 complaint utterances + 12 SMS formats field by field; Sarvam STT / TTS / translate / streaming chat with mocked API; "key not set" paths; golden-hour timer, digit-by-digit reading and share text; all 11 languages: every UI string present with its placeholders, steps and questions in the right script, each sample story parsed, the 1930 script, time labels, script detection, native digits and number words |
 | Coverage | `npm run coverage` | 98.0% lines |
-| E2E (Chromium) | `npm run e2e` | **89 passing**: 6 different problems + unknown input in the assistant, AI-mode streaming and fallback, money → complaint hand-off, 112 escalation, Telugu replies, chat survives reload, theme choice, Hindi / Telugu / Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists, offline after first visit, mic denied, 360 / 768 / 1280 px, every language at 360 px and 1.5x text, "Why Saathi?" card above the mic on phones, golden-hour timer, send to family (share sheet and WhatsApp fallback), call coach (keyboard, focus, 360 px fit) |
+| E2E (Chromium) | `npm run e2e` | **114 passing**: 6 different problems + unknown input in the assistant, AI-mode streaming and fallback, money → complaint hand-off, 112 escalation, Telugu replies, chat survives reload, theme choice, Hindi / Telugu / Kannada samples, voice flow, typing, skip, correction, copy, `tel:1930`, ack persists, offline after first visit, mic denied, 360 / 768 / 1280 px, every language at 360 px and 1.5x text, "Why Saathi?" card above the mic on phones, golden-hour timer, send to family (share sheet and WhatsApp fallback), call coach (keyboard, focus, 360 px fit), the website pages (each page loads with its sections, nav without reload, phone menu, demo samples in 11 languages, demo video served, unknown paths go home), every one of the 11 languages at 360 px and 1.5x text with the problem headline above the mic |
 | Types + lint | `npm run typecheck && npm run lint` | clean |
-| Lighthouse (mobile) | `npx lighthouse` against `npm start` | 29 Nov, Lighthouse 13.6, 3 runs with the default mobile settings (simulated slow 4G, 4x CPU slowdown): Performance 91, 98, 96 (median 96; first paint and LCP 0.6 s, total blocking time 170–370 ms), Accessibility 100 and colour contrast passing in light and dark, Best practices 100, SEO 100 |
+| Lighthouse (mobile) | `npx lighthouse` against `npm start` | 30 Nov, Lighthouse 13.6, default mobile settings, after the website redesign and 11 languages: Accessibility 100, Best practices 100, SEO 100; Performance 66–78 over 3 runs (first paint and LCP 1.4 s, CLS 0; the gap is main-thread layout of the longer page, total blocking time 0.9–4.2 s). The previous single-screen version scored 91–98. |
 | No keys | `npm ci && npm run build && npm start` on a clean clone, no env vars | starts; `/api/health` ok; assistant, complaint and all `/api/*` "key not set" answers verified |
 
 Test hooks: `?demo=1` exposes `window.__saathi.ask(text)` (assistant) and `window.__saathi.feed(text)` (complaint builder) and opens the typing box; `?tool=complaint` opens the complaint builder; `?sample=hi|te|kn|en` runs a sample on load; `?fast=1` speeds things up; `?mute=1` turns off speech; `?nomic=1` simulates a browser without speech recognition.

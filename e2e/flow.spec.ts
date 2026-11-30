@@ -317,11 +317,14 @@ test('browser without speech recognition shows the typing box straight away', as
 
 test('language switch is instant and persisted', async ({ page }) => {
   await page.goto('/?tool=complaint');
+  // the voice card's title; the page headline (h1) states the problem
+  const card = page.getByTestId('hero').locator('h2');
   await page.getByTestId('lang-te').click();
-  await expect(page.locator('h1')).toHaveText('ఏం జరిగిందో చెప్పండి');
+  await expect(card).toHaveText('ఏం జరిగిందో చెప్పండి');
+  await expect(page.locator('h1')).toHaveText('మోసంలో డబ్బు పోయిందా? గోల్డెన్ అవర్‌లో ఫిర్యాదు చేయండి.');
   await expect(page.locator('html')).toHaveAttribute('lang', 'te');
   await page.reload();
-  await expect(page.locator('h1')).toHaveText('ఏం జరిగిందో చెప్పండి');
+  await expect(card).toHaveText('ఏం జరిగిందో చెప్పండి');
   await page.getByTestId('lang-kn').click();
-  await expect(page.locator('h1')).toHaveText('ಏನಾಯಿತು ಎಂದು ಹೇಳಿ');
+  await expect(card).toHaveText('ಏನಾಯಿತು ಎಂದು ಹೇಳಿ');
 });

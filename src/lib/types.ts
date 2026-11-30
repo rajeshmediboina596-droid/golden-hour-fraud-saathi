@@ -1,12 +1,49 @@
-export type Lang = 'en' | 'hi' | 'te' | 'kn';
+/**
+ * The 10 Indian languages that both Chrome speech and Sarvam support, plus English.
+ * The four "core" languages have hand-written text inline; the other seven are loaded on
+ * demand from src/locales/<code>.ts (machine-drafted with Sarvam, then checked) and fall
+ * back to English for anything missing.
+ */
+export type CoreLang = 'en' | 'hi' | 'te' | 'kn';
+export type ExtraLang = 'ta' | 'ml' | 'mr' | 'bn' | 'gu' | 'pa' | 'or';
+export type Lang = CoreLang | ExtraLang;
 
-export const LANGS: Lang[] = ['hi', 'te', 'kn', 'en'];
+export const CORE_LANGS: CoreLang[] = ['en', 'hi', 'te', 'kn'];
+export const EXTRA_LANGS: ExtraLang[] = ['ta', 'ml', 'mr', 'bn', 'gu', 'pa', 'or'];
+export const isCoreLang = (l: Lang): l is CoreLang => (CORE_LANGS as Lang[]).includes(l);
+
+/** Display order: Hindi first (most speakers), then the south and the east and west, English last. */
+export const LANGS: Lang[] = ['hi', 'te', 'kn', 'ta', 'ml', 'mr', 'bn', 'gu', 'pa', 'or', 'en'];
+
+export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as string[]).includes(v);
 
 export const SPEECH_LOCALE: Record<Lang, string> = {
   en: 'en-IN',
   hi: 'hi-IN',
   te: 'te-IN',
   kn: 'kn-IN',
+  ta: 'ta-IN',
+  ml: 'ml-IN',
+  mr: 'mr-IN',
+  bn: 'bn-IN',
+  gu: 'gu-IN',
+  pa: 'pa-IN',
+  or: 'or-IN',
+};
+
+/** English names, used in the complaint ("translated from Tamil") and the AI prompt. */
+export const LANG_EN: Record<Lang, string> = {
+  en: 'English',
+  hi: 'Hindi',
+  te: 'Telugu',
+  kn: 'Kannada',
+  ta: 'Tamil',
+  ml: 'Malayalam',
+  mr: 'Marathi',
+  bn: 'Bengali',
+  gu: 'Gujarati',
+  pa: 'Punjabi',
+  or: 'Odia',
 };
 
 export type FraudType =

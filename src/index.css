@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* Emphasis uses the display family: Plus Jakarta Sans for Latin, Baloo for Indic
+  /* Emphasis uses the display family: Manrope for Latin, Baloo / Anek for Indic
      (Anek ships one regular weight here, so bold Indic text must not be a faux-bold Anek) */
   .font-semibold,
   .font-bold {
@@ -35,6 +35,11 @@
     /* keyboard focus never lands under the sticky header or the sticky bottom bar / dock (WCAG 2.4.11) */
     scroll-padding-top: 88px;
     scroll-padding-bottom: 120px;
+  }
+  /* Tamil / Malayalam words can be longer than a 360px column at large text: let them break
+     instead of widening the page (only kicks in when a single word would overflow) */
+  :where(h1, h2, h3, h4, p, li, dt, dd, summary, blockquote, figcaption, label) {
+    overflow-wrap: anywhere;
   }
   body {
     @apply bg-[#F3F2EF] font-sans text-slate-700 antialiased;
@@ -176,4 +181,19 @@ html:not([lang='en']) [data-l='en'] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Language names (the chips and the language wall) show all 11 scripts at once. Set them in the
+ * device's own fonts so the page doesn't download a webfont for every script and re-lay-out the
+ * whole page as each arrives; the chosen language's text still uses Anek / Baloo.
+ */
+.lang-name {
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', 'Noto Sans', Roboto, sans-serif;
+}
+
+/* Below-the-fold sections are laid out only when they come near the screen (big win on slow phones). */
+.defer-render {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }

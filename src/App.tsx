@@ -2,17 +2,19 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, us
 import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, BackIcon, BankIcon, ClockIcon, HashIcon, MuteIcon, PhoneIcon, RestartIcon, RupeeIcon, ShieldIcon, SparkIcon, SpeakerIcon } from './components/Icons';
-import { HowItWorks } from './components/HowItWorks';
-import { TextSizeToggle } from './components/TextSizeToggle';
-import { ThemeToggle } from './components/ThemeToggle';
+import { AlertIcon, BackIcon, PhoneIcon, RestartIcon, SparkIcon, SpeakerIcon } from './components/Icons';
 import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
 import { ProgressStrip } from './components/ProgressStrip';
 import { SampleButton } from './components/SampleButton';
-import { ProblemCard, SidePanel } from './components/SidePanel';
+import { Hero } from './components/site/Hero';
+import { FaqSection, FeaturesSection, HowSection, LanguagesSection, SafetySection, StatsBand } from './components/site/Sections';
+import { SiteFooter } from './components/site/SiteFooter';
+import { SiteHeader } from './components/site/SiteHeader';
+import { ContentPage } from './components/site/Pages';
+import { useRoute } from './lib/route';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
 import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
@@ -21,7 +23,8 @@ import { initialAssist, storyForComplaint, type AssistState } from './lib/assist
 import { buildAssistRequest, streamAssist } from './lib/assist/ai';
 import { initialState, reducer, type FlowState } from './lib/flow';
 import { t } from './lib/i18n';
-import { SAMPLES } from './lib/samples';
+import { getSample } from './lib/samples';
+import { loadLocale } from './locales';
 import { isRecognitionSupported, isRecorderSupported, listen, listenServer, setServerVoice, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
 import * as storage from './lib/storage';
 import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type Lang } from './lib/types';
@@ -57,6 +60,7 @@ function initMode(): storage.Mode {
 type AssistPhase = 'idle' | 'listening' | 'thinking';
 
 export default function App() {
+  const route = useRoute();
   const [lang, setLangState] = useState<Lang>(() => (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE) ? AUTO_SAMPLE : storage.loadLang('hi')));
   const [sound, setSound] = useState(() => storage.loadSound() && !MUTE);
   const [scale, setScale] = useState(storage.loadScale);
@@ -137,9 +141,10 @@ export default function App() {
   const aiRef = useRef({ on: aiOn, available: aiAvailable });
   aiRef.current = { on: aiOn, available: aiAvailable };
 
+  // the seven extra languages load their text on demand; switch once it is there
   const setLang = (l: Lang) => {
-    setLangState(l);
     storage.saveLang(l);
+    void loadLocale(l).then(() => setLangState(l));
   };
 
   // <html lang> follows the UI language for screen readers and font selection
@@ -399,7 +404,8 @@ export default function App() {
     async (l: Lang) => {
       const token = ++demoToken.current;
       const alive = () => demoToken.current === token;
-      const sample = SAMPLES[l];
+      await loadLocale(l);
+      const sample = getSample(l);
       setModeState('complaint');
       storage.saveMode('complaint');
       listenRef.current?.abort();
@@ -531,61 +537,55 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell flex min-h-screen flex-col bg-[#F3F2EF] lg:bg-[radial-gradient(circle_at_100%_0%,rgba(135,72,45,0.10),transparent_40%),#EEEDE9]">
-        {/* one full-width header on every screen size; below it a single column on phones, two columns on desktop */}
-        <header className="sticky top-0 z-30 bg-gradient-to-r from-ink-900 to-ink-800 text-white shadow-md">
-          <div className="mx-auto flex w-full max-w-[480px] items-center gap-1 px-4 py-3 min-[390px]:gap-2 md:max-w-[560px] lg:max-w-6xl lg:px-8">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner min-[390px]:h-10 min-[390px]:w-10" aria-hidden>
-            <ShieldIcon size={24} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[20px] font-semibold leading-none min-[390px]:text-[22px]">Saathi</p>
-            <p className="mt-0.5 hidden text-[13px] leading-tight text-brand-100 min-[430px]:block">{t(lang, 'app.tagline')}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !sound;
-              setSound(next);
-              storage.saveSound(next);
-              if (!next) stopSpeaking();
-            }}
-            aria-pressed={sound}
-            aria-label={sound ? t(lang, 'sound.on') : t(lang, 'sound.off')}
-            title={sound ? t(lang, 'sound.on') : t(lang, 'sound.off')}
-            className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            data-testid="sound-toggle"
-          >
-            {sound ? <SpeakerIcon size={22} /> : <MuteIcon size={22} />}
-          </button>
-          <TextSizeToggle
-            lang={lang}
-            scale={scale}
-            onChange={(v) => {
-              setScale(v);
-              storage.saveScale(v);
-            }}
-          />
-          <LanguagePicker lang={lang} onChange={setLang} variant="compact" />
-          </div>
-          {showStrip && (
-            <div className="mx-auto w-full max-w-[480px] md:max-w-[560px] lg:max-w-6xl lg:px-4">
-            <ProgressStrip
-              lang={lang}
-              fields={flow.fields}
-              skipped={flow.skipped}
-              asking={flow.asking}
-              onOpen={() => checklistRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })}
-            />
+    <div className="app-shell flex min-h-screen flex-col bg-[#F3F2EF]">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-xl bg-white px-4 py-3 font-semibold text-ink-900 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:ring-4 focus:ring-brand-100"
+      >
+        {t(lang, 'nav.skip')}
+      </a>
+      <SiteHeader
+        lang={lang}
+        onLang={setLang}
+        sound={sound}
+        onSound={() => {
+          const next = !sound;
+          setSound(next);
+          storage.saveSound(next);
+          if (!next) stopSpeaking();
+        }}
+        scale={scale}
+        onScale={(v) => {
+          setScale(v);
+          storage.saveScale(v);
+        }}
+        nav
+        route={route}
+        strip={
+          showStrip && route === '/' ? (
+            <div className="mx-auto w-full max-w-[720px]">
+              <ProgressStrip
+                lang={lang}
+                fields={flow.fields}
+                skipped={flow.skipped}
+                asking={flow.asking}
+                onOpen={() => checklistRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })}
+              />
             </div>
-          )}
-        </header>
-      <div className="mx-auto flex w-full max-w-[480px] flex-1 md:max-w-[560px] lg:max-w-6xl lg:gap-12 lg:px-8">
-      <SidePanel lang={lang} />
-      <div className="app-frame relative flex min-w-0 flex-1 flex-col lg:w-[520px] lg:flex-none lg:pt-6">
-        {/* everything below the header grows with the text-size control */}
-        <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
+          ) : undefined
+        }
+      />
+      {/* everything below the header grows with the text-size control */}
+      <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} scale={scale} />
+        {/* the home page is a full-width website; the chat, complaint and result screens are one readable column */}
+        {route !== '/' ? (
+          // the website's content pages: the problem, why voice, who it's for, demo, demo video
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+            <ContentPage route={route} lang={lang} />
+          </main>
+        ) : (
+        <div className={isHome ? 'flex flex-1 flex-col' : 'mx-auto flex w-full max-w-[720px] flex-1 flex-col'}>
         {!online && (
           <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-ink-900">
             <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
@@ -620,7 +620,7 @@ export default function App() {
           {inAssist ? (lastReply && assistPhase === 'idle' ? lastReply.text : '') : lastAssistant ? messageText(lastAssistant, lang) : ''}
         </div>
 
-        <main className="flex flex-1 flex-col px-4 py-4">
+        <main id="main" tabIndex={-1} className={isHome ? 'flex flex-1 flex-col focus:outline-none' : 'flex flex-1 flex-col px-4 py-4 focus:outline-none'}>
           {inAssist && !assistHome ? (
             <div className="flex flex-1 flex-col gap-4" data-testid="assist-chat">
               <div className="-mb-2 flex justify-end">
@@ -673,86 +673,57 @@ export default function App() {
             />
             </Suspense>
           ) : isHome ? (
-            <div className="flex flex-1 flex-col gap-5" data-testid="home">
-              {/* phones and tablets: say why Saathi exists before anything else (desktop shows this in the side panel) */}
-              <ProblemCard lang={lang} scale={scale} />
-              {/* the hero (title, big mic) is already large: it stays at 1x when the text-size control is raised, so the mic stays on the first screen */}
-              <section
-                className="relative overflow-hidden rounded-[28px] bg-ink-900 px-4 pb-5 pt-5 text-center text-white shadow-[0_24px_48px_-20px_rgba(24,25,26,0.55)]"
-                style={scale !== 1 ? { zoom: 1 / scale } : undefined}
-              >
-                {/* "golden hour" sun glow + a cool glow below (gradients, not blur filters: cheap to paint on slow phones) */}
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(232,150,80,0.42)_0%,rgba(135,72,45,0.30)_28%,transparent_58%),radial-gradient(circle_at_0%_100%,rgba(135,72,45,0.28),transparent_50%)]"
-                  aria-hidden
-                />
-                <div
-                  className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]"
-                  aria-hidden
-                />
-                <div className="relative">
-                  <h1 className="text-balance text-[30px] leading-[1.1] text-white min-[400px]:text-[34px]">{t(lang, 'home.title')}</h1>
-                  {/* phones and tablets: the "Why Saathi?" card above already explains this, and the mic must stay on the first screen */}
-                  <p className="mx-auto mt-2 hidden max-w-[32ch] text-balance text-[17px] leading-snug text-stone-300 lg:block">{t(lang, inAssist ? 'assist.subtitle' : 'home.subtitle')}</p>
-                  <p className="mt-3 inline-flex items-center gap-2 text-[15px] font-semibold text-amber-200" data-testid="golden-hour">
-                    <span className="relative flex h-2 w-2" aria-hidden>
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
-                    </span>
-                    {t(lang, 'home.badge')}
+            <div className="flex flex-1 flex-col" data-testid="home">
+              <Hero
+                lang={lang}
+                scale={scale}
+                tool={
+                  <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-4 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)] sm:p-6">
+                    <h2 className="font-display text-[24px] font-bold leading-tight tracking-[-0.01em] text-white sm:text-[26px]">{t(lang, 'home.title')}</h2>
+                    <div className="mt-3">
+                      <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
+                    </div>
+                    <div className="relative mt-4">{dock}</div>
+                    {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
+                    <div className="mt-5">
+                      <TrustChips lang={lang} tone="dark" />
+                    </div>
+                    <div className="mt-3">
+                      <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
+                    </div>
+                  </div>
+                }
+                actions={
+                  <div className="grid grid-cols-2 gap-3">
+                    <SampleButton lang={lang} running={demo !== null} onClick={() => void runSample(lang)} onStop={stopSample} />
+                    <a
+                      href="tel:1930"
+                      data-testid="home-call-1930"
+                      className="flex min-h-[96px] flex-col justify-between rounded-3xl bg-gradient-to-br from-danger-600 to-danger-700 p-4 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40"
+                    >
+                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
+                        <PhoneIcon size={20} />
+                      </span>
+                      <span className="text-left font-display text-[18px] font-bold leading-tight">{t(lang, 'home.callNow')}</span>
+                    </a>
+                  </div>
+                }
+              />
+              <StatsBand lang={lang} />
+              <HowSection lang={lang} />
+              <FeaturesSection lang={lang} />
+              <LanguagesSection lang={lang} onLang={setLang} />
+              <SafetySection lang={lang}>
+                <div className="space-y-4">
+                  <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
+                    <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
+                    {t(lang, 'home.urgent')}
                   </p>
-                  <div className="mt-4">
-                    <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
-                  </div>
-                  <div className="relative mt-5">
-                    {!inAssist && flow.phase === 'idle' && <OrbitChips lang={lang} />}
-                    {dock}
-                  </div>
-                  {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
-                  <div className="mt-5">
-                    <TrustChips lang={lang} tone="dark" />
-                  </div>
-                  <div className="mt-3">
-                    <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
-                  </div>
+                  <AiStatus lang={lang} available={aiAvailable} sarvam={ttsAvailable} on={aiOn} setOn={setAiOn} />
                 </div>
-              </section>
-
-              <div className="grid grid-cols-2 gap-3">
-                <SampleButton lang={lang} running={demo !== null} onClick={() => void runSample(lang)} onStop={stopSample} />
-                <a
-                  href="tel:1930"
-                  data-testid="home-call-1930"
-                  className="flex min-h-[96px] flex-col justify-between rounded-3xl bg-gradient-to-br from-danger-600 to-danger-700 p-4 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
-                    <PhoneIcon size={20} />
-                  </span>
-                  <span className="text-left font-display text-[18px] font-semibold leading-tight">{t(lang, 'home.callNow')}</span>
-                </a>
-              </div>
-
-              <figure className="relative rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4 pl-12 shadow-sm">
-                <span className="absolute left-4 top-3 font-display text-[44px] leading-none text-brand-500/40" aria-hidden>
-                  &ldquo;
-                </span>
-                <figcaption className="font-display text-[14px] font-semibold text-brand-700">{t(lang, 'home.tryHint')}</figcaption>
-                <blockquote className="mt-0.5 text-[17px] leading-snug text-ink-900">{t(lang, 'home.example').replace(/[\u201C\u201D]/g, '')}</blockquote>
-              </figure>
-
-              {/* desktop: the side panel already explains the steps */}
-              <div className="lg:hidden">
-                <HowItWorks lang={lang} />
-              </div>
-
-              <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
-                <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
-                {t(lang, 'home.urgent')}
-              </p>
-
-              <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
-              <AiStatus lang={lang} available={aiAvailable} sarvam={ttsAvailable} on={aiOn} setOn={setAiOn} />
-              <ThemeToggle lang={lang} />
+                <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
+              </SafetySection>
+              <FaqSection lang={lang} />
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">
@@ -792,32 +763,9 @@ export default function App() {
           )}
         </main>
         </div>
+        )}
+        <SiteFooter lang={lang} />
       </div>
-      </div>
-    </div>
-  );
-}
-
-/** Decorative chips around the mic: the details Saathi will pick out of what you say. */
-function OrbitChips({ lang }: { lang: Lang }) {
-  const chips: Array<[string, typeof RupeeIcon, string, string]> = [
-    [t(lang, 'fields.amount'), RupeeIcon, 'left-0 top-1 -rotate-6 text-ok-700', '0s'],
-    [t(lang, 'fields.bank'), BankIcon, 'right-0 top-4 rotate-6 text-brand-700', '0.6s'],
-    ['UTR', HashIcon, 'left-1 top-[104px] rotate-3 text-warn-700', '1.2s'],
-    [t(lang, 'fields.time'), ClockIcon, 'right-1 top-[110px] -rotate-3 text-danger-700', '1.8s'],
-  ];
-  return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 h-40 max-[369px]:hidden" aria-hidden>
-      {chips.map(([label, Icon, pos, delay]) => (
-        <span
-          key={label}
-          className={`absolute inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white/95 px-2.5 py-1 font-display text-[13px] font-semibold shadow-md motion-safe:animate-float ${pos}`}
-          style={{ animationDelay: delay }}
-        >
-          <Icon size={14} />
-          <span className="text-ink-900">{label}</span>
-        </span>
-      ))}
     </div>
   );
 }

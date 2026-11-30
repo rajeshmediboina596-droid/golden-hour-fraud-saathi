@@ -1,4 +1,5 @@
-import type { AskField, Lang } from './types';
+import { getLocale } from '../locales';
+import { isCoreLang, type AskField, type CoreLang, type Lang } from './types';
 
 /** Demo stories for "Try a sample". Each fills the whole flow in about 30 seconds. */
 export interface Sample {
@@ -15,7 +16,13 @@ const SMS_HDFC =
 const SMS_CANARA =
   'An amount of INR 25,000.00 has been DEBITED to your account XXX3390 on 27/11/2026 towards UPI/633177665544. Total Avail.bal INR 1,250.00. - Canara Bank';
 
-export const SAMPLES: Record<Lang, Sample> = {
+/** English source of the sample story translated into the seven extra languages. */
+export const SAMPLE_EN = {
+  story: 'Someone called just now saying he was from SBI. I shared the OTP and ₹24,999 was debited from my account.',
+  fraudsterId: 'The number was 98765 43210',
+};
+
+export const SAMPLES: Record<CoreLang, Sample> = {
   hi: {
     lang: 'hi',
     story: 'Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.',
@@ -41,3 +48,11 @@ export const SAMPLES: Record<Lang, Sample> = {
     sms: SMS_SBI,
   },
 };
+
+/** The sample for any language: written for the core four, translated for the rest (English until loaded). */
+export function getSample(lang: Lang): Sample {
+  if (isCoreLang(lang)) return SAMPLES[lang];
+  const loc = getLocale(lang)?.sample;
+  if (!loc) return { ...SAMPLES.en, lang };
+  return { lang, story: loc.story, answers: { fraudsterId: loc.fraudsterId }, sms: SMS_SBI };
+}

@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/(problem|why-voice|who-its-for|demo|demo-video)", "destination": "/index.html" }]
+}

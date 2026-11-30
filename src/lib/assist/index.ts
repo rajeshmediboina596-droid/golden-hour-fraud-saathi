@@ -11,24 +11,39 @@ import { PLAYBOOKS, PLAYBOOK_BY_ID, type ChannelId, type Playbook } from '../../
 import { questionSkipIf, questionText, type QuestionId } from '../../data/playbooks/questions';
 import { stepPhase, stepText, type StepId } from '../../data/playbooks/steps';
 import { maskSensitive } from '../extract';
-import type { Lang } from '../types';
+import { getLocale, loadedLocales, onLocaleLoaded } from '../../locales';
+import { isCoreLang, type Lang } from '../types';
 import { Bm25, tokenize, type Hit } from './bm25';
 import { detailChips, has, mergeDetails, readDetails, type Details } from './details';
-import { OPENERS, T, channelLabel, fill } from './text';
+import { OPENERS, channelLabel, fill, opener, tx } from './text';
 
 export type { AssistMessage, AssistReply, AssistState } from './state';
 export { initialAssist, storyForComplaint } from './state';
 import type { AssistReply, AssistState } from './state';
 
 let index: Bm25 | undefined;
-const bm25 = (): Bm25 => (index ??= new Bm25(PLAYBOOKS.map((p) => ({ id: p.id, kw: [...p.kw, ...p.title] }))));
+// playbook titles in every loaded extra language are searchable too; rebuilt when one loads
+onLocaleLoaded(() => {
+  index = undefined;
+});
+const localTitles = (p: Playbook): string[] => loadedLocales().map(([, l]) => l.titles[p.id]).filter((x): x is string => Boolean(x));
+const bm25 = (): Bm25 => (index ??= new Bm25(PLAYBOOKS.map((p) => ({ id: p.id, kw: [...p.kw, ...p.title, ...localTitles(p)] }))));
 
 /** Minimum BM25 score for a playbook to count as a match. */
 export const MIN_SCORE = 2.2;
 
-/** Script tells us the language when the person writes in Devanagari / Telugu / Kannada. */
-export function scriptLang(text: string): Lang | undefined {
-  if (/[ऀ-ॿ]/.test(text)) return 'hi';
+/**
+ * Script tells us the language when the person writes in an Indian script.
+ * Devanagari is Hindi or Marathi: Marathi when that is the chosen language.
+ */
+export function scriptLang(text: string, uiLang?: Lang): Lang | undefined {
+  if (/[ऀ-ॿ]/.test(text)) return uiLang === 'mr' ? 'mr' : 'hi';
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+  if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
+  if (/[\u0980-\u09FF]/.test(text)) return 'bn';
+  if (/[\u0A80-\u0AFF]/.test(text)) return 'gu';
+  if (/[\u0A00-\u0A7F]/.test(text)) return 'pa';
+  if (/[\u0B00-\u0B7F]/.test(text)) return 'or';
   if (/[ఀ-౿]/.test(text)) return 'te';
   if (/[ಀ-೿]/.test(text)) return 'kn';
   return undefined;
@@ -90,7 +105,8 @@ function quote(text: string): string {
   return t.length > 90 ? `${t.slice(0, 87).trimEnd()}…` : t;
 }
 
-const title = (p: Playbook, lang: Lang): string => p.title[{ en: 0, hi: 1, te: 2, kn: 3 }[lang]];
+const title = (p: Playbook, lang: Lang): string =>
+  isCoreLang(lang) ? p.title[{ en: 0, hi: 1, te: 2, kn: 3 }[lang]] : (getLocale(lang)?.titles[p.id] ?? p.title[0]);
 
 /** Next unseen steps across the playbooks: protect first, then report, recover, prevent. */
 function nextSteps(pbs: Playbook[], given: Set<StepId>, max: number, force: StepId[] = []): StepId[] {
@@ -139,7 +155,7 @@ function channelsFor(pbs: Playbook[], danger: boolean, lang: Lang): string {
   if (danger) ids.push('112');
   for (const p of pbs) for (const c of p.channels) if (!ids.includes(c)) ids.push(c);
   if (!ids.length) ids.push('1930', 'portal');
-  return fill(T.channels[lang], { c: ids.slice(0, 4).map((c) => channelLabel(c, lang)).join(', ') });
+  return fill(tx('channels', lang), { c: ids.slice(0, 4).map((c) => channelLabel(c, lang)).join(', ') });
 }
 
 /**
@@ -148,7 +164,7 @@ function channelsFor(pbs: Playbook[], danger: boolean, lang: Lang): string {
  */
 export function respond(state: AssistState, userText: string, uiLang: Lang, now: Date = new Date()): AssistState {
   const { text: safe, count: maskedNow } = maskSensitive(userText.trim());
-  const lang = scriptLang(safe) ?? uiLang;
+  const lang = scriptLang(safe, uiLang) ?? uiLang;
   const turnDetails = readDetails(userText, now);
   const details = mergeDetails(state.details, turnDetails);
   const cls = classify(safe);
@@ -156,13 +172,13 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   const asked = new Set(state.asked);
 
   const intro: string[] = [];
-  const opener = OPENERS[(state.turn + (state.sent.length % 2)) % OPENERS.length][lang];
-  if (cls.selfHarm) intro.push(T.selfHarm[lang]);
-  else if (cls.danger) intro.push(T.danger[lang]);
-  intro.push(opener, fill(T.youSaid[lang], { q: quote(safe) }));
+  const openLine = opener((state.turn + (state.sent.length % 2)) % OPENERS.length, lang);
+  if (cls.selfHarm) intro.push(tx('selfHarm', lang));
+  else if (cls.danger) intro.push(tx('danger', lang));
+  intro.push(openLine, fill(tx('youSaid', lang), { q: quote(safe) }));
   const chips = detailChips({ ...turnDetails, masked: 0 }, lang);
-  if (chips.length) intro.push(fill(T.noted[lang], { d: chips.join(', ') }));
-  if (maskedNow > 0 || turnDetails.masked > 0) intro.push(T.masked[lang]);
+  if (chips.length) intro.push(fill(tx('noted', lang), { d: chips.join(', ') }));
+  if (maskedNow > 0 || turnDetails.masked > 0) intro.push(tx('masked', lang));
 
   let current: Playbook[];
   let active = state.active;
@@ -181,10 +197,10 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
     const multi = current.length > 1;
     intro.push(
       multi
-        ? fill(T.many[lang], { n: current.length, t: current.map((p) => title(p, lang)).join(', ') })
+        ? fill(tx('many', lang), { n: current.length, t: current.map((p) => title(p, lang)).join(', ') })
         : fresh.length
-          ? fill(T.one[lang], { t: title(current[0], lang) })
-          : fill(T.next[lang], { t: title(current[0], lang) }),
+          ? fill(tx('one', lang), { t: title(current[0], lang) })
+          : fill(tx('next', lang), { t: title(current[0], lang) }),
     );
     steps = nextSteps(current, given, multi ? 5 : 4, force);
     question = nextQuestion(current, asked, details);
@@ -193,15 +209,15 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
     current = state.active.slice(0, 2).map((id) => PLAYBOOK_BY_ID.get(id)!);
     steps = nextSteps(current, given, 3, force);
     question = nextQuestion(current, asked, details);
-    intro.push(steps.length ? fill(T.next[lang], { t: title(current[0], lang) }) : fill(T.allGiven[lang], { t: title(current[0], lang) }));
+    intro.push(steps.length ? fill(tx('next', lang), { t: title(current[0], lang) }) : fill(tx('allGiven', lang), { t: title(current[0], lang) }));
   } else {
     // nothing matched and nothing in play: reflect, ask targeted questions, give safe steps
     current = [];
     const round = state.triage % TRIAGE_Q.length;
     triage = state.triage + 1;
-    intro.push(T.triage[lang]);
+    intro.push(tx('triage', lang));
     steps = [...force, ...TRIAGE_STEPS[round].filter((s) => !given.has(s))].slice(0, 4);
-    if (steps.length) intro.push(T.triageSafe[lang]);
+    if (steps.length) intro.push(tx('triageSafe', lang));
     question = TRIAGE_Q[round].find((q) => !asked.has(q) && !questionSkipIf(q).some((k) => has(details, k)));
   }
 
@@ -211,17 +227,17 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   const offerComplaint = financial && !state.offered;
 
   const stepLines = steps.map((s) => stepText(s, lang));
-  const qText = [question && questionText(question, lang), extraQ && `${T.alsoAsk[lang]} ${questionText(extraQ, lang)}`].filter(Boolean).join(' ') || undefined;
+  const qText = [question && questionText(question, lang), extraQ && `${tx('alsoAsk', lang)} ${questionText(extraQ, lang)}`].filter(Boolean).join(' ') || undefined;
   const channels = channelsFor(current, cls.danger || cls.selfHarm, lang);
-  const note = T.verify[lang];
-  const outro = offerComplaint ? [T.offer[lang]] : [];
+  const note = tx('verify', lang);
+  const outro = offerComplaint ? [tx('offer', lang)] : [];
 
   const build = (lines: string[]): string => [...lines, ...stepLines.map((s, i) => `${i + 1}. ${s}`), qText, ...outro, channels, note].filter(Boolean).join('\n');
   let introLines = intro;
   let text = build(introLines);
   // never the same reply twice: rotate the opener, then say we're going over it again
   for (let i = 1; state.sent.includes(text) && i <= OPENERS.length + 1; i++) {
-    introLines = i <= OPENERS.length ? intro.map((l) => (l === opener ? OPENERS[(state.turn + i) % OPENERS.length][lang] : l)) : [T.again[lang], ...intro];
+    introLines = i <= OPENERS.length ? intro.map((l) => (l === openLine ? opener((state.turn + i) % OPENERS.length, lang) : l)) : [tx('again', lang), ...intro];
     text = build(introLines);
   }
 
@@ -260,14 +276,14 @@ export function recordAiTurn(state: AssistState, userText: string, aiText: strin
   const details = mergeDetails(state.details, readDetails(userText));
   const financial = state.financial || cls.playbooks.some((p) => p.financial) || Boolean(details.fields.amount);
   const offerComplaint = financial && !state.offered;
-  const lang = scriptLang(safe) ?? uiLang;
+  const lang = scriptLang(safe, uiLang) ?? uiLang;
   const clean = maskSensitive(aiText).text.trim();
   const reply: AssistReply = {
     text: clean,
     intro: [clean],
     steps: [],
     channels: '',
-    note: T.verify[lang],
+    note: tx('verify', lang),
     offerComplaint,
     playbooks: cls.playbooks.map((p) => p.id),
     danger: cls.danger || cls.selfHarm,

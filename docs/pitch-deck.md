@@ -43,7 +43,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 | Dependency | Cost today | If it changes or stops |
 |---|---|---|
-| **Offline assistant + complaint parser** (our code: 55 playbooks, BM25 retrieval, rule-based extraction in 4 languages) | Free, runs on the phone, works offline | No external dependency. This is the core and it always works, even with no key and no network. |
+| **Offline assistant + complaint parser** (our code: 55 playbooks, BM25 retrieval, rule-based extraction; UI, advice and call script in 11 languages) | Free, runs on the phone, works offline | No external dependency. This is the core and it always works, even with no key and no network. |
 | **Sarvam AI** (optional, `SARVAM_API_KEY` on our server): speech-to-text `saaras:v4`, text-to-speech `bulbul:v3`, translation `mayura:v1`, chat `sarvam-105b-conversations` (streamed) | Pay per use; **off without a key** | The app shows **"Offline mode · AI key not set"** and falls back automatically: browser speech recognition, browser voice, offline playbooks, rule-based parser. No feature is lost; replies are less conversational and some phones lack Telugu / Kannada voices. Any failure mid-conversation also falls back. |
 | Browser speech recognition and synthesis (Chrome / Android) | Free, no key | Used when there is no Sarvam key. Typing always works. Can swap to **Bhashini** or on-device speech models. |
 | Claude (optional alternative LLM) | Pay per use | Used only if Sarvam is not configured; same fallbacks. |
@@ -91,15 +91,15 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 - **Under 3 minutes** from "I was cheated" to a complete complaint and call script (the sample flow finishes in about 30 seconds).
 - **90%+ of 1930 calls** with amount, time, bank, UTR and fraudster ID on the first try.
 - **Faster reporting means more money frozen.** The 1930 system already shows that speed saves crores; Saathi removes the "I can't find the details" delay.
-- **Inclusion**: the same help in Hindi, Telugu, Kannada and English, by voice, for people who cannot use an English form.
+- **Inclusion**: the same help in Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English, by voice, for people who cannot use an English form.
 
 ![Result screen: complaint, 1930 script, bank letter](screenshots/05-result-top.png)
 
 ### Built and tested
 
-- 389 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
-- 89 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
-- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 91–98 (median 96)
+- 435 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
+- 114 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
+- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 66–78 after the full website (91–98 for the earlier single-screen version)
 - Starts on a clean clone with no keys
 
 **Saathi: we prepare the complaint so the 1930 call succeeds the first time.**

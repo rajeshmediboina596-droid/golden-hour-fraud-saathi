@@ -140,6 +140,13 @@ const LANG_NAMES: Record<string, string> = {
   hi: 'Hindi, in Devanagari script',
   te: 'Telugu, in Telugu script',
   kn: 'Kannada, in Kannada script',
+  ta: 'Tamil, in Tamil script',
+  ml: 'Malayalam, in Malayalam script',
+  mr: 'Marathi, in Devanagari script',
+  bn: 'Bengali, in Bengali script',
+  gu: 'Gujarati, in Gujarati script',
+  pa: 'Punjabi, in Gurmukhi script',
+  or: 'Odia, in Odia script',
   en: 'simple Indian English',
 };
 

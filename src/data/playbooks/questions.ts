@@ -3,7 +3,8 @@
  * what the person said, makes the question pointless (we never ask for something we already have).
  * No question ever asks for an OTP, PIN, CVV or password.
  */
-import type { Lang } from '../../lib/types';
+import { getLocale } from '../../locales';
+import { isCoreLang, type CoreLang, type Lang } from '../../lib/types';
 import type { DetailKey } from '../../lib/assist/details';
 
 type Row = { skipIf?: DetailKey[]; t: [string, string, string, string] }; // en, hi, te, kn
@@ -40,10 +41,11 @@ const Q = {
 export type QuestionId = keyof typeof Q;
 export const QUESTION_IDS = Object.keys(Q) as QuestionId[];
 
-const COL: Record<Lang, 0 | 1 | 2 | 3> = { en: 0, hi: 1, te: 2, kn: 3 };
+const COL: Record<CoreLang, 0 | 1 | 2 | 3> = { en: 0, hi: 1, te: 2, kn: 3 };
 
 export function questionText(id: QuestionId, lang: Lang): string {
-  return (Q[id] as Row).t[COL[lang]];
+  const row = Q[id] as Row;
+  return isCoreLang(lang) ? row.t[COL[lang]] : (getLocale(lang)?.questions[id] ?? row.t[0]);
 }
 
 export function questionSkipIf(id: QuestionId): DetailKey[] {

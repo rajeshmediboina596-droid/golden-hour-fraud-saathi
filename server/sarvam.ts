@@ -21,9 +21,14 @@ const key = (): string => process.env.SARVAM_API_KEY?.trim() || '';
 export const sarvamAvailable = (): boolean => key().length > 0;
 
 /** UI language -> Sarvam BCP-47 code. Anything else lets Sarvam auto-detect. */
-const LANG_CODES: Record<string, string> = { hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', en: 'en-IN' };
+// Odia is "or" in the app and in browsers, "od-IN" at Sarvam
+const LANG_CODES: Record<string, string> = {
+  hi: 'hi-IN', te: 'te-IN', kn: 'kn-IN', en: 'en-IN',
+  ta: 'ta-IN', ml: 'ml-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', or: 'od-IN', od: 'od-IN',
+};
 export function sarvamLanguage(lang: string | undefined): string {
   if (!lang) return 'unknown';
+  if (lang === 'or-IN') return 'od-IN';
   if (/^[a-z]{2,3}-IN$/.test(lang)) return lang;
   return LANG_CODES[lang] ?? 'unknown';
 }

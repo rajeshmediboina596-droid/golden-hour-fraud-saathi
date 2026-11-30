@@ -8,7 +8,7 @@ import { bankShort, formatINR } from '../lib/extract';
 import { shareText } from '../lib/coach';
 import { t, type StrKey } from '../lib/i18n';
 import { translateText } from '../lib/translate';
-import type { Fields, Lang } from '../lib/types';
+import { LANG_EN, type Fields, type Lang } from '../lib/types';
 import { AckTracker } from './AckTracker';
 import { BankLetter } from './BankLetter';
 import { CallScript } from './CallScript';
@@ -32,7 +32,6 @@ interface Props {
   translate?: boolean;
 }
 
-const LANG_EN: Record<Lang, string> = { hi: 'Hindi', te: 'Telugu', kn: 'Kannada', en: 'English' };
 
 /** The person's first free-form account (already masked when it was stored). */
 export function firstStory(flow: FlowState): string | undefined {

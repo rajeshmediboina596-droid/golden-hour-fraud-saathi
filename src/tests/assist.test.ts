@@ -4,7 +4,7 @@ import { QUESTION_IDS, questionText } from '../data/playbooks/questions';
 import { STEP_IDS, stepText } from '../data/playbooks/steps';
 import { classify, initialAssist, recordAiTurn, respond, scriptLang, storyForComplaint, type AssistState } from '../lib/assist';
 import { Bm25, editDistance, tokenize } from '../lib/assist/bm25';
-import { LANGS, type Lang } from '../lib/types';
+import { CORE_LANGS, LANGS, type Lang } from '../lib/types';
 import { MULTI, UNKNOWN, UTTERANCES } from './assist.fixtures';
 
 const NOW = new Date('2026-11-29T10:00:00+05:30');
@@ -58,7 +58,7 @@ describe('bm25 helpers', () => {
 describe(`classification of ${UTTERANCES.length} utterances`, () => {
   it('has 100+ fixtures in all four languages', () => {
     expect(UTTERANCES.length).toBeGreaterThanOrEqual(100);
-    for (const l of LANGS) expect(UTTERANCES.filter((u) => u.lang === l).length, l).toBeGreaterThanOrEqual(10);
+    for (const l of CORE_LANGS) expect(UTTERANCES.filter((u) => u.lang === l).length, l).toBeGreaterThanOrEqual(10);
   });
   it.each(UTTERANCES.map((u) => [u.want, u.text] as const))('%s ← %s', (want, text) => {
     const ids = classify(text).playbooks.map((p) => p.id);

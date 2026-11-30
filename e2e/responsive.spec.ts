@@ -58,20 +58,22 @@ const withMic = ([lang, scale]: string[]) => {
   };
 };
 
-// Phones: "Why Saathi?" (the problem) is the first thing on the home screen, above the mic, at any text size.
-for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
-  test(`360x740, ${lang}, text 1.5x: the problem card is on the first screen, above the mic, no overflow`, async ({ page }) => {
+// Phones: the headline says what the problem is, then the mic, at any text size and in every language.
+for (const lang of ['en', 'hi', 'te', 'kn', 'ta', 'ml', 'mr', 'bn', 'gu', 'pa', 'or'] as const) {
+  test(`360x740, ${lang}, text 1.5x: the problem headline is on the first screen, above the mic, no overflow`, async ({ page }) => {
     await page.addInitScript(withMic, [lang, '1.5']);
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/?mute=1');
-    const card = (await page.getByTestId('problem-card').boundingBox())!;
+    const title = (await page.locator('#hero-title').boundingBox())!;
     const mic = (await page.getByTestId('mic-button').boundingBox())!;
-    expect(card.y + card.height).toBeLessThanOrEqual(740);
-    expect(card.y + card.height).toBeLessThan(mic.y);
+    expect(title.y + title.height).toBeLessThanOrEqual(740);
+    expect(title.y + title.height).toBeLessThan(mic.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
+}
 
-  // On a typical phone the mic is on the first screen too (on very small phones it is one short scroll away).
+// On a typical phone the mic is on the first screen too (on very small phones it is one short scroll away).
+for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
   test(`390x844, ${lang}: the mic is on the first screen`, async ({ page }) => {
     await page.addInitScript(withMic, [lang, '1']);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -81,11 +83,33 @@ for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
   });
 }
 
-test('desktop: the side panel explains the problem and the mobile card is hidden', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+test('the same website on phone and laptop: every section on both, laid out wider on the laptop', async ({ page }) => {
+  const ids = ['hero', 'stats', 'how', 'features', 'languages', 'safety', 'faq', 'site-footer'];
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.goto('/?mute=1');
+    for (const id of ids) await expect(page.getByTestId(id), `${id} at ${width}`).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  // laptop: headline left, voice card right
+  const title = (await page.locator('#hero-title').boundingBox())!;
+  const mic = (await page.getByTestId('mic-button').boundingBox())!;
+  expect(mic.x).toBeGreaterThan(title.x + title.width / 2);
+  await expect(page.getByTestId('header-call-1930')).toBeVisible();
+  await expect(page.getByTestId('menu-toggle')).toBeHidden();
+});
+
+test('language wall switches the whole site, including Tamil loaded on demand', async ({ page }) => {
+  // set English once (an init script would reset it again on reload)
   await page.goto('/?mute=1');
-  await expect(page.getByTestId('side-panel')).toBeVisible();
-  await expect(page.getByTestId('problem-card')).toBeHidden();
+  await page.evaluate(() => localStorage.setItem('saathi.lang', 'en'));
+  await page.reload();
+  await page.getByTestId('langwall-ta').click();
+  await expect(page.locator('#hero-title')).toContainText(/[஀-௿]/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
+  await expect(page.getByTestId('langwall-ta')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('#hero-title')).toContainText(/[஀-௿]/);
 });
 
 test('keyboard focus on the result screen is never hidden under the sticky bar', async ({ page }) => {
@@ -111,14 +135,6 @@ test('keyboard focus on the result screen is never hidden under the sticky bar',
     if (r?.under) hidden.push(r.id);
   }
   expect(hidden).toEqual([]);
-});
-
-test('side panel explains the product on wide screens only', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 860 });
-  await page.goto('/');
-  await expect(page.getByRole('complementary')).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 860 });
-  await expect(page.getByRole('complementary')).toBeHidden();
 });
 
 test('text-size control enlarges the app, persists, and never overflows at 360px', async ({ page }) => {

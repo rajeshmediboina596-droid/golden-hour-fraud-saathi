@@ -1,7 +1,8 @@
 import { bankShort, formatINR, formatPhone } from '../extract';
 import { scrubOutput } from '../extract/mask';
+import { getLocale } from '../../locales';
 import { fraudLabel, localizeTime } from '../i18n';
-import type { Fields, Lang } from '../types';
+import { isCoreLang, type CoreLang, type Fields, type Lang } from '../types';
 import { groupDigits, lowerFirst, whenPhrase } from './format';
 
 /**
@@ -22,7 +23,37 @@ interface Parts {
 
 type Template = (p: Parts) => Array<string | false | undefined>;
 
-const TEMPLATES: Record<Lang, Template> = {
+/** The script for the seven extra languages: one translated sentence per line (src/locales). */
+export type ScriptKey = 'hello' | 'amountBank' | 'amountBankLast4' | 'amountNoBank' | 'when' | 'type' | 'utr' | 'phone' | 'upi' | 'close';
+export const SCRIPT_EN: Record<ScriptKey, string> = {
+  hello: 'Hello, I want to report an online financial fraud.',
+  amountBank: '{amount} was taken from my {bank} account.',
+  amountBankLast4: '{amount} was taken from my {bank} account ending {last4}.',
+  amountNoBank: '{amount} was taken from my bank account.',
+  when: 'It happened {time}.',
+  type: 'Type of fraud: {type}.',
+  utr: 'The UTR / transaction reference number is {utr}.',
+  phone: 'The fraudster called from {phone}.',
+  upi: 'The money went to UPI ID {upi}.',
+  close: 'Please freeze the money and give me the acknowledgement number.',
+};
+
+function localTemplate(lines: Partial<Record<ScriptKey, string>>): Template {
+  const say = (k: ScriptKey, vars: Partial<Parts> = {}) =>
+    Object.entries(vars).reduce((s, [key, v]) => s.split(`{${key}}`).join(String(v)), lines[k] ?? SCRIPT_EN[k]);
+  return (p) => [
+    say('hello'),
+    p.amount && (p.bank ? (p.last4 ? say('amountBankLast4', p) : say('amountBank', p)) : say('amountNoBank', p)),
+    p.time && say('when', p),
+    p.type && say('type', p),
+    p.utr && say('utr', p),
+    p.phone && say('phone', p),
+    p.upi && say('upi', p),
+    say('close'),
+  ];
+}
+
+const TEMPLATES: Record<CoreLang, Template> = {
   en: (p) => [
     'Hello, I want to report a financial fraud that just happened.',
     p.amount && `${p.amount} was taken from my ${p.bank ?? 'bank'} account${p.last4 ? ` ending ${p.last4}` : ''}.`,
@@ -76,7 +107,10 @@ export function generateCallScript(f: Fields, lang: Lang): string[] {
     upi: f.fraudsterUpi,
     last4: f.accountLast4,
   };
-  return TEMPLATES[lang](parts)
+  const lines = isCoreLang(lang) ? undefined : getLocale(lang)?.script;
+  // an extra language whose text has not loaded yet reads the English script with localised values
+  const template = isCoreLang(lang) ? TEMPLATES[lang] : lines ? localTemplate(lines) : TEMPLATES.en;
+  return template(parts)
     .filter((l): l is string => typeof l === 'string' && l.length > 0)
     .map(scrubOutput);
 }

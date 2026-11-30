@@ -1,8 +1,12 @@
-/** Sentence templates for offline replies, in all four languages. {x} are filled in by compose. */
-import type { Lang } from '../types';
+/**
+ * Sentence templates for offline replies. The four core languages are written here; the other
+ * seven come from src/locales (see tx / opener / channelLabel). {x} are filled in by compose.
+ */
+import { getLocale } from '../../locales';
+import { isCoreLang, type CoreLang, type Lang } from '../types';
 import type { ChannelId } from '../../data/playbooks';
 
-type L4 = Record<Lang, string>;
+type L4 = Record<CoreLang, string>;
 
 export const OPENERS: L4[] = [
   { en: "I'm here with you.", hi: 'मैं आपके साथ हूँ।', te: 'నేను మీతో ఉన్నాను.', kn: 'ನಾನು ನಿಮ್ಮ ಜೊತೆಗಿದ್ದೇನೆ.' },
@@ -50,4 +54,16 @@ export function fill(s: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), s);
 }
 
-export const channelLabel = (c: ChannelId, lang: Lang): string => CHANNEL[c][lang];
+export type PhraseKey = keyof typeof T;
+export const CHANNEL_IDS = Object.keys(CHANNEL) as ChannelId[];
+
+/** A reply phrase in any language: core text, else the loaded locale, else English. */
+export const tx = (k: PhraseKey, lang: Lang): string => (isCoreLang(lang) ? T[k][lang] : (getLocale(lang)?.phrases[k] ?? T[k].en));
+
+export const opener = (i: number, lang: Lang): string => {
+  const row = OPENERS[i % OPENERS.length];
+  return isCoreLang(lang) ? row[lang] : (getLocale(lang)?.openers[i % OPENERS.length] ?? row.en);
+};
+
+export const channelLabel = (c: ChannelId, lang: Lang): string =>
+  isCoreLang(lang) ? CHANNEL[c][lang] : (getLocale(lang)?.channels[c] ?? CHANNEL[c].en);

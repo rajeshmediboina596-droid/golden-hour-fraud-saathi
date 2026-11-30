@@ -30,7 +30,9 @@ function chunkList(): Plugin {
     name: 'saathi-chunk-list',
     apply: 'build',
     generateBundle(_opts, bundle) {
-      const js = Object.keys(bundle).filter((n) => n.startsWith('assets/') && n.endsWith('.js'));
+      // the seven extra-language chunks are left out: only the language someone picks is fetched,
+      // and the service worker caches it then (cache-first for /assets/), so it still works offline
+      const js = Object.keys(bundle).filter((n) => n.startsWith('assets/') && n.endsWith('.js') && !/^assets\/(?:ta|ml|mr|bn|gu|pa|or)-[\w-]+\.js$/.test(n));
       this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(js.map((n) => `/${n}`)) });
     },
   };
