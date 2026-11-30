@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LANG_NAMES, t } from '../lib/i18n';
 import { LANGS, type Lang } from '../lib/types';
 
@@ -18,6 +18,14 @@ interface Props {
 export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'light' }: Props) {
   const dark = tone === 'dark';
   const row = useRef<HTMLDivElement>(null);
+  // chips: the current language paints with the first screen, the other ten at the first idle moment
+  const [allChips, setAllChips] = useState(variant !== 'chips');
+  useEffect(() => {
+    if (allChips) return;
+    const done = () => setAllChips(true);
+    const id = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(done, { timeout: 1200 }) : window.setTimeout(done, 50);
+    return () => (typeof window.cancelIdleCallback === 'function' ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+  }, [allChips]);
 
   useEffect(() => {
     if (variant !== 'chips') return;
@@ -26,7 +34,7 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
     if (el && row.current && row.current.scrollWidth > row.current.clientWidth) {
       row.current.scrollLeft = el.offsetLeft - row.current.clientWidth / 2 + el.offsetWidth / 2;
     }
-  }, [lang, variant]);
+  }, [lang, variant, allChips]);
 
   if (variant === 'compact') {
     return (
@@ -58,9 +66,9 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
       ref={row}
       role="radiogroup"
       aria-label={t(lang, 'lang.label')}
-      className="scroll-x -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 md:flex-wrap md:justify-center md:overflow-visible"
+      className="scroll-x -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 md:min-h-[150px] md:flex-wrap md:content-start md:justify-center md:overflow-visible"
     >
-      {LANGS.map((l) => {
+      {(allChips ? LANGS : [lang]).map((l) => {
         const active = l === lang;
         return (
           <button

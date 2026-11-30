@@ -19,6 +19,33 @@ function inlineCss(): Plugin {
         source = source.replace(tag, () => `<style>${String(chunk.source)}</style>`);
         delete bundle[name];
       }
+      // preload the Latin fonts the first screen uses (Inter body, Manrope 700 / 800 headings): they arrive
+      // with the HTML instead of swapping in later and re-laying-out the page
+      const fonts = Object.keys(bundle).filter((n) => /\/(?:inter-latin-400-normal|manrope-latin-(?:700|800)-normal)-[\w-]+\.woff2$/.test(n));
+      const links = fonts.map((n) => `<link rel="preload" href="/${n}" as="font" type="font/woff2" crossorigin>`).join('');
+      // and the chosen language's own script fonts (heading + reading text), picked before first paint so a
+      // Hindi / Tamil / ... headline doesn't repaint late (that repaint was the slow LCP); English needs none
+      const scriptFonts: Record<string, RegExp[]> = {
+        hi: [/anek-devanagari-devanagari-400/, /baloo-2-devanagari-600/],
+        mr: [/anek-devanagari-devanagari-400/, /baloo-2-devanagari-600/],
+        te: [/anek-telugu-telugu-400/, /baloo-tammudu-2-telugu-600/],
+        kn: [/anek-kannada-kannada-400/, /baloo-tamma-2-kannada-600/],
+        ta: [/anek-tamil-tamil-400/, /anek-tamil-tamil-600/],
+        ml: [/anek-malayalam-malayalam-400/, /anek-malayalam-malayalam-600/],
+        bn: [/anek-bangla-bengali-400/, /anek-bangla-bengali-600/],
+        gu: [/anek-gujarati-gujarati-400/, /anek-gujarati-gujarati-600/],
+        pa: [/anek-gurmukhi-gurmukhi-400/, /anek-gurmukhi-gurmukhi-600/],
+        or: [/anek-odia-oriya-400/, /anek-odia-oriya-600/],
+      };
+      const woff = Object.keys(bundle).filter((n) => n.endsWith('.woff2'));
+      const map = Object.fromEntries(
+        Object.entries(scriptFonts).map(([lang, res]) => [lang, res.map((re) => woff.find((n) => re.test(n))).filter(Boolean).map((n) => `/${n}`)]),
+      );
+      const pick =
+        `<script>(function(){try{var m=${JSON.stringify(map)};var q=new URLSearchParams(location.search).get('sample');` +
+        `var l=q||localStorage.getItem('saathi.lang')||'hi';(m[l]||[]).forEach(function(h){var k=document.createElement('link');` +
+        `k.rel='preload';k.as='font';k.type='font/woff2';k.crossOrigin='';k.href=h;document.head.appendChild(k);});}catch(e){}})();</script>`;
+      source = source.replace('</title>', `</title>${links}${pick}`);
       html.source = source;
     },
   };

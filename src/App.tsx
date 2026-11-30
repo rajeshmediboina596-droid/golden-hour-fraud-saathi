@@ -15,6 +15,7 @@ import { SiteFooter } from './components/site/SiteFooter';
 import { SiteHeader } from './components/site/SiteHeader';
 import { ContentPage } from './components/site/Pages';
 import { useRoute } from './lib/route';
+import { useProgressive } from './lib/progressive';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
 import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
@@ -39,6 +40,8 @@ const TOOL_COMPLAINT = params.get('tool') === 'complaint';
 
 /** The offline assistant (engine + 50+ playbooks in four languages) loads after first paint. */
 const loadEngine = () => import('./lib/assist');
+/** First signs someone is using the page: load the engine then. */
+const WAKE_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'focusin'] as const;
 /** The result screen (complaint, call script, bank letter) is not needed for first paint either. */
 const loadResult = () => import('./components/ResultScreen');
 const ResultScreen = lazy(() => loadResult().then((m) => ({ default: m.ResultScreen })));
@@ -170,16 +173,22 @@ export default function App() {
     };
   }, []);
 
-  // fetch the offline engine once the page is idle, so the first reply is instant (and works offline later)
-  // (a few seconds after load: it must never compete with the first screen on a slow network)
+  // load the offline engine as soon as the person reaches for anything (tap, key, focus), so the first reply
+  // is instant without the page paying for it before then; the service worker caches it for offline use anyway
   useEffect(() => {
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     const go = () => {
       void loadEngine();
       void loadResult();
+      for (const e of WAKE_EVENTS) window.removeEventListener(e, go, true);
     };
-    const t = window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 4000 }) : go()), FAST ? 0 : 4000);
-    return () => window.clearTimeout(t);
+    if (FAST) {
+      go();
+      return;
+    }
+    for (const e of WAKE_EVENTS) window.addEventListener(e, go, { capture: true, passive: true });
+    return () => {
+      for (const e of WAKE_EVENTS) window.removeEventListener(e, go, true);
+    };
   }, []);
 
   // Sarvam's voice reads replies when the key is set and AI assist is on; else the browser voice.
@@ -513,6 +522,9 @@ export default function App() {
   const lastAssistant = [...flow.messages].reverse().find((m) => m.role === 'assistant');
   const showStrip = !isHome && flow.phase !== 'result' && !checklistInView;
 
+  // home page: the first screen paints alone, the sections below follow in small idle steps
+  const shown = useProgressive(6, route === '/' && isHome);
+
   const dock = (
     <ComposerDock
       lang={lang}
@@ -709,10 +721,11 @@ export default function App() {
                   </div>
                 }
               />
-              <StatsBand lang={lang} />
-              <HowSection lang={lang} />
-              <FeaturesSection lang={lang} />
-              <LanguagesSection lang={lang} onLang={setLang} />
+              {shown > 0 && <StatsBand lang={lang} />}
+              {shown > 1 && <HowSection lang={lang} />}
+              {shown > 2 && <FeaturesSection lang={lang} />}
+              {shown > 3 && <LanguagesSection lang={lang} onLang={setLang} />}
+              {shown > 4 && (
               <SafetySection lang={lang}>
                 <div className="space-y-4">
                   <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
@@ -723,7 +736,8 @@ export default function App() {
                 </div>
                 <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
               </SafetySection>
-              <FaqSection lang={lang} />
+              )}
+              {shown > 5 && <FaqSection lang={lang} />}
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">
@@ -764,7 +778,8 @@ export default function App() {
         </main>
         </div>
         )}
-        <SiteFooter lang={lang} />
+        {/* on the home page the footer waits for the sections, so it never flashes up under the hero */}
+        {shown >= 6 && <SiteFooter lang={lang} />}
       </div>
     </div>
   );
