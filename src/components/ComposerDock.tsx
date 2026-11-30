@@ -236,13 +236,14 @@ export function ComposerDock(props: Props) {
             rows={2}
             className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-[13px] leading-snug text-slate-700">{t(lang, 'sms.privacy')}</span>
+          {/* wraps on small phones with large text, so long words never widen the page */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span className="min-w-0 flex-1 basis-40 text-[13px] leading-snug text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'sms.privacy')}</span>
             <button
               type="submit"
               disabled={!sms.trim() || busy}
               data-testid="sms-submit"
-              className="min-h-[44px] shrink-0 rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
+              className="ml-auto min-h-[44px] max-w-full shrink-0 rounded-xl bg-brand-600 px-4 text-[15px] [overflow-wrap:anywhere] font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
             >
               {t(lang, 'btn.findUtr')}
             </button>
@@ -265,30 +266,31 @@ export function ComposerDock(props: Props) {
       {liveTranscript}
       {errorNote}
 
-      {/* control bar: keyboard | mic | skip */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <div className="flex justify-start">{typeToggle}</div>
-        <div className="flex flex-col items-center">
+      {/* control bar: keyboard | mic, the mic caption under it, and skip. On phones skip gets its own row under the
+          caption (a long label in Tamil or Malayalam at large text would not fit beside the mic); from sm it sits right of the mic. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
+        <div className="col-start-1 row-start-1 flex justify-start">{typeToggle}</div>
+        <div className="col-start-2 row-start-1 flex flex-col items-center">
           {micUsable && <MicButton state={micState} onClick={props.onMic} size="md" disabled={demo} label={micLabel} caption={micCaption} />}
         </div>
-        <div className="flex justify-end">
-          {skippable && !busy && (
+        {micUsable && (
+          <p className={`col-span-3 row-start-2 text-center text-[14px] font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
+            {micCaption}
+          </p>
+        )}
+        {skippable && !busy && (
+          <div className="col-span-3 row-start-3 mt-1 flex justify-center sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:justify-end">
             <button
               type="button"
               data-testid="skip-button"
               onClick={() => props.onSkip(t(lang, 'btn.skip'))}
-              className="min-h-[48px] rounded-full border border-warn-500 bg-warn-50 px-3 text-[14px] font-semibold leading-tight text-ink-900 transition hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
+              className="min-h-[48px] max-w-full rounded-full border border-warn-500 bg-warn-50 px-5 text-[14px] font-semibold leading-tight text-ink-900 transition [overflow-wrap:anywhere] hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
             >
               {t(lang, 'btn.skip')}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      {micUsable && (
-        <p className={`text-center text-[14px] font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
-          {micCaption}
-        </p>
-      )}
       {typingForm}
     </div>
   );

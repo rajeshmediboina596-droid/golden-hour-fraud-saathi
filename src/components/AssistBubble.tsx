@@ -31,7 +31,7 @@ function Avatar({ ai }: { ai?: boolean }) {
 export function UserBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-end motion-safe:animate-rise" data-testid="assist-user">
-      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
+      <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
     </div>
   );
 }
@@ -51,14 +51,14 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
       <Avatar ai={ai} />
       <div className={`min-w-0 max-w-[90%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 text-[17px] leading-relaxed text-ink-900 shadow-sm ${r?.danger ? 'border-danger-600/40' : 'border-slate-200'}`}>
         {!r || ai ? (
-          <p className="whitespace-pre-wrap break-words" data-testid="assist-text">
+          <p className="whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="assist-text">
             {message.text}
             {streaming && <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-brand-600 align-baseline" aria-hidden />}
           </p>
         ) : (
           <div className="space-y-1.5" data-testid="assist-text">
             {r.intro.map((line, i) => (
-              <p key={i} className={`break-words ${r.danger && i === 0 ? 'flex items-start gap-1.5 font-semibold text-danger-700' : ''}`}>
+              <p key={i} className={`[overflow-wrap:anywhere] ${r.danger && i === 0 ? 'flex items-start gap-1.5 font-semibold text-danger-700' : ''}`}>
                 {r.danger && i === 0 && <AlertIcon size={18} className="mt-1 shrink-0" />}
                 {line}
               </p>
@@ -68,7 +68,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
                 {r.steps.map((s, i) => (
                   <li key={i} className="flex gap-2.5">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700 ring-1 ring-brand-100">{i + 1}</span>
-                    <span className="min-w-0 break-words">{s}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{s}</span>
                   </li>
                 ))}
               </ol>
@@ -95,9 +95,9 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
                 type="button"
                 onClick={onPrepare}
                 data-testid="assist-prepare"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+                className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-left text-[15px] font-semibold text-white shadow-sm [overflow-wrap:anywhere] transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
               >
-                <DocIcon size={18} /> {t(lang, 'assist.prepare')}
+                <DocIcon size={18} className="shrink-0" /> <span className="min-w-0">{t(lang, 'assist.prepare')}</span>
               </button>
             )}
             {onReplay && r && (

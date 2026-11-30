@@ -25,7 +25,7 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
   if (message.role === 'user') {
     return (
       <div className="flex justify-end motion-safe:animate-rise" data-testid="bubble-user">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
+        <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
       </div>
     );
   }
@@ -45,13 +45,13 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
         </span>
       )}
       <div
-        className={`max-w-[85%] rounded-2xl border px-4 py-2.5 text-base shadow-sm ${grouped ? '' : 'rounded-bl-md'} ${
+        className={`min-w-0 max-w-[85%] rounded-2xl border px-4 py-2.5 text-base shadow-sm ${grouped ? '' : 'rounded-bl-md'} ${
           warn ? 'border-warn-500/50 bg-warn-50 text-ink-900' : 'border-slate-200 bg-white text-ink-900'
         }`}
       >
         <div className="flex items-start gap-2">
           {warn && <AlertIcon size={18} className="mt-1 shrink-0 text-warn-700" />}
-          <p className="whitespace-pre-wrap break-words">{text}</p>
+          <p className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>
           {onReplay && (
             <button
               type="button"
@@ -75,13 +75,13 @@ export function TypingBubble({ lang }: { lang: Lang }) {
       <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-brand-100" aria-hidden>
         <ShieldIcon size={18} />
       </span>
-      <div className="flex items-center gap-3 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <span className="flex gap-1" aria-hidden>
+      <div className="flex min-w-0 max-w-[85%] items-center gap-3 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <span className="flex shrink-0 gap-1" aria-hidden>
           {[0, 1, 2].map((i) => (
             <span key={i} className="h-2 w-2 rounded-full bg-brand-600 motion-safe:animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />
           ))}
         </span>
-        <span className="text-[15px] text-slate-700">{t(lang, 'chat.thinking')}</span>
+        <span className="min-w-0 text-[15px] text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'chat.thinking')}</span>
       </div>
     </div>
   );

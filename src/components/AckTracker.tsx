@@ -49,7 +49,8 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
             autoComplete="off"
             className="h-12 min-w-[11rem] flex-1 rounded-xl border border-slate-300 px-3 text-base text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
-          <button type="submit" data-testid="ack-save" className="min-h-[48px] shrink-0 rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">
+          {/* max-w-full: on a 320 px phone with large text a long label (Malayalam) wraps instead of widening the page */}
+          <button type="submit" data-testid="ack-save" className="min-h-[48px] max-w-full shrink-0 rounded-xl bg-brand-600 px-4 font-semibold text-white hover:bg-brand-700">
             {t(lang, 'ack.save')}
           </button>
         </div>

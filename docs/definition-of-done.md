@@ -9,7 +9,7 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 | 3 | Voice flow in Chrome (hi-IN, te-IN, kn-IN, en-IN); typing everywhere | ✅ automated / ⚠️ real mic is manual | e2e drives the real recognition pipeline with a fake `SpeechRecognition` and asserts locale `hi-IN`; typing, mic-denied and no-mic browser paths are tested. A live microphone must be checked by hand in Chrome (see the manual smoke list) |
 | 4 | "Try a sample" finishes in ~30 s in all 3 Indian languages | ✅ | e2e: hi / te / kn samples reach the result screen; at normal speed the Hindi sample takes about 16 s |
 | 5 | Extraction tests: 40+ utterances, 10+ SMS, coverage | ✅ | 55 utterances + 12 SMS formats with exact-field assertions, plus 119 assistant utterances in 4 languages and strict single-problem checks; 435 tests pass (96.7% lines overall); `src/lib` coverage 97.9% lines / 97.8% functions (`speech.ts` and `clipboard.ts` are browser wrappers, covered by e2e and excluded from unit coverage) |
-| 6 | Playwright e2e passes | ✅ | 116/116 passing: assistant with 6 different problems + an unknown one, AI streaming and fallback (mocked), complaint hand-off, themes, the full complaint completed offline after the first visit, the golden-hour timer, send to family and the call coach |
+| 6 | Playwright e2e passes | ✅ | 127/127 passing (11 new: every language on an emulated 320 px phone at 130% text, no page wider than the screen): assistant with 6 different problems + an unknown one, AI streaming and fallback (mocked), complaint hand-off, themes, the full complaint completed offline after the first visit, the golden-hour timer, send to family and the call coach |
 | 7 | No OTP / PIN / card numbers in any output | ✅ | `generate.test.ts` feeds six inputs with OTPs, PINs, CVV and card numbers and checks the chat text, complaint, all four scripts, the letter and the stored fields; e2e checks the chat bubble masks `482913` |
 | 8 | No fake filing; official-channel notice on the result screen | ✅ | No submit-to-portal code exists; `official-note` is asserted visible in e2e |
 | 9 | No personal data leaves the device; privacy note | ✅ | localStorage only; server stores nothing; AI mode is opt-in and sends masked text; privacy note with delete button on home |
@@ -24,7 +24,7 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 npm run typecheck   # 0 errors
 npm run lint        # clean
 npm run coverage    # 440 passed, 96.0% lines
-npm run e2e         # build + 116 passed (use --workers=2 on a machine with little free memory)
+npm run e2e         # build + 127 passed (use --workers=2 on a machine with little free memory)
 docker compose up --build
 curl localhost:8080/api/health
 ```
