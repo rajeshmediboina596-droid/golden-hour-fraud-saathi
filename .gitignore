@@ -11,3 +11,7 @@ test-results/
 .DS_Store
 .lighthouse/
 .tmp/
+
+# how-to video: the recorder writes here; the site serves the copy in public/
+docs/video/*.webm
+docs/video/.frames/

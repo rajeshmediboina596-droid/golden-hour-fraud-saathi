@@ -78,3 +78,19 @@ describe('send to family', () => {
     expect(url).toBe('https://wa.me/?text=a%20b%26c');
   });
 });
+
+describe('how-to video link', () => {
+  it('reads the video id from every YouTube link form', async () => {
+    const { youtubeId } = await import('../lib/video');
+    for (const url of [
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://youtube.com/watch?feature=share&v=dQw4w9WgXcQ',
+      'https://youtu.be/dQw4w9WgXcQ?si=abc',
+      'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    ])
+      expect(youtubeId(url), url).toBe('dQw4w9WgXcQ');
+    expect(youtubeId('')).toBeUndefined();
+    expect(youtubeId('https://example.com/watch?v=dQw4w9WgXcQ')).toBeUndefined();
+  });
+});

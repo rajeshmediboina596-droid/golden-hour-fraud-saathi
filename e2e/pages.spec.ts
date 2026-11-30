@@ -63,12 +63,17 @@ test('demo page: every language has a sample, and one runs to a ready complaint'
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
 });
 
-test('demo video page serves the walkthrough video', async ({ page, request }) => {
-  await page.goto('/demo-video?mute=1');
-  const video = page.getByTestId('demo-video');
-  await expect(video).toHaveAttribute('src', '/demo-walkthrough.webm');
-  const res = await request.get('/demo-walkthrough.webm', { headers: { Range: 'bytes=0-15' } });
-  expect(res.status()).toBeLessThan(300);
+test('demo video and demo pages serve the how-to video with captions', async ({ page, request }) => {
+  for (const path of ['/demo-video', '/demo']) {
+    await page.goto(`${path}?mute=1`);
+    const video = page.getByTestId('demo-video');
+    await expect(video).toHaveAttribute('src', '/saathi-how-to-use.webm');
+    await expect(video.locator('track')).toHaveAttribute('src', '/saathi-how-to-use.vtt');
+  }
+  for (const file of ['/saathi-how-to-use.webm', '/saathi-how-to-use.vtt', '/saathi-video-poster.png']) {
+    const res = await request.get(file, { headers: { Range: 'bytes=0-15' } });
+    expect(res.status(), file).toBeLessThan(300);
+  }
 });
 
 test('content pages tell non-English readers they are in English', async ({ page }) => {

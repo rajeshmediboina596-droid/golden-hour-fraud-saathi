@@ -778,8 +778,8 @@ export default function App() {
         </main>
         </div>
         )}
-        {/* on the home page the footer waits for the sections, so it never flashes up under the hero */}
-        {shown >= 6 && <SiteFooter lang={lang} />}
+        {/* on the home page the footer waits for the sections, so it never flashes up under the hero; during a chat it stays out of the way */}
+        {shown >= 6 && !(route === '/' && !isHome && flow.phase !== 'result') && <SiteFooter lang={lang} />}
       </div>
     </div>
   );

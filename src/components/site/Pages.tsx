@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { LANG_NAMES, t } from '../../lib/i18n';
 import { link, PAGES, type Route } from '../../lib/route';
 import { LANGS, type Lang } from '../../lib/types';
+import { HowToVideo } from './HowToVideo';
 import { BankIcon, CheckIcon, ClockIcon, DocIcon, LockIcon, MicIcon, PhoneIcon, PlayIcon, ShareIcon, ShieldIcon, SpeakerIcon, UserIcon } from '../Icons';
 
 /*
@@ -306,6 +307,20 @@ function DemoPage({ lang }: { lang: Lang }) {
         title="See a fraud story become a ready complaint in about 30 seconds."
         lead="No microphone needed. Pick a language and Saathi plays the whole flow with a sample story and a sample bank SMS. Nothing you see is sent anywhere."
       />
+      <section aria-labelledby="watch-title" className="bg-ink-900 pb-12">
+        <div className={`${wrap} grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center lg:gap-12`}>
+          <div>
+            <h2 id="watch-title" className="font-display text-[26px] font-bold leading-tight text-white sm:text-[30px]">
+              Watch how to use it
+            </h2>
+            <p className="mt-2 text-[17px] leading-relaxed text-stone-300">A two-minute walkthrough with captions: speak, prepare the complaint, call 1930.</p>
+            <a {...link('/demo-video')} className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-amber-200 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Chapters and details
+            </a>
+          </div>
+          <HowToVideo />
+        </div>
+      </section>
       <Block id="samples" title="Pick a language">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="demo-samples">
           {LANGS.map((l) => (
@@ -369,38 +384,36 @@ function DemoPage({ lang }: { lang: Lang }) {
 // ---------------------------------------------------------------- demo video
 
 function DemoVideoPage({ lang }: { lang: Lang }) {
+  // chapter times match docs/video/saathi-how-to-use.srt (scripts/record-howto.mjs)
   const chapters: Array<[string, string, string]> = [
-    ['0:00', 'The problem', 'About 6,600 Indians report financial fraud every day; money can be frozen only if they report within minutes.'],
-    ['0:20', 'What 1930 needs', 'The UTR, the fraudster’s UPI ID or phone, the exact time and amount, in an English form.'],
-    ['0:50', 'Speaking in Hindi', '“Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.” Saathi answers aloud and the checklist fills.'],
-    ['1:20', 'Several problems at once', 'A stolen phone plus UPI transactions: one prioritised list, protect first.'],
-    ['1:35', 'Preparing the complaint', 'One question for the missing detail, then the bank SMS: the UTR is found automatically.'],
-    ['1:50', 'The result', 'Golden-hour timer, Call 1930, the call script and coach, the complaint, the bank letter, the acknowledgement tracker.'],
-    ['2:15', 'Trust and safety', 'OTPs hidden, no fake filing, nothing stored on a server, works with no API key, 11 languages.'],
-    ['2:40', 'Close', '“We prepare the complaint so the 1930 call succeeds the first time.”'],
+    ['0:05', 'Open Saathi', 'Any phone or computer. No app, no sign-up.'],
+    ['0:10', 'Pick your language', 'Eleven Indian languages, switched with one tap.'],
+    ['0:16', 'Say what happened', 'Tap the mic and tell the story in your own words.'],
+    ['0:24', 'What to do first', 'Saathi answers with the steps that protect your account, then how to report.'],
+    ['0:32', 'Prepare the complaint', 'The amount, bank, time and fraud type are already picked out.'],
+    ['0:39', 'One question at a time', 'Only what is missing: here, the fraudster’s number.'],
+    ['0:46', 'Paste the bank SMS', 'The UTR number is found automatically.'],
+    ['0:56', 'Your complaint is ready', 'The golden-hour timer and the Call 1930 button.'],
+    ['1:06', 'On the call', 'The script and the call coach: one line at a time, numbers digit by digit.'],
+    ['1:23', 'Family, portal, bank', 'Send to family, the complaint for cybercrime.gov.in and the bank letter.'],
+    ['1:34', 'After the call', 'Save the acknowledgement number and follow the next steps.'],
+    ['1:41', 'OTPs stay hidden', 'Saathi never asks for an OTP or PIN and hides one if you type it.'],
+    ['1:53', 'Learn more', 'The problem, why voice, who it’s for and a demo in every language.'],
   ];
   return (
     <>
       <PageHero
         lang={lang}
         kicker="Demo video"
-        title="Saathi in under three minutes."
-        lead="A screen recording of the sample flow, from a spoken fraud story to a ready complaint, followed by the chapters of the narrated demo."
+        title="How to use Saathi, in two minutes."
+        lead="From a fraud story told in your own words to a complaint, a 1930 call script and a bank letter. Captions are on; no sound is needed."
       />
       <section aria-label="Video" className="bg-ink-900 pb-12">
         <div className={wrap}>
-          <video
-            className="aspect-video w-full rounded-3xl border border-white/10 bg-black shadow-2xl"
-            src="/demo-walkthrough.webm"
-            poster="/demo-poster.png"
-            controls
-            preload="none"
-            playsInline
-            data-testid="demo-video"
-          >
-            <a href="/demo-walkthrough.webm">Download the demo video</a>
-          </video>
-          <p className="mt-3 text-[14px] text-stone-400">Silent screen recording of the Hindi sample. The narrated version follows the chapters below.</p>
+          <HowToVideo />
+          <p className="mt-3 text-[14px] text-stone-400">
+            Recorded on the real site in offline mode (no AI keys). The microphone is simulated for the recording; everything else is the app as you will use it.
+          </p>
         </div>
       </section>
       <Block id="chapters" title="Chapters">
