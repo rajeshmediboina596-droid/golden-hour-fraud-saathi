@@ -15,3 +15,5 @@ test-results/
 # how-to video: the recorder writes here; the site serves the copy in public/
 docs/video/*.webm
 docs/video/.frames/
+docs/video/*.mp4
+docs/video/narration/

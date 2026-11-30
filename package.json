@@ -63,6 +63,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "globals": "^15.14.0",
     "marked": "^15.0.6",
+    "mp4-muxer": "^5.2.2",
     "postcss": "^8.4.49",
     "preact": "^11.2.0",
     "react": "^18.3.1",

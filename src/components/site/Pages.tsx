@@ -386,27 +386,27 @@ function DemoPage({ lang }: { lang: Lang }) {
 function DemoVideoPage({ lang }: { lang: Lang }) {
   // chapter times match docs/video/saathi-how-to-use.srt (scripts/record-howto.mjs)
   const chapters: Array<[string, string, string]> = [
-    ['0:05', 'Open Saathi', 'Any phone or computer. No app, no sign-up.'],
-    ['0:10', 'Pick your language', 'Eleven Indian languages, switched with one tap.'],
-    ['0:16', 'Say what happened', 'Tap the mic and tell the story in your own words.'],
-    ['0:24', 'What to do first', 'Saathi answers with the steps that protect your account, then how to report.'],
-    ['0:32', 'Prepare the complaint', 'The amount, bank, time and fraud type are already picked out.'],
-    ['0:39', 'One question at a time', 'Only what is missing: here, the fraudster’s number.'],
-    ['0:46', 'Paste the bank SMS', 'The UTR number is found automatically.'],
-    ['0:56', 'Your complaint is ready', 'The golden-hour timer and the Call 1930 button.'],
-    ['1:06', 'On the call', 'The script and the call coach: one line at a time, numbers digit by digit.'],
-    ['1:23', 'Family, portal, bank', 'Send to family, the complaint for cybercrime.gov.in and the bank letter.'],
-    ['1:34', 'After the call', 'Save the acknowledgement number and follow the next steps.'],
-    ['1:41', 'OTPs stay hidden', 'Saathi never asks for an OTP or PIN and hides one if you type it.'],
-    ['1:53', 'Learn more', 'The problem, why voice, who it’s for and a demo in every language.'],
+    ['0:10', 'Open Saathi', 'Any phone or computer. No app, no sign-up.'],
+    ['0:21', 'Pick your language', 'Eleven Indian languages, switched with one tap.'],
+    ['0:27', 'Say what happened', 'Tap the mic and tell the story in your own words.'],
+    ['0:35', 'What to do first', 'Saathi answers with the steps that protect your account, then how to report.'],
+    ['0:42', 'Prepare the complaint', 'The amount, bank, time and fraud type are already picked out.'],
+    ['0:53', 'One question at a time', 'Only what is missing: here, the fraudster’s number.'],
+    ['0:59', 'Paste the bank SMS', 'The UTR number is found automatically.'],
+    ['1:12', 'Your complaint is ready', 'The golden-hour timer and the Call 1930 button.'],
+    ['1:28', 'On the call', 'The script and the call coach: one line at a time, numbers digit by digit.'],
+    ['1:45', 'Family, portal, bank', 'Send to family, the complaint for cybercrime.gov.in and the bank letter.'],
+    ['1:59', 'After the call', 'Save the acknowledgement number and follow the next steps.'],
+    ['2:05', 'OTPs stay hidden', 'Saathi never asks for an OTP or PIN and hides one if you type it.'],
+    ['2:16', 'Learn more', 'The problem, why voice, who it’s for and a demo in every language.'],
   ];
   return (
     <>
       <PageHero
         lang={lang}
         kicker="Demo video"
-        title="How to use Saathi, in two minutes."
-        lead="From a fraud story told in your own words to a complaint, a 1930 call script and a bank letter. Captions are on; no sound is needed."
+        title="How to use Saathi, in under three minutes."
+        lead="From a fraud story told in your own words to a complaint, a 1930 call script and a bank letter. With a spoken guide and captions, so it works with or without sound."
       />
       <section aria-label="Video" className="bg-ink-900 pb-12">
         <div className={wrap}>

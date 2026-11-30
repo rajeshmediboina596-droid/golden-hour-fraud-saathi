@@ -1,14 +1,14 @@
 /**
  * The "how to use Saathi" video.
  *
- * After uploading docs/video/saathi-how-to-use.webm (with saathi-how-to-use.srt as captions) to YouTube,
+ * After uploading docs/video/saathi-how-to-use.mp4 (with saathi-how-to-use.srt as captions) to YouTube,
  * paste the video's link here. The /demo-video and /demo pages then show the YouTube player (loaded only
  * when someone presses play) with a link to YouTube; until then they play the copy served by the site.
  */
 export const YOUTUBE_URL = '';
 
-/** The self-hosted copy (made by scripts/record-howto.mjs). */
-export const VIDEO_SRC = '/saathi-how-to-use.webm';
+/** The self-hosted copy: 720p H.264 + AAC with the voice-over (made by scripts/howto-mux.mjs). */
+export const VIDEO_SRC = '/saathi-how-to-use.mp4';
 export const VIDEO_CAPTIONS = '/saathi-how-to-use.vtt';
 export const VIDEO_POSTER = '/saathi-video-poster.png';
 

@@ -67,10 +67,10 @@ test('demo video and demo pages serve the how-to video with captions', async ({ 
   for (const path of ['/demo-video', '/demo']) {
     await page.goto(`${path}?mute=1`);
     const video = page.getByTestId('demo-video');
-    await expect(video).toHaveAttribute('src', '/saathi-how-to-use.webm');
+    await expect(video).toHaveAttribute('src', '/saathi-how-to-use.mp4');
     await expect(video.locator('track')).toHaveAttribute('src', '/saathi-how-to-use.vtt');
   }
-  for (const file of ['/saathi-how-to-use.webm', '/saathi-how-to-use.vtt', '/saathi-video-poster.png']) {
+  for (const file of ['/saathi-how-to-use.mp4', '/saathi-how-to-use.vtt', '/saathi-video-poster.png']) {
     const res = await request.get(file, { headers: { Range: 'bytes=0-15' } });
     expect(res.status(), file).toBeLessThan(300);
   }

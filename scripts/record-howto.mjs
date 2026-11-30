@@ -1,16 +1,14 @@
-// "How to use Saathi" video: drives the real site in Chrome with a visible cursor and captions,
-// captures 1080p frames over the DevTools screencast, and encodes a VP9 WebM (YouTube accepts it)
-// plus a matching .srt subtitle file.
+// "How to use Saathi" video, step 2: drives the real site in Chrome with a visible cursor and captions
+// timed to the narration (scripts/howto-narration.json), and captures 1080p frames over the DevTools screencast.
 //
 //   npm run build && SARVAM_API_KEY= node dist-server/index.js   (offline mode: no AI keys)
 //   node scripts/record-howto.mjs [baseUrl]
 //
-// Output: docs/video/saathi-how-to-use.webm and docs/video/saathi-how-to-use.srt
+// Output: docs/video/.frames (1080p JPEG frames + frames.json), docs/video/saathi-how-to-use.srt / .vtt and
+// docs/video/cues.json. scripts/howto-mux.mjs then encodes the MP4 with the voice-over.
 // The microphone is simulated (the browser "hears" the sentence word by word); everything else is the real app.
 import { chromium } from '@playwright/test';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 const base = process.argv[2] ?? 'http://localhost:8080';
@@ -18,14 +16,6 @@ const OUT = path.resolve('docs/video');
 const FRAMES = path.join(OUT, '.frames');
 fs.rmSync(FRAMES, { recursive: true, force: true });
 fs.mkdirSync(FRAMES, { recursive: true });
-
-// Playwright's own ffmpeg build (mjpeg in, VP9 WebM out): no extra download needed
-function findFfmpeg() {
-  const root = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(os.homedir(), process.platform === 'win32' ? 'AppData/Local/ms-playwright' : '.cache/ms-playwright');
-  const dirs = fs.readdirSync(root).filter((d) => d.startsWith('ffmpeg-')).sort().reverse();
-  for (const d of dirs) for (const f of ['ffmpeg-win64.exe', 'ffmpeg-linux', 'ffmpeg-mac']) if (fs.existsSync(path.join(root, d, f))) return path.join(root, d, f);
-  throw new Error('Playwright ffmpeg not found: run `npx playwright install ffmpeg`');
-}
 
 const STORY = 'Someone called me just now saying he was from SBI. I shared the OTP and 24,999 rupees were debited from my account.';
 const NUMBER = 'The number was 98765 43210';
@@ -132,23 +122,59 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
 
-// ---- captions (also written as .srt) ----
+// ---- narration-driven captions (also written as .srt / .vtt, and cues.json for the voice-over) ----
+// each scene keeps its caption at least as long as its narration line takes to speak
+const LINES = JSON.parse(fs.readFileSync(path.resolve('scripts/howto-narration.json'), 'utf8'));
+const NARRATION = path.resolve('docs/video/narration');
+function wavSeconds(file) {
+  const b = fs.readFileSync(file);
+  let off = 12;
+  let byteRate = 0;
+  while (off < b.length - 8) {
+    const id = b.toString('ascii', off, off + 4);
+    const len = b.readUInt32LE(off + 4);
+    if (id === 'fmt ') byteRate = b.readUInt32LE(off + 16);
+    if (id === 'data') return len / byteRate;
+    off += 8 + len + (len % 2);
+  }
+  throw new Error(`no audio data in ${file}`);
+}
+const DUR = LINES.map((_, i) => wavSeconds(path.join(NARRATION, `${String(i).padStart(2, '0')}.wav`)));
 const cues = [];
 let t0 = 0;
 const now = () => Date.now() / 1000 - t0;
-async function caption(text, top = false) {
-  const last = cues[cues.length - 1];
-  // the same caption moved (bottom <-> top) is still one cue
-  if (!(last && last.end === undefined && last.text === text)) {
-    if (last && last.end === undefined) last.end = now();
-    if (text) cues.push({ start: now(), text });
-  }
-  await page.evaluate(([t, tp]) => window.__caption(t, tp), [text, top]);
+let need = 0;
+let shownAt = 0;
+async function settle() {
+  const left = need - (now() - shownAt);
+  if (left > 0) await pause(left * 1000);
 }
-async function card(html, text) {
+function open(i) {
   const last = cues[cues.length - 1];
   if (last && last.end === undefined) last.end = now();
-  if (text) cues.push({ start: now(), text });
+  if (i === null) return;
+  cues.push({ start: now(), text: LINES[i].show, line: i });
+  shownAt = now();
+  need = DUR[i] + 0.55;
+}
+/** show narration line i as the caption (its voice starts at the same moment in the final video) */
+async function say(i, top = false) {
+  await settle();
+  open(i);
+  await page.evaluate(([t, tp]) => window.__caption(t, tp), [LINES[i].show, top]);
+}
+async function clearCaption() {
+  await settle();
+  open(null);
+  await page.evaluate(() => window.__caption(''));
+}
+async function moveCaption(top) {
+  const last = cues[cues.length - 1];
+  await page.evaluate(([t, tp]) => window.__caption(t, tp), [last.text, top]);
+}
+async function card(html, i = null) {
+  await settle();
+  open(i);
   await page.evaluate((h) => window.__card(h), html);
 }
 
@@ -190,106 +216,98 @@ await page.getByTestId('hero').waitFor();
 await pause(1500);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
 t0 = Date.now() / 1000;
+await pause(400);
 
-await card(
-  '<h1>Saathi</h1><p>How to report a UPI or fake bank-call fraud in the golden hour</p><small>Free · 11 Indian languages · works offline</small>',
-  'Saathi: how to report a UPI or fake bank-call fraud in the golden hour.',
-);
-await pause(4500);
+await card('<h1>Saathi</h1><p>How to report a UPI or fake bank-call fraud in the golden hour</p><small>Free · 11 Indian languages · works offline</small>', 0);
+await settle();
 await card('');
 await pause(500);
 
-await caption('Lost money to a UPI scam or a fake bank call? Open Saathi on any phone or computer. No app, no sign-up.');
-await pause(5500);
+await say(1);
+await pause(1500);
 
-await caption('Pick your language: Saathi speaks 11 Indian languages.');
+await say(2);
 await clickOn(page.getByTestId('lang-hi'));
-await pause(2600);
+await pause(2400);
 await clickOn(page.getByTestId('lang-en'));
-await pause(1200);
 
-await caption('Tap the mic and say what happened, in your own words.');
+await say(3);
 await speak(STORY);
 await page.locator('[data-testid="assist-reply"]').first().waitFor({ timeout: 30_000 });
-await pause(1500);
+await pause(1200);
 
-await caption('Saathi tells you what to do first: protect your account, then report.');
-await smoothScroll(420);
-await pause(3500);
+await say(4);
 await smoothScroll(420);
 await pause(2500);
+await smoothScroll(420);
 
-await caption('Tap “Prepare my complaint”.');
+await say(5);
 await clickOn(page.getByTestId('assist-prepare').last());
 await page.locator('[data-key="q.fraudsterId"]').waitFor({ timeout: 30_000 });
-await pause(800);
 
-await caption('It has already picked out the amount, bank, time and type of fraud.');
+await say(6);
 await pointAt(page.getByTestId('field-amount'));
-await pause(4000);
 
-await caption('It asks only for what is missing, one question at a time.');
+await say(7);
 await page.locator('[data-key="q.fraudsterId"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-await pause(1500);
+await pause(1200);
 await speak(NUMBER);
 await page.getByTestId('sms-input').waitFor({ timeout: 30_000 });
-await pause(2000);
+await pause(1200);
 
-await caption('Paste the debit SMS from your bank: the UTR number is found for you.');
+await say(8);
 await clickOn(page.getByTestId('sms-input'));
 await page.getByTestId('sms-input').pressSequentially(SMS, { delay: 6 });
-await pause(600);
+await pause(500);
 await clickOn(page.getByTestId('sms-submit'));
 await page.getByTestId('prepare-button').waitFor({ timeout: 30_000 });
-await pause(2500);
+await pause(1500);
 
-await caption('Tap “Prepare my complaint” again.');
+await say(9);
+await pointAt(page.getByTestId('prepare-button'));
+await settle();
 await clickOn(page.getByTestId('prepare-button'));
 await page.getByTestId('result-screen').waitFor({ timeout: 30_000 });
 await page.evaluate(() => window.scrollTo({ top: 0 }));
-await pause(600);
+await pause(500);
 
-await caption('Your complaint is ready. The golden-hour timer shows how urgent the call is.');
+await say(10);
 await pointAt(page.getByTestId('golden-timer'));
-await pause(4500);
 
-await caption('Call 1930, the cyber fraud helpline, straight from here.');
+await say(11);
 await pointAt(page.getByTestId('call-1930'));
-await pause(4000);
 
-await caption('On the call, read this script. The call coach shows one line at a time, in big text.');
+await say(12);
 await pointAt(page.getByTestId('call-script'));
-await pause(2500);
+await settle();
 await clickOn(page.getByTestId('open-coach'));
-await caption('The call coach: one line at a time, in big text. Numbers are read digit by digit.', true);
+
+await say(13, true);
 for (let i = 0; i < 3; i++) {
   await pause(1700);
   await clickOn(page.getByTestId('coach-next'));
 }
-await pause(1600);
+await settle();
 await clickOn(page.getByTestId('coach-close'));
-await caption('');
-await pause(800);
+await clearCaption();
+await pause(500);
 
-await caption('Send it to a family member who can make the call for you.');
+await say(14);
 await clickOn(page.getByTestId('share-family'));
-await pause(3500);
 
-await caption('The complaint is ready to paste on cybercrime.gov.in, with a letter for your bank.');
+await say(15);
 await page.locator('#sec-complaint').scrollIntoViewIfNeeded();
-await pause(3500);
+await pause(Math.max(2500, (DUR[15] * 1000) / 2));
 await page.locator('#sec-letter').scrollIntoViewIfNeeded();
-await pause(3500);
 
-await caption('After the call, save the acknowledgement number. Saathi shows what to do next.');
+await say(16);
 await clickOn(page.getByTestId('ack-input'));
 await page.getByTestId('ack-input').pressSequentially('31211230012345', { delay: 60 });
 await clickOn(page.getByTestId('ack-save'));
-await pause(3500);
 
-await caption('Saathi never asks for your OTP or PIN, and hides them if you type one.');
+await say(17);
 await clickOn(page.getByTestId('back-to-chat'));
-await pause(800);
+await pause(600);
 const input = page.getByTestId('text-input');
 if (!(await input.isVisible())) await clickOn(page.getByTestId('type-toggle'));
 await clickOn(input);
@@ -297,55 +315,44 @@ const before = await page.locator('[data-testid="assist-reply"]').count();
 await input.pressSequentially('They also asked for my OTP 482913', { delay: 45 });
 await clickOn(page.getByTestId('text-send'));
 await page.waitForFunction((n) => document.querySelectorAll('[data-testid="assist-reply"]').length > n, before, { timeout: 30_000 });
-await caption('Saathi never asks for your OTP or PIN, and hides them if you type one.', true);
+await moveCaption(true);
 await page.locator('[data-testid="assist-reply"]').last().evaluate((el) => el.scrollIntoView({ block: 'start' }));
 await page.mouse.wheel(0, -160);
-await pause(4500);
+await pause(3000);
 
-await caption('Learn more on the site: the problem, why voice, who it’s for, and a demo in every language.');
+await say(18);
 const nav = page.getByTestId('site-header').getByRole('navigation');
 await clickOn(nav.getByRole('link', { name: 'The problem' }));
-await pause(2000);
+await pause(1600);
 await smoothScroll(500);
-await pause(1500);
+await pause(900);
 await clickOn(nav.getByRole('link', { name: 'Who it’s for' }));
-await pause(2600);
+await pause(2000);
 await clickOn(nav.getByRole('link', { name: 'Try the demo' }));
-await pause(3000);
-await caption('');
+await pause(1500);
+await clearCaption();
 
 await card(
   '<h1>Saathi</h1><p>We prepare the complaint so the 1930 call succeeds the first time.</p><small>Real reporting: 1930 · cybercrime.gov.in</small><p style="font-size:24px;color:#a8a29e">golden-hour-fraud-saathi.vercel.app</p>',
-  'Saathi prepares the complaint so the 1930 call succeeds the first time. Real reporting: 1930 or cybercrime.gov.in.',
+  19,
 );
-await pause(5500);
+await settle();
+await pause(1200);
 const end = now();
 const lastCue = cues[cues.length - 1];
 if (lastCue && lastCue.end === undefined) lastCue.end = end;
+fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify({ duration: end, cues }, null, 1));
 await cdp.send('Page.stopScreencast');
 await pause(300);
 await browser.close();
 
-// ---------------------------------------------------------------- encode: 30 fps, VP9, 1080p
-const FPS = 30;
+// ---------------------------------------------------------------- frames for the renderer
+// video time 0 is the first captured frame; captions and voice are shifted by the same amount.
+// scripts/howto-mux.mjs encodes these 1080p frames (straight from Chrome) with the voice-over.
 const first = frames[0][0];
-const total = Math.ceil((first + end - first) * FPS);
-const ffmpeg = spawn(
-  findFfmpeg(),
-  ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', 'pipe:0', '-c:v', 'libvpx-vp9', '-crf', '32', '-b:v', '0', '-deadline', 'good', '-cpu-used', '4', '-row-mt', '1', '-pix_fmt', 'yuv420p', path.join(OUT, 'saathi-how-to-use.webm')],
-  { stdio: ['pipe', 'inherit', 'inherit'] },
-);
-let k = 0;
-let cache = [-1, null];
-for (let i = 0; i < total; i++) {
-  const t = first + i / FPS;
-  while (k + 1 < frames.length && frames[k + 1][0] <= t) k++;
-  if (cache[0] !== k) cache = [k, fs.readFileSync(frames[k][1])];
-  if (!ffmpeg.stdin.write(cache[1])) await new Promise((r) => ffmpeg.stdin.once('drain', r));
-}
-ffmpeg.stdin.end();
-await new Promise((r, j) => ffmpeg.on('close', (c) => (c === 0 ? r() : j(new Error(`ffmpeg exited ${c}`)))));
-fs.rmSync(FRAMES, { recursive: true, force: true });
+const shift = first - t0;
+fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify({ duration: end - shift, cues: cues.map((c) => ({ ...c, start: c.start - shift, end: (c.end ?? end) - shift })) }, null, 1));
+fs.writeFileSync(path.join(FRAMES, 'frames.json'), JSON.stringify(frames.map(([t, f]) => [+(t - first).toFixed(4), path.basename(f)])));
 
 // ---------------------------------------------------------------- subtitles
 const ts = (s) => {
@@ -355,14 +362,12 @@ const ts = (s) => {
 };
 fs.writeFileSync(
   path.join(OUT, 'saathi-how-to-use.srt'),
-  cues.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end ?? end)}\n${c.text}\n`).join('\n'),
+  cues.map((c, i) => `${i + 1}\n${ts(c.start - shift)} --> ${ts((c.end ?? end) - shift)}\n${c.text}\n`).join('\n'),
 );
 // WebVTT for the site's <video> captions, and copies the site serves
 fs.writeFileSync(
   path.join(OUT, 'saathi-how-to-use.vtt'),
-  'WEBVTT\n\n' + cues.map((c) => `${ts(c.start).replace(',', '.')} --> ${ts(c.end ?? end).replace(',', '.')}\n${c.text}\n`).join('\n'),
+  'WEBVTT\n\n' + cues.map((c) => `${ts(c.start - shift).replace(',', '.')} --> ${ts((c.end ?? end) - shift).replace(',', '.')}\n${c.text}\n`).join('\n'),
 );
-fs.copyFileSync(path.join(OUT, 'saathi-how-to-use.webm'), path.resolve('public/saathi-how-to-use.webm'));
 fs.copyFileSync(path.join(OUT, 'saathi-how-to-use.vtt'), path.resolve('public/saathi-how-to-use.vtt'));
-const size = fs.statSync(path.join(OUT, 'saathi-how-to-use.webm')).size;
-console.log(`wrote docs/video/saathi-how-to-use.webm (${(size / 1048576).toFixed(1)} MB, ${end.toFixed(0)} s, ${frames.length} captured frames) and .srt (${cues.length} captions)`);
+console.log(`captured ${frames.length} frames (${(end - shift).toFixed(1)} s) to docs/video/.frames, wrote .srt / .vtt / cues.json (${cues.length} captions); next: node scripts/howto-mux.mjs`);
