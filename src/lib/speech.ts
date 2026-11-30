@@ -399,11 +399,35 @@ function speakBrowser(text: string, locale: string, opts: { rate?: number; onEnd
 }
 
 /**
+ * The name is written "Saathi" in every language (in Telugu, Kannada, Odia… the letters for "th" and "dh"
+ * look alike, so the local spelling was misread as "saadhi"). Voices get the local spelling back, so an
+ * Indian-language voice says "saathi" instead of spelling out or anglicising a Latin word.
+ */
+const SPOKEN_NAME: Record<string, string> = {
+  hi: 'साथी',
+  mr: 'साथी',
+  te: 'సాథీ',
+  kn: 'ಸಾಥಿ',
+  ta: 'சாத்தி',
+  ml: 'സാഥി',
+  bn: 'সাথী',
+  gu: 'સાથી',
+  pa: 'ਸਾਥੀ',
+  or: 'ସାଥୀ',
+  od: 'ସାଥୀ',
+};
+export function spokenName(text: string, locale: string): string {
+  const native = SPOKEN_NAME[locale.slice(0, 2).toLowerCase()];
+  return native ? text.replace(/Saathi/g, native) : text;
+}
+
+/**
  * Speak text. Returns true when a voice for the locale is (probably) available.
  * With the Sarvam voice on, the browser voice is used only if the server voice fails.
  */
-export function speak(text: string, locale: string, opts: { rate?: number; onEnd?: () => void } = {}): boolean {
+export function speak(raw: string, locale: string, opts: { rate?: number; onEnd?: () => void } = {}): boolean {
   stopSpeaking();
+  const text = spokenName(raw, locale);
   if (!text.trim()) {
     opts.onEnd?.();
     return false;

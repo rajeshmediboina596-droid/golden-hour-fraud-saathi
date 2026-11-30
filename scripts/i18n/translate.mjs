@@ -45,7 +45,7 @@ const langs = named.length ? named : Object.keys(SARVAM_CODE);
 
 /**
  * Slips found by reading the Sarvam output, fixed mechanically in the machine draft:
- * - Tamil wrote the name Saathi as "சாதி" ("caste"): use "சாத்தி".
+ * - Tamil wrote the name Saathi as "சாதி" ("caste"); the brand pass below now writes it as "Saathi".
  * - Helpline numbers read as years / ordinals ("1930ஆம் ஆண்டு" = "the year 1930", "1930-ലെ" = "of 1930").
  * - "script" (what to say) became "font" / "writing system".
  */
@@ -63,6 +63,14 @@ const FIXES = {
     [/ലിപി/g, 'സ്ക്രിപ്റ്റ്'],
   ],
 };
+
+/**
+ * The product name stays "Saathi" in Latin letters in every language. Written in the local script it was
+ * misread as "saadhi": the letters for "th" and "dh" are near twins in Telugu, Kannada, Odia and others.
+ * The voice still gets the native spelling (src/lib/speech.ts), so it is pronounced right.
+ * Suffixes stay attached, as with other brand names ("Saathiக்கு", like "WhatsAppలో").
+ */
+export const BRAND = /(?:साथी|సాథీ|ಸಾಥಿ|சாத்தி|சாதி|സാഥി|സാത്തി|সাথী|સાથી|ਸਾਥੀ|ସାଥୀ)(?![\p{M}])/gu;
 
 /** Things that must come through unchanged. */
 const placeholders = (s) => (s.match(/\{[a-z0-9]+\}/gi) ?? []).sort();
@@ -179,6 +187,7 @@ for (const lang of langs) {
     let value = override ?? (untranslatable(en) ? en : cache[en]);
     // known machine-translation slips, fixed in the machine draft only (never in hand-written text)
     if (override === undefined && typeof value === 'string') for (const [re, rep] of FIXES[lang] ?? []) value = value.replace(re, rep);
+    if (typeof value === 'string') value = value.replace(BRAND, 'Saathi');
     if (value === null || value === undefined) {
       fallbacks.push(`${section}.${key}`);
       value = en;
