@@ -20,6 +20,15 @@ async function expectNoZoomOut(page: Page, where: string) {
 
 for (const lang of LANGS) {
   test(`phone 320px, ${lang}, text 130%: no screen is wider than the phone`, async ({ page }) => {
+    // switch the page-level safety net off (src/index.css: overflow-x on html / body), so these checks
+    // still catch a real element that is too wide
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = 'html, body { overflow-x: visible !important; }';
+        document.head.append(s);
+      });
+    });
     await page.addInitScript((l) => {
       localStorage.setItem('saathi.lang', l);
       localStorage.setItem('saathi.scale', '1.3');
@@ -59,3 +68,30 @@ for (const lang of LANGS) {
     expect(save.x + save.width).toBeLessThanOrEqual(320.5);
   });
 }
+
+test('phone: even if something is too wide, the page never scrolls sideways or opens zoomed out', async ({ page }) => {
+  await page.addInitScript(() => {
+    if ('speechSynthesis' in window) window.speechSynthesis.speak = () => undefined;
+  });
+  await page.goto('/?sample=en&fast=1&mute=1');
+  await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });
+  // a deliberately too-wide element, like the one a phone's large font setting could create
+  await page.getByTestId('result-screen').evaluate((el) => {
+    const wide = document.createElement('div');
+    wide.style.cssText = 'width: 600px; height: 40px; background: red';
+    el.prepend(wide);
+  });
+  await page.mouse.wheel(300, 0);
+  await page.evaluate(() => window.scrollTo(300, 0));
+  await page.waitForTimeout(300);
+  const m = await page.evaluate(() => ({ x: window.scrollX, layout: window.innerWidth, zoom: window.visualViewport?.scale ?? 1 }));
+  expect(m.x).toBe(0);
+  expect(m.layout).toBe(320);
+  expect(m.zoom).toBeGreaterThanOrEqual(0.99);
+  // the sticky header and the sticky action bar still stick
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForTimeout(300);
+  expect((await page.getByTestId('site-header').boundingBox())!.y).toBeLessThanOrEqual(1);
+  const bar = (await page.getByTestId('sticky-bar').boundingBox())!;
+  expect(bar.y + bar.height).toBeLessThanOrEqual(720.5);
+});

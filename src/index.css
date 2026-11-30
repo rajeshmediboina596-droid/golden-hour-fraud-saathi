@@ -35,6 +35,10 @@
     /* keyboard focus never lands under the sticky header or the sticky bottom bar / dock (WCAG 2.4.11) */
     scroll-padding-top: 88px;
     scroll-padding-bottom: 120px;
+    /* the page never pans sideways or opens zoomed out on a phone, even if one element is a few px too
+       wide on some device (font size, browser); on the root this does not make a scroll box, so the
+       sticky header and bottom bar keep working */
+    overflow-x: hidden;
   }
   /* Tamil / Malayalam words can be longer than a 360px column at large text: let them break
      instead of widening the page (only kicks in when a single word would overflow) */
@@ -43,6 +47,8 @@
   }
   body {
     @apply bg-[#F3F2EF] font-sans text-slate-700 antialiased;
+    /* clip (not hidden): cuts off anything wider than the screen without making body a scroll box */
+    overflow-x: clip;
     line-height: 1.6;
     font-feature-settings: 'kern';
     text-rendering: optimizeLegibility;
