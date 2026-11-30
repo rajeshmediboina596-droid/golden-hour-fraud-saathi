@@ -10,6 +10,11 @@ Those seven files are **machine-drafted** with Sarvam AI's `mayura:v1` translato
 (native script, official but warm). They have not been reviewed by native speakers yet, and the
 site says so in the Languages section.
 
+The product name is always written **"Saathi"** in Latin letters. Written in a local script it was read as
+"saadhi" (the letters for "th" and "dh" are near twins in Telugu, Kannada, Odia and others), so `translate.mjs`
+runs a brand pass (`BRAND`) over every string after all other fixes, hand-written text included. The voice gets
+the local spelling back (`spokenName` in `src/lib/speech.ts`).
+
 ## Regenerate
 
 ```bash

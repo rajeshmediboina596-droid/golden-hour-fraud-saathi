@@ -24,6 +24,9 @@
     "deck:pdf": "node scripts/build-deck.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "demo:record": "node scripts/record-demo.mjs",
+    "video:voice": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/howto-voice.ps1",
+    "video:record": "node scripts/record-howto.mjs",
+    "video:mux": "node scripts/howto-mux.mjs",
     "icons": "node scripts/make-icons.mjs",
     "sarvam:check": "node --env-file-if-exists=.env scripts/sarvam-check.mjs"
   },

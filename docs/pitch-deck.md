@@ -97,9 +97,10 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 ### Built and tested
 
-- 435 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
-- 114 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
+- 440 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
+- 116 end-to-end browser tests: 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
 - Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 84–97 (median 90)
+- A narrated how-to video (2 min 41 s, voice-over and captions) on the website's demo-video page
 - Starts on a clean clone with no keys
 
 **Saathi: we prepare the complaint so the 1930 call succeeds the first time.**

@@ -1,6 +1,6 @@
 # Definition of Done: verification report
 
-Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) and re-verified on 29 Nov 2026 after the open-ended assistant, the Sarvam layer, the UI/UX pass and the charcoal + rust redesign (Docker Desktop was not running on 29 Nov; see row 1).
+Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) and re-verified on 29 Nov 2026 after the open-ended assistant, the Sarvam layer, the UI/UX pass and the charcoal + rust redesign (Docker Desktop was not running on 29 Nov; see row 1). Tests, typecheck and lint re-run on 30 Nov after the website pages, the 11 languages, the narrated how-to video and the "Saathi" name fix.
 
 | # | Item | Status | Evidence |
 |---|---|---|---|
@@ -9,22 +9,22 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 | 3 | Voice flow in Chrome (hi-IN, te-IN, kn-IN, en-IN); typing everywhere | ✅ automated / ⚠️ real mic is manual | e2e drives the real recognition pipeline with a fake `SpeechRecognition` and asserts locale `hi-IN`; typing, mic-denied and no-mic browser paths are tested. A live microphone must be checked by hand in Chrome (see the manual smoke list) |
 | 4 | "Try a sample" finishes in ~30 s in all 3 Indian languages | ✅ | e2e: hi / te / kn samples reach the result screen; at normal speed the Hindi sample takes about 16 s |
 | 5 | Extraction tests: 40+ utterances, 10+ SMS, coverage | ✅ | 55 utterances + 12 SMS formats with exact-field assertions, plus 119 assistant utterances in 4 languages and strict single-problem checks; 435 tests pass (96.7% lines overall); `src/lib` coverage 97.9% lines / 97.8% functions (`speech.ts` and `clipboard.ts` are browser wrappers, covered by e2e and excluded from unit coverage) |
-| 6 | Playwright e2e passes | ✅ | 114/114 passing: assistant with 6 different problems + an unknown one, AI streaming and fallback (mocked), complaint hand-off, themes, the full complaint completed offline after the first visit, the golden-hour timer, send to family and the call coach |
+| 6 | Playwright e2e passes | ✅ | 116/116 passing: assistant with 6 different problems + an unknown one, AI streaming and fallback (mocked), complaint hand-off, themes, the full complaint completed offline after the first visit, the golden-hour timer, send to family and the call coach |
 | 7 | No OTP / PIN / card numbers in any output | ✅ | `generate.test.ts` feeds six inputs with OTPs, PINs, CVV and card numbers and checks the chat text, complaint, all four scripts, the letter and the stored fields; e2e checks the chat bubble masks `482913` |
 | 8 | No fake filing; official-channel notice on the result screen | ✅ | No submit-to-portal code exists; `official-note` is asserted visible in e2e |
 | 9 | No personal data leaves the device; privacy note | ✅ | localStorage only; server stores nothing; AI mode is opt-in and sends masked text; privacy note with delete button on home |
 | 10 | Responsive 320 → desktop; AA contrast; Lighthouse | ✅ | e2e: no horizontal overflow at 320 / 360 / 768 / 1280 px, and every one of the 11 languages at 360 px with 1.5x text. Lighthouse 13.6 mobile, 30 Nov: Accessibility 100, Best practices 100, SEO 100; Performance 96, 86, 97, 90, 84 over 5 runs (median 90; first paint 0.6 s, LCP 0.6 s in most runs, total blocking time 190–540 ms, CLS 0). How: below-the-fold sections render in small idle steps (or at once on the first scroll / tap / key), the hero shows the current language chip first and the other ten at the first idle moment, the offline engine loads on first interaction instead of a timer, the Latin fonts and the chosen language's script fonts are preloaded, and language names use system fonts. |
 | 11 | 300+ lines of original code; commit history; README | ✅ | ~4,700 lines of app code and ~1,200 lines of tests; one commit per milestone; README with setup, architecture, screenshots and limitations. public at github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi (GitHub API reports `visibility: public`) |
-| 12 | `docs/pitch-deck.md` and demo script | ✅ | `docs/pitch-deck.md`, text-based `docs/pitch-deck.pdf` (8 pages, `npm run deck:pdf`), `docs/demo-script.md`, silent walkthrough recording `docs/demo-walkthrough.webm` |
-| 13 | Optional live link | ⏳ | `render.yaml` and Dockerfile ready; deploying needs the owner's hosting account |
+| 12 | `docs/pitch-deck.md` and demo script | ✅ | `docs/pitch-deck.md`, text-based `docs/pitch-deck.pdf` (8 pages, `npm run deck:pdf`), `docs/demo-script.md`, narrated how-to video (2 min 41 s, male voice-over, captions; `docs/video/README.md`) on `/demo-video` |
+| 13 | Optional live link | ✅ | https://golden-hour-fraud-saathi.vercel.app (static build, offline mode); `render.yaml` and Dockerfile ready for a full Node deploy |
 
 ## Commands
 
 ```bash
 npm run typecheck   # 0 errors
 npm run lint        # clean
-npm run coverage    # 435 passed, 96.7% lines
-npm run e2e         # build + 114 passed
+npm run coverage    # 440 passed, 96.0% lines
+npm run e2e         # build + 116 passed (use --workers=2 on a machine with little free memory)
 docker compose up --build
 curl localhost:8080/api/health
 ```
