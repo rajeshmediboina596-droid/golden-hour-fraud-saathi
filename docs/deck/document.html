@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Golden-Hour Fraud Saathi: project document</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 700; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
+
+  :root { --ink: #18191A; --rust: #87482D; --tint: #FBF3EE; --text: #3A3633; --muted: #6B6560; --line: #DEDAD4; }
+  @page { size: A4; margin: 22mm 20mm 20mm; }
+  @page :first { margin-top: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Inter, sans-serif; font-size: 10.5pt; line-height: 1.55; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  h1, h2, h3 { font-family: Manrope, sans-serif; color: var(--ink); margin: 0; }
+  h2 { font-size: 17pt; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 4mm; padding-top: 2mm; display: flex; gap: 3mm; align-items: baseline; break-after: avoid; }
+  h2 .n { color: var(--rust); }
+  h3 { font-size: 11.5pt; font-weight: 700; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  strong { color: var(--ink); font-weight: 600; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  section { margin-bottom: 9mm; }
+  .brk { break-before: page; }
+
+  /* title block */
+  .title { padding-top: 22mm; border-bottom: 1px solid var(--line); padding-bottom: 8mm; margin-bottom: 8mm; }
+  .brand { display: flex; align-items: center; gap: 3mm; font-family: Manrope; font-weight: 800; font-size: 13pt; color: var(--ink); }
+  .title h1 { margin-top: 10mm; font-size: 26pt; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; max-width: 150mm; }
+  .title .sub { margin-top: 4mm; font-size: 12.5pt; color: var(--text); max-width: 150mm; }
+  .meta { margin-top: 7mm; display: grid; grid-template-columns: 32mm 1fr; gap: 1.2mm 4mm; font-size: 9.5pt; }
+  .meta dt { color: var(--muted); } .meta dd { margin: 0; color: var(--ink); }
+
+  .summary { background: var(--tint); border-left: 3px solid var(--rust); padding: 4mm 5mm; margin-bottom: 8mm; }
+  .summary h3 { margin-top: 0; }
+  .summary p:last-child { margin-bottom: 0; }
+  .toc { font-size: 10pt; columns: 2; column-gap: 10mm; padding-left: 5mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; line-height: 1.45; break-inside: auto; }
+  th { text-align: left; font-family: Manrope; font-weight: 700; color: var(--ink); background: #F3F2EF; padding: 2mm 3mm; border-bottom: 1.5px solid var(--ink); }
+  td { padding: 2.2mm 3mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { font-weight: 600; color: var(--ink); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 3mm 0 4mm; }
+  .stats div { border-top: 2px solid var(--rust); padding-top: 2mm; }
+  .stats b { display: block; font-family: Manrope; font-weight: 800; font-size: 15pt; color: var(--rust); line-height: 1.2; }
+  .stats span { font-size: 8.8pt; line-height: 1.35; display: block; }
+
+  figure { margin: 4mm 0; break-inside: avoid; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .shots div { border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; height: 62mm; }
+  .shots img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  .shots + figcaption { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+
+  .note { font-size: 9.5pt; background: #F3F2EF; padding: 3mm 4mm; border-radius: 2mm; }
+  .src { font-size: 8.5pt; color: var(--muted); }
+  a { color: var(--rust); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <div class="brand">
+    <svg width="22" height="25" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 1 2 6v9c0 8.5 5.6 15.2 13 18 7.4-2.8 13-9.5 13-18V6L15 1Z" fill="#87482D"/><path d="m9 17 4.2 4.2L21.5 13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Golden-Hour Fraud Saathi
+  </div>
+  <h1>A voice-first assistant that prepares a fraud victim's complaint so the 1930 call succeeds the first time</h1>
+  <p class="sub">Project document for the Wispr Flow x Scaler "Build for Bharat" hackathon, Round 2</p>
+  <dl class="meta">
+    <dt>Theme</dt><dd>Public infrastructure and civic services</dd>
+    <dt>Live app</dt><dd><a href="https://golden-hour-fraud-saathi.vercel.app">golden-hour-fraud-saathi.vercel.app</a></dd>
+    <dt>Source code</dt><dd><a href="https://github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi">github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi</a></dd>
+    <dt>Date</dt><dd>30 November 2026</dd>
+  </dl>
+</div>
+
+<div class="summary">
+  <h3>Summary</h3>
+  <p>When money is stolen through a UPI scam or a fake bank call, it can usually be frozen only if the victim reports it within minutes to the 1930 helpline or cybercrime.gov.in, with exact transaction details. Victims in panic, often elderly and not comfortable with English, cannot find those details.</p>
+  <p>Saathi lets the victim simply speak, in any of 11 Indian languages. It pulls out the bank, amount, time, fraud type, fraudster's phone or UPI ID and the UTR number, asks only for what is missing, and produces a ready complaint, a script for the 1930 call in the victim's language, and a bank block-request letter. It works fully offline with no API keys; Sarvam AI improves speech and conversation when available. Saathi does not file complaints: it prepares the victim for the official channels.</p>
+</div>
+
+<ol class="toc">
+  <li>Problem and solution</li>
+  <li>Who it is for</li>
+  <li>What it depends on</li>
+  <li>Launch plan</li>
+  <li>Risks and trust</li>
+  <li>Current status and testing</li>
+</ol>
+
+<section class="brk">
+  <h2><span class="n">1</span>Problem and solution</h2>
+
+  <h3>Who has the problem</h3>
+  <p>People who have just lost money to online financial fraud in India: UPI scams, fake bank or KYC calls, OTP fraud, fake customer care, QR-code scams and remote-access app scams. The scale is large and growing:</p>
+  <div class="stats">
+    <div><b>24 lakh</b><span>financial-fraud complaints on the national cybercrime portal in 2025</span></div>
+    <div><b>₹22,495 cr</b><span>reported lost to these frauds in 2025</span></div>
+    <div><b>~6,600</b><span>new complaints every day</span></div>
+    <div><b>₹11,158 cr</b><span>saved by the 1930 system across 32.80 lakh complaints (to 30 June 2026)</span></div>
+  </div>
+  <p>The last figure shows that fast reporting works. But the money can be frozen only if the victim reports within minutes, and the helpline needs exact details. In panic, victims cannot:</p>
+  <ul>
+    <li>find the <strong>UTR (transaction reference) number</strong>, which is buried in a bank SMS;</li>
+    <li>remember the <strong>fraudster's UPI ID or phone number</strong>;</li>
+    <li>recall the <strong>time, bank and amount</strong> in order;</li>
+    <li>fill an <strong>English web form</strong> full of banking terms.</li>
+  </ul>
+  <p>Every minute lost looking for these details lowers the chance of getting the money back.</p>
+
+  <h3>How Saathi solves it</h3>
+  <ol>
+    <li><strong>Speak.</strong> The victim taps one large microphone button and says what happened, in their own language, in any order. Mixed speech such as Hinglish works.</li>
+    <li><strong>Understand.</strong> Saathi extracts the bank, amount, time, fraud type, fraudster's phone or UPI ID and UTR. A live checklist shows what it has understood. For non-money problems (hacked WhatsApp, stolen phone, sextortion, loan-app harassment, "digital arrest"), 55 built-in playbooks give the right steps: protect first, report second.</li>
+    <li><strong>Ask only what is missing.</strong> One short question at a time, shown on screen and spoken aloud. The victim can skip a question or correct an answer.</li>
+    <li><strong>Read the bank SMS.</strong> The victim pastes or reads out the debit SMS; the UTR and amount are filled in automatically. OTPs and card numbers are hidden.</li>
+    <li><strong>Get ready to call.</strong> The result screen gives a complete complaint, a "say this when they answer" script in the victim's language, a bank block-request letter, a one-tap Call 1930 button, a timer showing how long ago the money was taken, a large-text call coach that reads the UTR digit by digit, a way to send everything to a family member, and a place to save the acknowledgement number.</li>
+  </ol>
+
+  <figure>
+    <div class="shots">
+      <div><img src="../screenshots/01-home-hindi.png" alt="Home screen in Hindi"></div>
+      <div><img src="../screenshots/10-assistant-multi.png" alt="Assistant reply"></div>
+      <div><img src="../screenshots/04-sms-step.png" alt="Bank SMS step"></div>
+      <div><img src="../screenshots/05-result-top.png" alt="Result screen"></div>
+    </div>
+    <figcaption><span>Figure 1. Speak in your language</span><span>Figure 2. Clear next steps</span><span>Figure 3. UTR read from the SMS</span><span>Figure 4. Complaint ready, Call 1930</span></figcaption>
+  </figure>
+
+  <p class="note"><strong>Positioning.</strong> Saathi complements the 1930 helpline and the National Cybercrime Reporting Portal. It does the structuring step before filing. It never simulates filing, and every result tells the user that final reporting must be completed on 1930 or cybercrime.gov.in.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Who it is for</h2>
+  <h3>Users</h3>
+  <ul>
+    <li><strong>Primary: fraud victims in the first minutes after the fraud.</strong> Especially elderly people, regional-language speakers and first-time smartphone users, who find English forms and banking terms hardest.</li>
+    <li><strong>Secondary: family members</strong> helping a parent or grandparent report. Saathi gives them the same complaint and call script to read out.</li>
+    <li><strong>Everyone who uses UPI, before anything happens.</strong> Saathi is a link people can save in advance, shared over WhatsApp or through QR posters in bank branches.</li>
+  </ul>
+  <h3>How many users there could be</h3>
+  <table>
+    <thead><tr><th style="width:42mm">Group</th><th style="width:38mm">Size</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Immediate users</td><td>~6,600 a day<br>24 lakh+ a year</td><td>People already reporting financial fraud in India. Each needs the same handful of details on the 1930 call.</td></tr>
+      <tr><td>Wider audience</td><td>Crores of UPI users</td><td>Every UPI user is a potential victim and can keep Saathi ready before they need it.</td></tr>
+      <tr><td>Languages covered</td><td>11</td><td>Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English, by voice and text.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="brk">
+  <h2><span class="n">3</span>What it depends on</h2>
+  <p>Saathi is built so that the whole product works with <strong>no API keys and no network</strong>. AI services make it more natural, but nothing depends on them.</p>
+  <table>
+    <thead><tr><th style="width:44mm">Tool or service</th><th style="width:44mm">What it does</th><th style="width:26mm">Cost today</th><th>If it becomes costly or stops working</th></tr></thead>
+    <tbody>
+      <tr><td>Our offline engine</td><td>55 playbooks with BM25 search, rule-based complaint parser, call script and UI in 11 languages</td><td>Free, runs on the phone</td><td>Nothing changes. This is the core, and it works with no key and no internet.</td></tr>
+      <tr><td>Sarvam AI: saaras:v4</td><td>Speech-to-text in Indian languages</td><td>Pay per use, optional</td><td>Falls back to the browser's free speech recognition, then to typing.</td></tr>
+      <tr><td>Sarvam AI: bulbul:v3</td><td>Natural Indian-language voice for spoken replies</td><td>Pay per use, optional</td><td>Falls back to the phone's built-in voices.</td></tr>
+      <tr><td>Sarvam AI: mayura:v1</td><td>Translates the victim's words into English for the complaint</td><td>Pay per use, optional</td><td>The complaint uses the parser's structured English fields; the original words are kept as spoken.</td></tr>
+      <tr><td>Sarvam AI: sarvam-105b chat</td><td>Conversational replies, streamed</td><td>Pay per use, optional</td><td>Falls back to the offline playbooks. A failure mid-conversation also falls back.</td></tr>
+      <tr><td>Claude (Anthropic)</td><td>Alternative AI for extraction, if Sarvam is not set</td><td>Pay per use, optional</td><td>Same fallbacks as above.</td></tr>
+      <tr><td>Browser speech (Chrome, Android)</td><td>Free speech recognition and voices</td><td>Free</td><td>Typing always works. Can move to Bhashini or on-device speech models.</td></tr>
+      <tr><td>Hosting</td><td>One small container: static files and a small Node server</td><td>Near zero</td><td>Runs on any host, or fully offline with one <strong>docker compose up</strong>.</td></tr>
+    </tbody>
+  </table>
+  <p>When no key is set, the app shows <strong>"Offline mode · AI key not set"</strong> and continues with every feature. Because AI is an add-on and not a requirement, running costs can only go down. When AI is on, only masked text (OTP and card numbers removed on the phone and again on the server) and the voice recording are sent to Sarvam for that moment; nothing is stored.</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Launch plan</h2>
+  <p>Fraud victims are reached best through people and places they already trust. The plan starts small and supervised, then grows through partners.</p>
+  <table>
+    <thead><tr><th style="width:32mm">Phase</th><th>How we reach users</th></tr></thead>
+    <tbody>
+      <tr><td>Pilot<br><span style="font-weight:400;color:var(--muted)">Months 0 to 3</span></td><td><ul style="margin:0">
+        <li>Supervised pilots with cyber-awareness NGOs, senior-citizen associations and state cyber cells.</li>
+        <li>QR posters in bank branches and post offices: "Cheated? Scan before you call 1930."</li>
+        <li>A WhatsApp-shareable link that families forward to parents.</li></ul></td></tr>
+      <tr><td>Grow<br><span style="font-weight:400;color:var(--muted)">Months 3 to 12</span></td><td><ul style="margin:0">
+        <li>Bank customer-awareness campaigns (the bank block-request letter is already in the app).</li>
+        <li>Deeper complaint parsing for all 11 languages, then more Indian languages.</li>
+        <li>An official 1930 deep link.</li></ul></td></tr>
+      <tr><td>Integrate<br><span style="font-weight:400;color:var(--muted)">After 12 months</span></td><td><ul style="margin:0">
+        <li>Work with I4C and state governments toward approved integrations, such as pre-filled portal fields.</li>
+        <li>Never a fake filing and never an unofficial number.</li></ul></td></tr>
+    </tbody>
+  </table>
+  <h3>How we will measure success</h3>
+  <ul>
+    <li><strong>Time to a complete complaint:</strong> under 3 minutes (the sample flow takes about 30 seconds).</li>
+    <li><strong>Complete 1930 calls:</strong> 90%+ of calls with amount, time, bank, UTR and fraudster ID on the first try.</li>
+    <li><strong>Follow-through:</strong> share of users who save an acknowledgement number.</li>
+  </ul>
+  <p>Metrics will be aggregate and opt-in only. There are no accounts, analytics or ads.</p>
+</section>
+
+<section class="brk">
+  <h2><span class="n">5</span>Risks and trust</h2>
+  <table>
+    <thead><tr><th style="width:52mm">Risk</th><th>How Saathi handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Fake "fraud-help" apps that steal OTPs</td><td>Saathi never asks for an OTP, PIN, CVV or password, hides them if spoken or pasted, and says so in a banner on every screen. The code is open source.</td></tr>
+      <tr><td>Users think Saathi filed the complaint</td><td>Every result says final reporting must be completed on 1930 or cybercrime.gov.in. There is no fake submission anywhere.</td></tr>
+      <tr><td>Personal data leaks</td><td>Nothing is stored on a server: no accounts, no analytics, data stays in the phone's local storage with one-tap delete.</td></tr>
+      <tr><td>Wrong details picked up</td><td>A live checklist shows what was understood, every field is editable, and missing items are marked, never invented.</td></tr>
+      <tr><td>AI gives wrong advice</td><td>AI replies may only contain official numbers (1930, 112, 1098, 181, 14416, 1915) and are labelled "Written by AI, check before acting". Offline playbooks are reviewed text.</td></tr>
+      <tr><td>No microphone on the device</td><td>A typing fallback runs the same pipeline, with a clear message.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Limitation:</strong> Saathi cannot freeze money or file complaints. It prepares accurate information so the official channels can act faster.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Current status and testing</h2>
+  <p>Saathi is a working product, not a mock-up. It runs in the browser on any phone and starts with a single command.</p>
+  <ul>
+    <li><strong>440 unit tests</strong> with about 98% coverage, including 174 spoken stories across languages (with typos) and 12 bank-SMS formats.</li>
+    <li><strong>127 end-to-end browser tests</strong>, covering every language on a small phone with large text, voice and typing, offline use, and light and dark themes.</li>
+    <li><strong>Lighthouse (mobile):</strong> Accessibility 100, Best practices 100, SEO 100, Performance median 90.</li>
+    <li><strong>No keys needed:</strong> <code>docker compose up</code> on a clean copy starts the full app.</li>
+    <li>A narrated how-to video (2 min 41 s) is on the website's demo-video page.</li>
+  </ul>
+  <p class="src">Sources for statistics: 2025 complaint and loss figures from MHA's reply in the Rajya Sabha (February 2026), as reported by the Free Press Journal; ₹11,158 crore saved across 32.80 lakh complaints till 30 June 2026, per I4C / MHA, as reported by Outlook Money.</p>
+</section>
+
+</body>
+</html>

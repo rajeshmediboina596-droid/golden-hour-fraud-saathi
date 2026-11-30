@@ -22,6 +22,7 @@
     "coverage": "vitest run --coverage",
     "e2e": "npm run build && playwright test",
     "deck:pdf": "node scripts/build-deck.mjs",
+    "doc:pdf": "node scripts/build-doc.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "demo:record": "node scripts/record-demo.mjs",
     "video:voice": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/howto-voice.ps1",
