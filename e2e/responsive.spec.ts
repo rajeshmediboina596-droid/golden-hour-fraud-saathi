@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const width of [360, 768, 1280]) {
+for (const width of [320, 360, 768, 1280]) {
   test(`no horizontal overflow at ${width}px (home and result)`, async ({ page }) => {
     await page.addInitScript(() => {
       if ('speechSynthesis' in window) window.speechSynthesis.speak = () => undefined;

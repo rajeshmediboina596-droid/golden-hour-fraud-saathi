@@ -35,7 +35,7 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
         <select
           value={lang}
           onChange={(e) => onChange(e.target.value as Lang)}
-          className="lang-name h-11 max-w-[124px] cursor-pointer appearance-none rounded-xl border border-white/20 bg-white/10 pl-3 pr-8 text-[15px] font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="lang-name h-11 max-w-[124px] cursor-pointer appearance-none rounded-xl border border-white/20 bg-white/10 pl-3 pr-8 max-[359px]:max-w-[100px] max-[359px]:pl-2 max-[359px]:pr-7 text-[15px] font-semibold text-white transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           // a select is sized by measuring every option in its own font: system fonts here, or the page would
           // download a webfont for all 11 scripts just to measure them
           data-testid="lang-select"

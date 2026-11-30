@@ -54,7 +54,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             <ul className="flex flex-wrap gap-x-5 gap-y-1 lg:justify-end">
               {([['/', 'page.home'], ...PAGES] as const).map(([p, key]) => (
                 <li key={p}>
-                  <a {...link(p)} className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                  <a {...link(p)} className="inline-flex min-h-[44px] min-w-[44px] items-center text-[15px] font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     {t(lang, key)}
                   </a>
                 </li>

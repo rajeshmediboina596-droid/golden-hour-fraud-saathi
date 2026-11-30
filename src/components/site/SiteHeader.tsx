@@ -51,7 +51,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900 text-white" data-testid="site-header">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-1 px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
         <a {...link('/')} className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Saathi">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={22} />
@@ -77,7 +77,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
           </nav>
         )}
 
-        <div className="ml-auto flex items-center gap-1 lg:gap-1.5">
+        <div className="ml-auto flex items-center gap-0.5 min-[360px]:gap-1 lg:gap-1.5">
           <button
             type="button"
             onClick={onSound}
@@ -123,7 +123,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
                   {...link(id)}
                   aria-current={route === id ? 'page' : undefined}
                   onClickCapture={() => setOpen(false)}
-                  className="flex min-h-[52px] items-center rounded-xl px-3 text-[17px] font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex min-h-[52px] items-center rounded-xl px-3 text-[17px] font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-[current=page]:bg-white/10 aria-[current=page]:text-amber-200"
                 >
                   {t(lang, key)}
                 </a>
