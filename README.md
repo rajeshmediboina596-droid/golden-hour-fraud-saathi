@@ -72,7 +72,7 @@ Say or type anything about a cyber-safety problem: *"my phone was stolen and som
    - **Call 1930** (`tel:1930`) and **Open cybercrime.gov.in** buttons
    - an **acknowledgement-number tracker** and follow-up checklist, saved on the device
 
-**Try a sample** runs the complaint flow in any of the 11 languages in about 15–30 seconds (the `/demo` page has one button per language). A narrated how-to video (2 min 36 s, voice-over and captions) plays on `/demo-video`; [`docs/video/README.md`](docs/video/README.md) explains how it is made and uploaded.
+**Try a sample** runs the complaint flow in any of the 11 languages in about 15–30 seconds (the `/demo` page has one button per language). A narrated how-to video (2 min 41 s, male voice-over and captions) plays on `/demo-video`; [`docs/video/README.md`](docs/video/README.md) explains how it is made and uploaded.
 
 ### Works offline, installs like an app
 

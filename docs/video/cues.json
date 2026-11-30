@@ -1,125 +1,125 @@
 {
- "duration": 155.81498908996582,
+ "duration": 161.5361590385437,
  "cues": [
   {
-   "start": 0.37698912620544434,
-   "text": "Saathi helps you report a UPI or fake bank-call fraud in the golden hour: the first minutes, when the money can still be frozen.",
+   "start": 0.3981590270996094,
+   "text": "Saathi helps you report a UPI fraud, or a fake phone call from your bank, in the golden hour: the first minutes, when the money can still be frozen.",
    "line": 0,
-   "end": 9.81498908996582
+   "end": 11.46915888786316
   },
   {
-   "start": 10.318989038467407,
-   "text": "Lost money to a UPI scam or a fake bank call? Open Saathi on any phone or computer. No app to install, no sign-up.",
+   "start": 11.978158950805664,
+   "text": "Lost money to a UPI scam or a fake phone call from your bank? Open Saathi on any phone or computer. No app to install, no sign-up.",
    "line": 1,
-   "end": 21.33898901939392
+   "end": 23.38115906715393
   },
   {
-   "start": 21.33898901939392,
+   "start": 23.38115906715393,
    "text": "Pick your language: Saathi understands and answers in 11 Indian languages.",
    "line": 2,
-   "end": 27.787989139556885
+   "end": 29.915158987045288
   },
   {
-   "start": 27.787989139556885,
+   "start": 29.915158987045288,
    "text": "Tap the mic and say what happened, in your own words.",
    "line": 3,
-   "end": 35.44998908042908
+   "end": 37.62615895271301
   },
   {
-   "start": 35.44998908042908,
-   "text": "Saathi replies with what to do first: protect your account, then report the fraud.",
+   "start": 37.62615895271301,
+   "text": "Saathi replies with the first things to do: protect your account, then report the fraud.",
    "line": 4,
-   "end": 42.17298913002014
+   "end": 44.65315890312195
   },
   {
-   "start": 42.17298913002014,
+   "start": 44.65315890312195,
    "text": "When money is involved, tap “Prepare my complaint”.",
    "line": 5,
-   "end": 46.86898899078369
+   "end": 49.64915895462036
   },
   {
-   "start": 46.86898899078369,
-   "text": "It has already picked out the amount, the bank, the time and the type of fraud from what you said.",
+   "start": 49.64915895462036,
+   "text": "It has already picked out the amount, the bank, when it happened and the type of fraud from what you said.",
    "line": 6,
-   "end": 53.74498915672302
+   "end": 57.51715898513794
   },
   {
-   "start": 53.74498915672302,
+   "start": 57.51715898513794,
    "text": "Then it asks only for what is missing, one short question at a time.",
    "line": 7,
-   "end": 59.590989112854004
+   "end": 63.38115906715393
   },
   {
-   "start": 59.590989112854004,
-   "text": "Paste the debit SMS from your bank, and Saathi finds the UTR reference number for you.",
+   "start": 63.38115906715393,
+   "text": "Paste the debit SMS your bank sent, and Saathi finds the UTR reference number for you.",
    "line": 8,
-   "end": 66.75398898124695
+   "end": 71.89815902709961
   },
   {
-   "start": 66.75398898124695,
+   "start": 71.89815902709961,
    "text": "Check the summary and tap “Prepare my complaint”.",
    "line": 9,
-   "end": 72.98398900032043
+   "end": 78.43915891647339
   },
   {
-   "start": 72.98398900032043,
+   "start": 78.43915891647339,
    "text": "Your complaint is ready. The golden-hour timer shows how long ago the money was taken, so you know how urgent the call is.",
    "line": 10,
-   "end": 81.99498915672302
+   "end": 87.32615900039673
   },
   {
-   "start": 81.99498915672302,
+   "start": 87.32615900039673,
    "text": "Call 1930, the national cyber fraud helpline, straight from this screen.",
    "line": 11,
-   "end": 88.71198916435242
+   "end": 94.09915900230408
   },
   {
-   "start": 88.71198916435242,
+   "start": 94.09915900230408,
    "text": "On the call, read this script. It is written in your language.",
    "line": 12,
-   "end": 95.1369891166687
+   "end": 100.69015884399414
   },
   {
-   "start": 95.1369891166687,
+   "start": 100.69015884399414,
    "text": "The call coach shows one line at a time in large text, and reads long numbers digit by digit.",
    "line": 13,
-   "end": 104.67798900604248
+   "end": 110.26715898513794
   },
   {
-   "start": 105.18198895454407,
+   "start": 110.78115892410278,
    "text": "Send everything to a family member who can make the call for you.",
    "line": 14,
-   "end": 110.40998911857605
+   "end": 116.09415888786316
   },
   {
-   "start": 110.40998911857605,
+   "start": 116.09415888786316,
    "text": "The complaint is ready to paste on cybercrime.gov.in, with a letter for your bank to block your card and hold the money.",
    "line": 15,
-   "end": 119.24698901176453
+   "end": 124.66615891456604
   },
   {
-   "start": 119.24698901176453,
+   "start": 124.66615891456604,
    "text": "After the call, save the acknowledgement number. Saathi shows you what to do next.",
    "line": 16,
-   "end": 125.79598903656006
+   "end": 131.2551589012146
   },
   {
-   "start": 125.79598903656006,
+   "start": 131.2551589012146,
    "text": "Saathi never asks for your OTP or PIN. If you type one, it is hidden and left out of everything it prepares.",
    "line": 17,
-   "end": 136.0709891319275
+   "end": 141.73715901374817
   },
   {
-   "start": 136.0709891319275,
-   "text": "The website also explains the problem, why Saathi is voice-first, who it is for, and has a demo in every language.",
+   "start": 141.73715901374817,
+   "text": "The website also explains the problem, why Saathi is voice-first, who it is made for, and has a demo in every language.",
    "line": 18,
-   "end": 146.2619891166687
+   "end": 152.00215888023376
   },
   {
-   "start": 146.2639889717102,
+   "start": 152.00415897369385,
    "text": "Saathi does not replace 1930. It prepares the complaint so the call succeeds the first time.",
    "line": 19,
-   "end": 155.81498908996582
+   "end": 161.5361590385437
   }
  ]
 }

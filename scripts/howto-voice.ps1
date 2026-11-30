@@ -1,7 +1,9 @@
 # Synthesises the how-to video's narration (scripts/howto-narration.json) with a local Windows voice.
-#   powershell -ExecutionPolicy Bypass -File scripts/howto-voice.ps1 [-Voice "Microsoft Zira"] [-Rate 0.95]
+#   powershell -ExecutionPolicy Bypass -File scripts/howto-voice.ps1 [-Voice "Microsoft Mark"] [-Rate 0.92] [-OutDir path]
+# Each line's "say" is an SSML fragment: <say-as interpret-as="characters"> spells UPI / UTR / OTP letter by letter,
+# <phoneme> gives Saathi its Hindi sound, <break> adds a pause. "show" is the caption.
 # Output: docs/video/narration/NN.wav (one file per line). Nothing leaves the machine.
-param([string]$Voice = 'Microsoft Zira', [double]$Rate = 0.95)
+param([string]$Voice = 'Microsoft Mark', [double]$Rate = 0.92, [string]$OutDir = '')
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -20,18 +22,20 @@ function Await($op, [Type]$type) {
 
 $root = Split-Path -Parent $PSScriptRoot
 $lines = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'scripts/howto-narration.json') | ConvertFrom-Json
-$out = Join-Path $root 'docs/video/narration'
+$out = if ($OutDir) { $OutDir } else { Join-Path $root 'docs/video/narration' }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 $synth = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
 $v = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.DisplayName -eq $Voice } | Select-Object -First 1
 if (-not $v) { throw "Voice '$Voice' is not installed" }
 $synth.Voice = $v
+# the SSML <prosody rate> attribute is ignored by these voices: set the rate on the synthesizer
+$synth.Options.SpeakingRate = $Rate
 
 $i = 0
 foreach ($line in $lines) {
-  $text = [System.Security.SecurityElement]::Escape($line.say)
-  $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><prosody rate='$Rate'>$text</prosody></speak>"
+  $text = $line.say
+  $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>$text</speak>"
   $stream = Await ($synth.SynthesizeSsmlToStreamAsync($ssml)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
   $reader = New-Object Windows.Storage.Streams.DataReader($stream.GetInputStreamAt(0))
   $null = Await ($reader.LoadAsync([uint32]$stream.Size)) ([uint32])
