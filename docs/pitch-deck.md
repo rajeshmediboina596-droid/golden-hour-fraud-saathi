@@ -2,7 +2,7 @@
 
 **We prepare the complaint so the 1930 call succeeds the first time.**
 
-Voice-first cyber-safety assistant in Hindi, తెలుగు, ಕನ್ನಡ and English. Works with no API key and fully offline; Sarvam AI makes it sound and understand like a native speaker when a key is set.
+Voice-first cyber-safety assistant in 11 languages: Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English. Works with no API key and fully offline; Sarvam AI makes it sound and understand like a native speaker when a key is set.
 
 Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure and civic services
 
@@ -61,7 +61,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 - Run **bank customer-awareness campaigns** (the bank letter is already in the app).
 
 **Scale (months 3–12)**
-- Add an official **1930 deep link** and more languages (Tamil, Marathi, Bengali) through the same i18n and parser modules.
+- Add an official **1930 deep link**, deepen the complaint parser for the seven newer languages (the UI, advice and call script already speak all 11), and add more Indian languages through the same i18n modules.
 - Work with authorities toward **approved integrations**, for example pre-filled NCRP fields. Never a fake filing.
 
 **Metrics we will track** (privacy-preserving, aggregate, opt-in only)
