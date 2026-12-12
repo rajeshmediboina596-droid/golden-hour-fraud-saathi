@@ -22,7 +22,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 1. **Listen**: the victim taps one big button and says what happened, in their own language, in any order. Any cyber-safety problem: money gone, phone stolen, WhatsApp hacked, blackmail, loan-app harassment, a "CBI officer" on video call, or "I don't know what happened".
 2. **Understand and guide**: Saathi works out the actual problem (55 playbooks offline, or Sarvam AI), quotes the person's own details back, and gives the next steps in order: **protect first, report second**. Two problems in one sentence become one prioritised list. Threats go straight to **112**.
 3. **Ask only what is missing**: one short question at a time, spoken aloud.
-4. **Prepare the complaint** when money is involved: amount, bank, time, fraud type, fraudster phone or UPI ID and UTR (paste the bank SMS and the UTR is found automatically). The result is a ready English complaint for the portal (with the victim's own words translated), a **"say this when they answer" script for the 1930 call in the victim's language**, a **bank block-request letter**, one-tap **Call 1930**, a **golden-hour timer** ("money taken 12 minutes ago: call now"), a large-text **call coach** that reads the UTR digit by digit, **Send to family** so a relative can make the call, and an acknowledgement tracker.
+4. **Prepare the complaint** when money is involved: amount, bank, time, fraud type, fraudster phone or UPI ID and UTR (paste the bank SMS and the UTR is found automatically). The result is a ready English complaint for the portal (with the victim's own words translated), a **"say this when they answer" script for the 1930 call in the victim's language**, a **bank block-request letter**, one-tap **Call 1930**, a **golden-hour timer** ("money taken 12 minutes ago: call now"), a large-text **call coach** that reads the UTR digit by digit, a **call companion** that listens to the 1930 officer and shows the exact answer to each question as it is asked (and warns if anyone asks for an OTP), a **one-tap send kit** with the cybercrime.gov.in form laid out field by field in the portal's order, **Send to family** so a relative can make the call, and an acknowledgement tracker.
 
 ![Assistant reply in Hindi](screenshots/09-assistant-hindi.png)
 
@@ -54,7 +54,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 - **Panic breaks typing.** A frightened 65-year-old can talk; they cannot fill a long English form on a small screen.
 - **The details are already spoken.** People read the debit SMS aloud, repeat the caller's number, and say "kal raat 10 baje". Saathi turns that speech straight into fields.
 - **Their own language, mixed freely.** Hinglish, Telugu-English and romanised Kannada are understood, not rejected.
-- **Hands and eyes are busy.** The 1930 call itself is voice. Call coach reads each line aloud and spells out the UTR and phone digit by digit.
+- **Hands and eyes are busy.** The 1930 call itself is voice. The call companion listens to the officer and puts the answer to each question on screen as it is asked; the call coach reads each line aloud and spells out the UTR and phone digit by digit.
 
 **Our moat**
 1. **An Indic fraud-detail engine, not a wrapper.** Rule-based extraction tells a 12-digit UTR from a phone number from an amount, in 11 languages, in native script and romanised, spoken digits included. It runs on the phone, works offline and costs nothing per complaint.
