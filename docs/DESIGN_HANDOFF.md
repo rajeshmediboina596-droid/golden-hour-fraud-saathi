@@ -16,7 +16,7 @@ Source: *How to Communicate Design with Developers – Checklist* (uxhints.com),
 - **Back-end data:** none stored. The server forwards masked text and audio to Sarvam or Claude only when a working key is set and AI assist is on.
 - **Libraries:** very few at runtime (Preact, Express, compression, optional Anthropic SDK). Full list in `TECH_SUMMARY.md`.
 - **Speed:** Lighthouse mobile on the live site 93–97 performance (12 Dec); the offline engine and result screen are lazy chunks; sections below the fold mount progressively.
-- **Scalability:** the server is stateless; most work runs on the phone. No load test and no rate limiting beyond request-size limits.
+- **Scalability:** the server is stateless; most work runs on the phone. Per-address rate limits and a daily cap on AI routes; no load test.
 
 ## 3. Clarify semantic structure
 
@@ -93,4 +93,4 @@ Source: *How to Communicate Design with Developers – Checklist* (uxhints.com),
 | No manual screen-reader test | Open |
 | Mixed units, no fluid type scale | Open (works; reflow tested) |
 | Images not in WebP/AVIF | Open (few images on the site) |
-| No rate limiting or load test | Open |
+| Rate limiting | Done 13 Dec (per instance on Vercel); load test still open |

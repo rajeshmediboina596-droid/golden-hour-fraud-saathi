@@ -203,12 +203,12 @@ Last run on **12 Dec 2026** (Windows 11, Node 24). The full evidence per hackath
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `npm test` | **664 passing**, 96.7% line coverage (`npm run coverage`) |
+| Unit tests | `npm test` | **694 passing**, 96.7% line coverage (`npm run coverage`) |
 | End-to-end (Chromium, mobile emulation) | `npm run e2e` | **133 passing** |
 | Types and lint | `npm run typecheck && npm run lint` | clean |
 | Lighthouse mobile, live site | `npx lighthouse https://golden-hour-fraud-saathi.vercel.app` | Accessibility **100**, Best practices **100**, SEO **100**, Performance 97 / 95 / 93 (median 95), CLS 0 |
 | Off-script audit of the live site | 30 inputs: English, Hindi, Telugu, Kannada, typos, nonsense, greetings, emotional, mixed problems, OTP and card numbers | 30/30 distinct replies, secrets masked, right language; 8 misreads found and fixed, re-checked live |
-| No keys | `docker compose up --build` on a clean clone | starts; `/api/health` ok; every `/api/*` answers "key not set" cleanly (verified 29 Nov) |
+| No keys | `docker compose up --build` on a clean clone | starts; `/api/health` ok; every `/api/*` answers "key not set" cleanly (verified 13 Dec on a clean clone of `version-1.1`) |
 
 What the tests cover:
 
@@ -230,7 +230,7 @@ What the tests cover:
 ## Limitations
 
 - Saathi **cannot freeze money or file complaints**. It prepares information and guidance; reporting happens on 1930 and cybercrime.gov.in.
-- The offline assistant is retrieval over written playbooks, not a language model: unusual phrasing may get triage questions first. Its advice is general guidance, not legal advice. Known misses: "someone hacked my account" without naming the account is treated as social media, and a spoken landline can be read as a mobile number.
+- The offline assistant is retrieval over written playbooks, not a language model: unusual phrasing may get triage questions first. Its advice is general guidance, not legal advice. A landline typed with no space or hyphen ("08045678901") is ambiguous and is read as a mobile with a 0 prefix. AI routes are rate limited per client address and per day (see `docs/TECH_SUMMARY.md`); on Vercel the counters are per serverless instance.
 - AI replies can be wrong; they are labelled, limited to official numbers, and the offline guidance always remains.
 - Voice input needs Chrome or Edge and an internet connection (or a Sarvam key); Chrome on Android sends audio to Google's speech service, which is the browser's behaviour. Firefox and some iOS browsers fall back to typing.
 - Voice replies depend on the voices on the device; the seven Beta languages are machine-translated and need native-speaker review.

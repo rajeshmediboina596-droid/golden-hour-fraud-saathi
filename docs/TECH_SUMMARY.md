@@ -140,7 +140,7 @@ Besides the playbooks, `src/lib/assist/talk.ts` answers greetings, thanks, and c
 
 | Suite | Count | Command |
 |---|---|---|
-| Unit and server tests (Vitest) | **664** passing, 96.7% line coverage | `npm test`, `npm run coverage` |
+| Unit and server tests (Vitest) | **694** passing, 96.7% line coverage | `npm test`, `npm run coverage` |
 | End-to-end (Playwright, Chromium, Pixel 7) | **133** passing | `npm run e2e` |
 | Typecheck and lint | clean (0 errors) | `npm run typecheck && npm run lint` |
 
@@ -151,12 +151,12 @@ Also measured on the live site (12 Dec): a 30-input off-script audit and Lightho
 ## 9. Known limitations
 
 - Saathi cannot freeze money, file a complaint, or place the 1930 call. It prepares information.
-- The offline assistant is keyword retrieval over written playbooks, not a language model. Unusual phrasing may get triage questions. Known misses: "someone hacked my account" without naming the account is treated as a social-media hack; a spoken landline such as "080 4567 8901" can be read as a mobile number; "what should I do" followed by "money" stays in general mode; a sextortion demand amount can trigger the complaint offer.
+- The offline assistant is keyword retrieval over written playbooks, not a language model. Unusual phrasing may get triage questions. Known misses: "what should I do" followed by "money" stays in general mode; a landline typed with no space or hyphen ("08045678901") is read as a mobile with a 0 prefix. Fixed 13 Dec: "someone hacked my account" now asks which account; a landline with a metro STD code and a separator ("080 4567 8901") stays a landline; a sextortion demand amount no longer triggers the complaint offer unless the person says they paid.
 - The call companion needs the mic. On most phones the browser cannot use the mic during a call on the same phone, so it is best on a second device next to the speaker; otherwise the officer's question is chosen by tapping.
 - Voice input needs Chrome or Edge and internet (or a working Sarvam key). Firefox and some iOS browsers fall back to typing.
 - Seven languages are machine-translated and have not been reviewed by native speakers. Their parsing and keyword coverage is lighter than for the four hand-written languages.
 - Sarvam AI mode needs a key **and credits**. At the last check the project key returned HTTP 402 (no credits) and the live Vercel project had no key set, so the live site runs in offline mode.
-- Docker was last run end to end on 29 Nov, not after the latest changes.
+- Docker was run end to end on a clean clone of `version-1.1` on 13 Dec (no `.env`): `/`, `/api/health` and `/api/extract` behave as documented.
 - AI replies can be wrong. They are labelled, restricted to six official numbers by the prompt, and masked; the offline guidance remains available.
 - Bank and operator helpline numbers are deliberately not stored; users are told to use the number on their card or in the official app.
-- No server-side rate limiting is implemented beyond request-size limits.
+- Rate limits (`server/ratelimit.ts`, in memory, no personal data): per client address 60 requests a minute on `/api/*` (not `/api/health`), and a daily cap on the AI routes (150 per address, 5000 in total). Over the limit the server answers HTTP 429 with `Retry-After`, and the app falls back to the offline engine. Set `RATE_LIMIT_PER_MINUTE`, `AI_DAILY_CAP_PER_IP`, `AI_DAILY_CAP_GLOBAL` (0 turns a limit off) and `TRUST_PROXY` (set automatically to one hop on Vercel and Render). On Vercel each serverless instance counts on its own, so the limit is best effort there. No load test has been done.

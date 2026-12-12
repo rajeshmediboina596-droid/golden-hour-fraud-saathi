@@ -124,7 +124,7 @@ It shows how long ago the money was taken ("about 12 minutes ago: call 1930 now"
 ## Engineering quality
 
 **Q: How is it tested?**
-664 unit and server tests (96.7% line coverage) and 133 browser tests, all passing on 12–13 Dec; typecheck and lint clean. Browser tests include every language on a 320 px phone at large text, a fake speech recognizer driving the real voice pipeline, offline after first visit, mic denied, the call companion and the send kit.
+694 unit and server tests (96.7% line coverage) and 133 browser tests, all passing on 12–13 Dec; typecheck and lint clean. Browser tests include every language on a 320 px phone at large text, a fake speech recognizer driving the real voice pipeline, offline after first visit, mic denied, the call companion and the send kit.
 
 **Q: What did you check on the live site?**
 On 12 Dec: 30 off-script inputs (English, Hindi, Telugu, Kannada, typos, nonsense, greetings, emotional messages, mixed problems, OTP and card numbers) gave 30 distinct replies with secrets masked; eight misreads were found and fixed and re-checked live. Offline fallback, mic denied, call/copy/portal buttons and acknowledgement persistence were verified. Lighthouse mobile on the live site: accessibility 100, best practices 100, SEO 100, performance 93–97 (three runs).
@@ -133,13 +133,13 @@ On 12 Dec: 30 off-script inputs (English, Hindi, Telugu, Kannada, typos, nonsens
 Preact instead of React at runtime, inlined CSS, lazy-loaded assistant engine and result screen, per-script font loading, and a service worker for repeat visits. The Lighthouse figures above are simulated slow-4G mobile. We have not tested on a range of physical low-end phones.
 
 **Q: Can it scale?**
-The server is stateless and stores nothing, so it can run as several copies, and the Vercel deployment runs it as a serverless function. Most work (assistant, parser, generators) runs on the user's phone, so server load is only the optional AI calls. There is no rate limiting beyond request-size limits, and we have not load-tested it.
+The server is stateless and stores nothing, so it can run as several copies, and the Vercel deployment runs it as a serverless function. Most work (assistant, parser, generators) runs on the user's phone, so server load is only the optional AI calls. The server rate limits per client address (60 requests a minute) and caps AI calls per address (150) and in total (5000) per day; over the limit it answers 429 and the app falls back to the offline engine. On Vercel the counters are per serverless instance. We have not load-tested it.
 
 **Q: What does it cost to run?**
 With no key, only hosting for a small container or a Vercel project; no per-user cost. With Sarvam on, it is pay-per-use for speech, translation and chat; we have not modelled the per-complaint cost.
 
 **Q: Does `docker compose up` really work with no setup?**
-Yes: one container on port 8080, no `.env` needed, health check at `/api/health`. We last ran it end to end on a clean clone on 29 Nov, not after the most recent changes (the unit and browser tests ran against the built app through `node dist-server/index.js`).
+Yes: one container on port 8080, no `.env` needed, health check at `/api/health`. We re-ran it end to end on a clean clone of the `version-1.1` branch on 13 Dec with no `.env`: the page loads, `/api/health` is ok, `/api/extract` answers "AI key not set", the container reports healthy, and the rate limit answers 429 after 60 quick calls.
 
 ---
 
@@ -162,5 +162,5 @@ From the launch plan in the pitch (not yet built): native-speaker review of the 
 - No real-user pilot and no measured voice accuracy per language.
 - Seven languages not reviewed by native speakers.
 - Spoken Indian-language replies not verified on the development machine (device voices).
-- Known misreads: an unnamed hacked "account" is treated as social media; a spoken landline can be read as a mobile number.
-- No server rate limiting or load test; Docker not re-run after the latest changes.
+- Known misread: a landline typed with no space or hyphen ("08045678901") is read as a mobile with a 0 prefix.
+- No load test; rate limits are per instance on Vercel.
