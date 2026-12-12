@@ -74,9 +74,9 @@ Say or type anything about a cyber-safety problem: *"my phone was stolen and som
 
 **Try a sample** runs the complaint flow in any of the 11 languages in about 15–30 seconds (the `/demo` page has one button per language). A narrated how-to video (2 min 41 s, male voice-over and captions) plays on `/demo-video`; [`docs/video/README.md`](docs/video/README.md) explains how it is made and uploaded.
 
-### Works offline, installs like an app
+### Typing works offline, installs like an app
 
-After the first visit, a service worker keeps Saathi usable with **no network**. The offline assistant, the parser, the complaint, the call script and the bank letter all run on the phone. Every code chunk is precached, including the lazily loaded ones. If the connection drops, a banner explains that typing still works and that calling 1930 only needs phone signal. Saathi can be added to the home screen (web app manifest with icons). `/api` responses are never cached.
+After the first visit, a service worker keeps Saathi usable with **no network** for typing. Voice input and voice replies use the browser's own speech service (Chrome, Edge, Android Chrome), which needs an internet connection; offline, the mic button says so and the text box takes over. The offline assistant, the parser, the complaint, the call script and the bank letter all run on the phone. Every code chunk is precached, including the lazily loaded ones. If the connection drops, a banner explains that typing still works and that calling 1930 only needs phone signal. Saathi can be added to the home screen (web app manifest with icons). `/api` responses are never cached.
 
 ### Safety and trust
 

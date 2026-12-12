@@ -1,7 +1,7 @@
 {
   "name": "Saathi: Fraud complaint helper",
   "short_name": "Saathi",
-  "description": "Prepare a complete complaint for the 1930 cybercrime helpline in under a minute, by voice, in Hindi, Telugu, Kannada or English.",
+  "description": "Prepare a complete complaint for the 1930 cybercrime helpline in about a minute, by voice or typing, in Hindi, Telugu, Kannada, English and 7 more Indian languages.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
