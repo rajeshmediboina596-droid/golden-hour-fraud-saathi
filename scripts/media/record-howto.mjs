@@ -1,11 +1,11 @@
 // "How to use Saathi" video, step 2: drives the real site in Chrome with a visible cursor and captions
-// timed to the narration (scripts/howto-narration.json), and captures 1080p frames over the DevTools screencast.
+// timed to the narration (scripts/media/howto-narration.json), and captures 1080p frames over the DevTools screencast.
 //
 //   npm run build && SARVAM_API_KEY= node dist-server/index.js   (offline mode: no AI keys)
 //   node scripts/record-howto.mjs [baseUrl]
 //
 // Output: docs/video/.frames (1080p JPEG frames + frames.json), docs/video/saathi-how-to-use.srt / .vtt and
-// docs/video/cues.json. scripts/howto-mux.mjs then encodes the MP4 with the voice-over.
+// docs/video/cues.json. scripts/media/howto-mux.mjs then encodes the MP4 with the voice-over.
 // The microphone is simulated (the browser "hears" the sentence word by word); everything else is the real app.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -124,7 +124,7 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
 
 // ---- narration-driven captions (also written as .srt / .vtt, and cues.json for the voice-over) ----
 // each scene keeps its caption at least as long as its narration line takes to speak
-const LINES = JSON.parse(fs.readFileSync(path.resolve('scripts/howto-narration.json'), 'utf8'));
+const LINES = JSON.parse(fs.readFileSync(path.resolve('scripts/media/howto-narration.json'), 'utf8'));
 const NARRATION = path.resolve('docs/video/narration');
 function wavSeconds(file) {
   const b = fs.readFileSync(file);
@@ -348,7 +348,7 @@ await browser.close();
 
 // ---------------------------------------------------------------- frames for the renderer
 // video time 0 is the first captured frame; captions and voice are shifted by the same amount.
-// scripts/howto-mux.mjs encodes these 1080p frames (straight from Chrome) with the voice-over.
+// scripts/media/howto-mux.mjs encodes these 1080p frames (straight from Chrome) with the voice-over.
 const first = frames[0][0];
 const shift = first - t0;
 fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify({ duration: end - shift, cues: cues.map((c) => ({ ...c, start: c.start - shift, end: (c.end ?? end) - shift })) }, null, 1));
@@ -370,4 +370,4 @@ fs.writeFileSync(
   'WEBVTT\n\n' + cues.map((c) => `${ts(c.start - shift).replace(',', '.')} --> ${ts((c.end ?? end) - shift).replace(',', '.')}\n${c.text}\n`).join('\n'),
 );
 fs.copyFileSync(path.join(OUT, 'saathi-how-to-use.vtt'), path.resolve('public/saathi-how-to-use.vtt'));
-console.log(`captured ${frames.length} frames (${(end - shift).toFixed(1)} s) to docs/video/.frames, wrote .srt / .vtt / cues.json (${cues.length} captions); next: node scripts/howto-mux.mjs`);
+console.log(`captured ${frames.length} frames (${(end - shift).toFixed(1)} s) to docs/video/.frames, wrote .srt / .vtt / cues.json (${cues.length} captions); next: node scripts/media/howto-mux.mjs`);

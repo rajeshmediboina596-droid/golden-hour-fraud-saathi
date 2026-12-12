@@ -1,4 +1,4 @@
-# Synthesises the how-to video's narration (scripts/howto-narration.json) with a local Windows voice.
+# Synthesises the how-to video's narration (scripts/media/howto-narration.json) with a local Windows voice.
 #   powershell -ExecutionPolicy Bypass -File scripts/howto-voice.ps1 [-Voice "Microsoft Mark"] [-Rate 0.92] [-OutDir path]
 # Each line's "say" is an SSML fragment: <say-as interpret-as="characters"> spells UPI / UTR / OTP letter by letter,
 # <phoneme> gives Saathi its Hindi sound, <break> adds a pause. "show" is the caption.
@@ -20,8 +20,8 @@ function Await($op, [Type]$type) {
   $task.Result
 }
 
-$root = Split-Path -Parent $PSScriptRoot
-$lines = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'scripts/howto-narration.json') | ConvertFrom-Json
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$lines = Get-Content -Raw -Encoding UTF8 (Join-Path $root 'scripts/media/howto-narration.json') | ConvertFrom-Json
 $out = if ($OutDir) { $OutDir } else { Join-Path $root 'docs/video/narration' }
 New-Item -ItemType Directory -Force $out | Out-Null
 

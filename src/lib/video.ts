@@ -7,7 +7,7 @@
  */
 export const YOUTUBE_URL = '';
 
-/** The self-hosted copy: 720p H.264 + AAC with the voice-over (made by scripts/howto-mux.mjs). */
+/** The self-hosted copy: 720p H.264 + AAC with the voice-over (made by scripts/media/howto-mux.mjs). */
 export const VIDEO_SRC = '/saathi-how-to-use.mp4';
 export const VIDEO_CAPTIONS = '/saathi-how-to-use.vtt';
 export const VIDEO_POSTER = '/saathi-video-poster.png';

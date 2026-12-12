@@ -3,10 +3,10 @@
 Made in three steps, all on this machine (no keys, nothing uploaded):
 
 ```bash
-powershell -ExecutionPolicy Bypass -File scripts/howto-voice.ps1   # 1. narration: one WAV per line of scripts/howto-narration.json (Windows male voice "Microsoft Mark", rate 0.92)
+powershell -ExecutionPolicy Bypass -File scripts/media/howto-voice.ps1   # 1. narration: one WAV per line of scripts/media/howto-narration.json (Windows male voice "Microsoft Mark", rate 0.92)
 npm run build && SARVAM_API_KEY= node dist-server/index.js         #    (in another terminal: the app in offline mode)
-node scripts/record-howto.mjs                                      # 2. drives the real site, each scene timed to its narration; 1080p frames + captions
-node scripts/howto-mux.mjs                                         # 3. H.264 + AAC MP4s with the voice mixed in at each caption (Edge WebCodecs)
+node scripts/media/record-howto.mjs                                      # 2. drives the real site, each scene timed to its narration; 1080p frames + captions
+node scripts/media/howto-mux.mjs                                         # 3. H.264 + AAC MP4s with the voice mixed in at each caption (Edge WebCodecs)
 ```
 
 The narration text is the caption text, so voice, captions and the action on screen stay in step (checked: every line starts within 0.16 s of its caption).

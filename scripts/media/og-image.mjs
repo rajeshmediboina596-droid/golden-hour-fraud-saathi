@@ -1,11 +1,11 @@
 // Renders public/og-image.png (1200x630), the link-preview image for WhatsApp, X, LinkedIn.
-// Run: node scripts/og-image.mjs   (uses the self-hosted Manrope / Inter files, no network)
+// Run: npm run og:image   (uses the self-hosted Manrope / Inter files, no network)
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const font = (p) => `data:font/woff2;base64,${fs.readFileSync(path.join(root, 'node_modules', p)).toString('base64')}`;
 const manrope = font('@fontsource/manrope/files/manrope-latin-800-normal.woff2');
 const manrope7 = font('@fontsource/manrope/files/manrope-latin-700-normal.woff2');
