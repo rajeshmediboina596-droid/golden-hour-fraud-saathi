@@ -278,6 +278,8 @@ const locale: Locale = {
     "mode.ai": "AI मोड",
     "mode.offline": "ऑफलाइन मोड",
     "mode.keyNotSet": "AI key सेट नाही",
+    "mode.noCredits": "AI क्रेडिट संपले",
+    "mode.badKey": "AI key काम करत नाही",
     "assist.prepare": "माझी तक्रार तयार करा",
     "assist.backToChat": "Saathi चॅटकडे परत",
     "assist.startOver": "नवीन संभाषण",

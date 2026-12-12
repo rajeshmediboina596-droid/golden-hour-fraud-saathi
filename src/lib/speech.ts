@@ -30,7 +30,7 @@ export interface RecognitionLike {
   stop(): void;
   abort(): void;
 }
-type RecognitionCtor = new () => RecognitionLike;
+export type RecognitionCtor = new () => RecognitionLike;
 
 type SpeechWindow = Window & {
   SpeechRecognition?: RecognitionCtor;
@@ -61,6 +61,8 @@ export interface ListenOptions {
   onError: (code: MicError) => void;
   /** stop automatically after this much silence (ms) */
   silenceMs?: number;
+  /** test hook: a recognizer constructor to use instead of the browser's */
+  recognition?: RecognitionCtor;
 }
 
 export interface Listening {
@@ -76,9 +78,36 @@ export function mapError(code: string): MicError {
   return 'other';
 }
 
-/** Start listening. Returns undefined (and calls onError('unsupported')) when the browser has no recognizer. */
+/**
+ * Add one final recognition segment to what this session has heard so far.
+ * Android Chrome sends cumulative finals ("my", "my money", "my money is gone"): a segment that
+ * starts with what we already have replaces it instead of repeating it. An exact repeat is dropped.
+ */
+export function addSegment(acc: string, seg: string): string {
+  const a = acc.trim();
+  const b = seg.trim();
+  if (!b) return a;
+  if (!a) return b;
+  const la = a.toLowerCase();
+  const lb = b.toLowerCase();
+  if (lb.startsWith(la)) return b;
+  if (la.endsWith(lb)) return a;
+  return `${a} ${b}`;
+}
+
+/** How long one listening turn may run in total, however many times the browser restarts. */
+const MAX_LISTEN_MS = 120_000;
+
+/**
+ * Start listening. Returns undefined (and calls onError('unsupported')) when the browser has no recognizer.
+ *
+ * People in panic tell their story in bursts with long pauses. Browsers end recognition on their
+ * own after a short pause (Android Chrome and Edge do so even in continuous mode), which used to
+ * deliver half the story. Here the session is restarted transparently until the person has been
+ * quiet for `silenceMs` (5 s by default) or taps stop, and everything heard is kept.
+ */
 export function listen(opts: ListenOptions): Listening | undefined {
-  const Ctor = getRecognitionCtor();
+  const Ctor = opts.recognition ?? getRecognitionCtor();
   if (!Ctor) {
     opts.onError('unsupported');
     return undefined;
@@ -95,46 +124,78 @@ export function listen(opts: ListenOptions): Listening | undefined {
   rec.interimResults = true;
   rec.maxAlternatives = 1;
 
-  let finalText = '';
+  /** text from earlier browser sessions of this same turn */
+  let committed = '';
+  /** finals of the current browser session */
+  let sessionFinal = '';
   let interim = '';
   let failed = false;
   let delivered = false;
+  /** we asked it to stop (silence timer, tap, or time limit): do not restart */
+  let finishing = false;
+  let restarts = 0;
+  const startedAt = Date.now();
   let silence: ReturnType<typeof setTimeout> | undefined;
-  const silenceMs = opts.silenceMs ?? 3500;
+  const silenceMs = opts.silenceMs ?? 5000;
+
+  const heard = (): string => addSegment(addSegment(committed, sessionFinal), interim);
+
+  const finish = (): void => {
+    finishing = true;
+    try {
+      rec.stop();
+    } catch {
+      /* already stopped */
+    }
+  };
 
   /** a panicked or elderly speaker often needs a few seconds to start: wait longer before the first word */
   const armSilence = (first = false): void => {
     if (silence) clearTimeout(silence);
-    silence = setTimeout(() => {
-      try {
-        rec.stop();
-      } catch {
-        /* already stopped */
-      }
-    }, first ? Math.max(silenceMs, 8000) : silenceMs);
+    silence = setTimeout(finish, first ? Math.max(silenceMs, 8000) : silenceMs);
   };
 
   rec.onresult = (e) => {
     interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
-      if (r.isFinal) finalText += `${r[0].transcript} `;
+      if (r.isFinal) sessionFinal = addSegment(sessionFinal, r[0].transcript);
       else interim += r[0].transcript;
     }
-    opts.onPartial(`${finalText}${interim}`.trim());
+    opts.onPartial(heard());
     armSilence();
   };
   rec.onerror = (e) => {
     const code = mapError(e.error);
     if (code === 'aborted') return;
+    // Something was already heard: a later "no-speech" or network hiccup must not throw it away.
+    if (code !== 'not-allowed' && heard()) {
+      finishing = true;
+      return;
+    }
     failed = true;
+    finishing = true;
     opts.onError(code);
   };
   rec.onend = () => {
-    if (silence) clearTimeout(silence);
     if (delivered) return;
+    const overTime = Date.now() - startedAt > MAX_LISTEN_MS;
+    if (!finishing && !failed && !overTime && restarts < 30) {
+      // the browser stopped by itself: keep what it heard and listen on
+      committed = heard();
+      sessionFinal = '';
+      interim = '';
+      restarts++;
+      try {
+        rec.start();
+        return;
+      } catch {
+        /* cannot restart: deliver what we have */
+      }
+    }
+    if (silence) clearTimeout(silence);
     delivered = true;
-    const text = `${finalText}${interim}`.trim();
+    const text = heard();
     if (text) opts.onFinal(text);
     else if (!failed) opts.onError('no-speech');
   };
@@ -147,15 +208,10 @@ export function listen(opts: ListenOptions): Listening | undefined {
     return undefined;
   }
   return {
-    stop: () => {
-      try {
-        rec.stop();
-      } catch {
-        /* ignore */
-      }
-    },
+    stop: finish,
     abort: () => {
       delivered = true;
+      finishing = true;
       if (silence) clearTimeout(silence);
       try {
         rec.abort();
@@ -183,15 +239,18 @@ function pickMime(): string {
 export interface ServerListenOptions extends ListenOptions {
   /** UI language, sent to the server as a hint (hi / te / kn / en) */
   lang: string;
-  /** hard stop; Sarvam's synchronous API accepts up to 30 s */
+  /** hard stop for the whole turn (default 2 min; recorded in 25 s segments for Sarvam's 30 s limit) */
   maxMs?: number;
   endpoint?: string;
 }
 
 /**
  * Record with MediaRecorder, stop on silence (simple RMS gate) or at maxMs, then POST the audio
- * to /api/stt for Sarvam transcription. Same callbacks as listen(), so callers can swap them.
+ * to /api/stt for Sarvam transcription, 25 s segment by segment. Same callbacks as listen(), so callers can swap them.
  */
+/** Length of one recorded piece sent to Sarvam (its synchronous API accepts up to 30 s). */
+const SEGMENT_MS = 25_000;
+
 export function listenServer(opts: ServerListenOptions): Listening | undefined {
   if (!isRecorderSupported()) {
     opts.onError('unsupported');
@@ -214,14 +273,12 @@ export function listenServer(opts: ServerListenOptions): Listening | undefined {
       return;
     }
     const mime = pickMime();
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-    const chunks: Blob[] = [];
-    rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
 
     // silence detection: stop after `silenceMs` of quiet once the person has started talking
     let ctx: AudioContext | undefined;
     let raf = 0;
-    const silenceMs = opts.silenceMs ?? 2500;
+    const silenceMs = opts.silenceMs ?? 4500;
+    let finishing = false;
     try {
       ctx = new AudioContext();
       const analyser = ctx.createAnalyser();
@@ -250,40 +307,75 @@ export function listenServer(opts: ServerListenOptions): Listening | undefined {
       /* no AudioContext: rely on the tap-to-stop and the max timer */
     }
 
-    const hardStop = setTimeout(() => stop(), opts.maxMs ?? 29_000);
+    // Sarvam's synchronous API takes up to 30 s of audio. A longer story is recorded in
+    // segments of SEGMENT_MS, each a complete file, transcribed in order and joined, so
+    // nothing the person says after 30 s is lost.
+    const segments: Blob[] = [];
+    let rec: MediaRecorder;
+    let segTimer: ReturnType<typeof setTimeout> | undefined;
+    const hardStop = setTimeout(() => stop(), opts.maxMs ?? 120_000);
+
+    function startSegment(): void {
+      const chunks: Blob[] = [];
+      rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
+        if (blob.size >= 1000) segments.push(blob);
+        if (finishing || cancelled) void finishAll();
+        else startSegment();
+      };
+      rec.start(250);
+      segTimer = setTimeout(() => rec.state !== 'inactive' && rec.stop(), SEGMENT_MS);
+    }
+
     function stop(): void {
+      if (finishing) return;
+      finishing = true;
       clearTimeout(hardStop);
+      clearTimeout(segTimer);
       cancelAnimationFrame(raf);
       if (rec.state !== 'inactive') rec.stop();
     }
     stopNow = stop;
 
-    rec.onstop = async () => {
+    async function finishAll(): Promise<void> {
       stream.getTracks().forEach((t) => t.stop());
       void ctx?.close().catch(() => undefined);
       if (cancelled) return;
-      const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
-      if (blob.size < 1000) {
+      if (!segments.length) {
         opts.onError('no-speech');
         return;
       }
       opts.onPartial('…');
       try {
-        const r = await fetch(`${opts.endpoint ?? '/api/stt'}?lang=${encodeURIComponent(opts.lang)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': blob.type },
-          body: blob,
-        });
-        const j = (await r.json().catch(() => ({}))) as { transcript?: string };
-        if (cancelled) return;
-        if (!r.ok) opts.onError('network');
-        else if (j.transcript?.trim()) opts.onFinal(j.transcript.trim());
+        const texts: string[] = [];
+        for (const blob of segments) {
+          const r = await fetch(`${opts.endpoint ?? '/api/stt'}?lang=${encodeURIComponent(opts.lang)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': blob.type },
+            body: blob,
+          });
+          const j = (await r.json().catch(() => ({}))) as { transcript?: string };
+          if (cancelled) return;
+          if (!r.ok) {
+            // keep the segments already understood; only fail if nothing was
+            if (texts.length) break;
+            opts.onError('network');
+            return;
+          }
+          if (j.transcript?.trim()) texts.push(j.transcript.trim());
+          if (texts.length) opts.onPartial(texts.join(' '));
+        }
+        const all = texts.join(' ').trim();
+        if (all) opts.onFinal(all);
         else opts.onError('no-speech');
       } catch {
         if (!cancelled) opts.onError('network');
       }
-    };
-    rec.start(250);
+    }
+
+    startSegment();
     if (pendingStop) stop();
   })();
 

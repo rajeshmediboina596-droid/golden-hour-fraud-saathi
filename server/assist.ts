@@ -4,7 +4,7 @@
  * and the reply is streamed back to the browser as server-sent events.
  * The client always has the offline playbook engine to fall back on.
  */
-import { SarvamError, llmModel } from './sarvam.js';
+import { SarvamError, llmModel, noteSarvamHttp } from './sarvam.js';
 
 export const LANG_NAMES: Record<string, string> = {
   hi: 'Hindi (Devanagari script)',
@@ -98,6 +98,7 @@ export async function streamSarvam(body: AssistBody, onDelta: (text: string) => 
     }),
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000),
   });
+  noteSarvamHttp(res.status);
   if (!res.ok || !res.body) throw new SarvamError(`HTTP ${res.status}`, res.status);
   const reader = res.body.getReader();
   const decoder = new TextDecoder();

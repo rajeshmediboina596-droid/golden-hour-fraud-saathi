@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import compression from 'compression';
-import { SarvamError, sarvamAvailable, sarvamJson, synthesize, transcribe, translate } from './sarvam.js';
+import { SarvamError, probeSarvam, sarvamAvailable, sarvamJson, sarvamStatus, synthesize, transcribe, translate } from './sarvam.js';
 import { assistSystem, readAssistBody, streamSarvam } from './assist.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -237,7 +237,11 @@ export function createApp(): express.Express {
   app.use(compression());
   app.use(express.json({ limit: '16kb' }));
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
+    // a key that is set but out of credits must not show "AI mode" (one tiny real request, cached)
+    if (!process.env.VITEST) await probeSarvam();
+    const status = sarvamStatus();
+    const sarvamText = { ok: 'Sarvam AI available', 'no-key': 'Sarvam key not set', 'no-credits': 'Sarvam credits used up', 'bad-key': 'Sarvam key not accepted' }[status];
     res.json({
       ok: true,
       aiAvailable: aiAvailable(),
@@ -245,8 +249,10 @@ export function createApp(): express.Express {
       sttAvailable: sarvamAvailable(),
       ttsAvailable: sarvamAvailable(),
       translateAvailable: sarvamAvailable(),
-      message: aiAvailable() ? 'AI available' : 'AI key not set',
-      sarvam: sarvamAvailable() ? 'Sarvam AI available' : 'Sarvam key not set',
+      /** why AI is off: 'no-key' | 'no-credits' | 'bad-key' (Sarvam's own answer), or 'ok' */
+      sarvamStatus: status,
+      message: aiAvailable() ? 'AI available' : status === 'no-key' ? 'AI key not set' : sarvamText,
+      sarvam: sarvamText,
     });
   });
 

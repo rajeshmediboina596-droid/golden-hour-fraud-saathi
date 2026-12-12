@@ -89,5 +89,7 @@
   "ui.page.demo": "ഡെമോ പരീക്ഷിക്കൂ",
   "ui.page.video": "ഡെമോ വീഡിയോ",
   "ui.page.home": "ഹോം",
-  "ui.page.enOnly": "ഈ പേജ് ഇപ്പോൾ ഇംഗ്ലീഷിലാണ്."
+  "ui.page.enOnly": "ഈ പേജ് ഇപ്പോൾ ഇംഗ്ലീഷിലാണ്.",
+  "ui.mode.noCredits": "AI ക്രെഡിറ്റ് തീർന്നു",
+  "ui.mode.badKey": "AI key പ്രവർത്തിക്കുന്നില്ല"
 }

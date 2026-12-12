@@ -16,9 +16,14 @@ async function installFakeSpeech(page: Page, mode: 'ok' | 'deny' = 'ok') {
       onresult: ((e: unknown) => void) | null = null;
       onerror: ((e: { error: string }) => void) | null = null;
       onend: (() => void) | null = null;
+      heard = false;
       start() {
         const cfg = w.__fakeSpeech as { transcript: string; mode: string };
         (w as { __lastLang?: string }).__lastLang = this.lang;
+        // like Android Chrome: hear the story once, end by itself; the app restarts it and
+        // the restarted session hears nothing more until the app stops it after the quiet
+        if (this.heard) return;
+        this.heard = true;
         setTimeout(() => {
           if (cfg.mode === 'deny') {
             this.onerror?.({ error: 'not-allowed' });

@@ -19,7 +19,7 @@ describe('server with no API key', () => {
   it('reports health ok and AI unavailable', async () => {
     const r = await fetch(`${base}/api/health`);
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ ok: true, aiAvailable: false, aiProvider: null, sttAvailable: false, ttsAvailable: false, translateAvailable: false, message: 'AI key not set', sarvam: 'Sarvam key not set' });
+    expect(await r.json()).toEqual({ ok: true, aiAvailable: false, aiProvider: null, sttAvailable: false, ttsAvailable: false, translateAvailable: false, sarvamStatus: 'no-key', message: 'AI key not set', sarvam: 'Sarvam key not set' });
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   });
   it('answers /api/extract gracefully', async () => {

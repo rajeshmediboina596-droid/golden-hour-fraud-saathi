@@ -278,6 +278,8 @@ const locale: Locale = {
     "mode.ai": "செயற்கை நுண்ணறிவு முறை",
     "mode.offline": "ஆஃப்லைன்",
     "mode.keyNotSet": "செயற்கை நுண்ணறிவு விசை அமைக்கப்படவில்லை.",
+    "mode.noCredits": "AI கிரெடிட் தீர்ந்துவிட்டது",
+    "mode.badKey": "AI key வேலை செய்யவில்லை",
     "assist.prepare": "எனது புகாரைத் தயார் செய்யுங்கள்.",
     "assist.backToChat": "மீண்டும் Saathi உரையாடல் பக்கத்திற்கு.",
     "assist.startOver": "உரையாடல்",

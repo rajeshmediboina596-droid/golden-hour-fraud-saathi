@@ -488,5 +488,7 @@
   "ui.page.demo": "ડેમો જુઓ",
   "ui.page.video": "ડેમો વીડિયો",
   "ui.page.home": "હોમ",
-  "ui.page.enOnly": "આ પેજ હાલમાં અંગ્રેજીમાં છે."
+  "ui.page.enOnly": "આ પેજ હાલમાં અંગ્રેજીમાં છે.",
+  "ui.mode.noCredits": "AI ક્રેડિટ પૂરી થઈ ગઈ",
+  "ui.mode.badKey": "AI key કામ નથી કરતી"
 }

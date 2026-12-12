@@ -18,7 +18,62 @@ export const sttModel = (): string => process.env.SARVAM_STT_MODEL || 'saaras:v4
 export const llmModel = (): string => process.env.SARVAM_LLM_MODEL || 'sarvam-105b-conversations';
 
 const key = (): string => process.env.SARVAM_API_KEY?.trim() || '';
-export const sarvamAvailable = (): boolean => key().length > 0;
+
+/**
+ * What Sarvam's own answers say about the account. A key can be set and still useless:
+ * 402 means the credits are used up, 401/403 means the key is wrong or revoked. Then every
+ * Sarvam feature reports itself unavailable for HOLD_MS, so the badge tells the truth
+ * ("AI credits used up", not "AI key not set") and the app goes straight to the offline
+ * path instead of failing call after call. After the hold it is tried again, so a top-up
+ * starts working without a restart.
+ */
+export type SarvamStatus = 'ok' | 'no-key' | 'no-credits' | 'bad-key';
+const HOLD_MS = 5 * 60_000;
+let blocked: { status: 'no-credits' | 'bad-key'; until: number } | null = null;
+
+/** Record an HTTP status from any Sarvam endpoint. */
+export function noteSarvamHttp(status: number): void {
+  if (status === 402) blocked = { status: 'no-credits', until: Date.now() + HOLD_MS };
+  else if (status === 401 || status === 403) blocked = { status: 'bad-key', until: Date.now() + HOLD_MS };
+  else if (status >= 200 && status < 300) blocked = null;
+}
+
+export function sarvamStatus(): SarvamStatus {
+  if (!key()) return 'no-key';
+  if (blocked && Date.now() < blocked.until) return blocked.status;
+  return 'ok';
+}
+
+export const sarvamAvailable = (): boolean => sarvamStatus() === 'ok';
+
+/** Test hook: forget what was learned about the account. */
+export function resetSarvamStatus(): void {
+  blocked = null;
+  lastProbe = 0;
+}
+
+let lastProbe = 0;
+/**
+ * Cheapest possible real request (two characters through the translator), at most once per
+ * HOLD_MS, so /api/health can show the account's real state when the page opens rather than
+ * after the person's first message fails. A network error or timeout counts as "ok": only an
+ * explicit 401/402/403 switches Sarvam off.
+ */
+export async function probeSarvam(timeoutMs = 3000): Promise<void> {
+  if (!key() || Date.now() - lastProbe < HOLD_MS) return;
+  lastProbe = Date.now();
+  try {
+    const res = await fetch(`${base()}/translate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'api-subscription-key': key() },
+      body: JSON.stringify({ input: 'Hi', source_language_code: 'en-IN', target_language_code: 'hi-IN', model: translateModel() }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    noteSarvamHttp(res.status);
+  } catch {
+    // unreachable right now: keep the current state
+  }
+}
 
 /** UI language -> Sarvam BCP-47 code. Anything else lets Sarvam auto-detect. */
 // Odia is "or" in the app and in browsers, "od-IN" at Sarvam
@@ -59,6 +114,7 @@ async function call(path: string, init: RequestInit, timeoutMs: number): Promise
     headers: { ...(init.headers as Record<string, string>), 'api-subscription-key': key() },
     signal: AbortSignal.timeout(timeoutMs),
   });
+  noteSarvamHttp(res.status);
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string; code?: string } };
   if (!res.ok) throw new SarvamError(body.error?.code || body.error?.message || `HTTP ${res.status}`, res.status);
   return body;

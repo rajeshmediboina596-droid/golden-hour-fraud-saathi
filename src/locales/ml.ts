@@ -278,6 +278,8 @@ const locale: Locale = {
     "mode.ai": "യന്ത്ര ബുദ്ധി",
     "mode.offline": "ഓഫ്‌ലൈൻ",
     "mode.keyNotSet": "AI കീ സജ്ജീകരിച്ചിട്ടില്ല.",
+    "mode.noCredits": "AI ക്രെഡിറ്റ് തീർന്നു",
+    "mode.badKey": "AI key പ്രവർത്തിക്കുന്നില്ല",
     "assist.prepare": "എന്റെ പരാതി തയ്യാറാക്കുക.",
     "assist.backToChat": "Saathi ചാറ്റിലേക്ക് മടങ്ങുക",
     "assist.startOver": "സംഭാഷണം",

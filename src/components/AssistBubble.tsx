@@ -118,7 +118,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
 }
 
 /** "AI mode" / "Offline mode", plus "AI key not set" when the server has no key. */
-export function ModeBadge({ lang, aiAvailable, aiOn }: { lang: Lang; aiAvailable: boolean | null; aiOn: boolean }) {
+export function ModeBadge({ lang, aiAvailable, aiOn, reason = 'no-key' }: { lang: Lang; aiAvailable: boolean | null; aiOn: boolean; reason?: string }) {
   if (aiAvailable === null) return null;
   const ai = aiAvailable && aiOn;
   return (
@@ -133,7 +133,8 @@ export function ModeBadge({ lang, aiAvailable, aiOn }: { lang: Lang; aiAvailable
       </span>
       {!aiAvailable && (
         <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-[12.5px] font-semibold text-amber-800 ring-1 ring-amber-200" data-testid="key-not-set">
-          {t(lang, 'mode.keyNotSet')}
+          {/* say why: a key that is set but out of credits is not "key not set" */}
+          {t(lang, reason === 'no-credits' ? 'mode.noCredits' : reason === 'bad-key' ? 'mode.badKey' : 'mode.keyNotSet')}
         </span>
       )}
     </div>

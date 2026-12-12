@@ -273,6 +273,8 @@
     "mode.ai": "AI mode",
     "mode.offline": "Offline mode",
     "mode.keyNotSet": "AI key not set",
+    "mode.noCredits": "AI credits used up",
+    "mode.badKey": "AI key not working",
     "assist.prepare": "Prepare my complaint",
     "assist.backToChat": "Back to Saathi chat",
     "assist.startOver": "New conversation",

@@ -77,6 +77,8 @@ export default function App() {
   const [typingOpen, setTypingOpen] = useState(DEMO_HOOK || !navigator.onLine);
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
+  /** why AI is off, from the server: 'no-key' | 'no-credits' | 'bad-key' (or 'ok') */
+  const [aiReason, setAiReason] = useState<string>('no-key');
   // Use the server LLM for the chat whenever a key is configured; the person can switch it off.
   const [aiOn, setAiOnState] = useState(storage.loadAi);
   const setAiOn = (on: boolean) => {
@@ -163,9 +165,10 @@ export default function App() {
     let alive = true;
     fetch('/api/health')
       .then((r) => (r.ok ? r.json() : { aiAvailable: false }))
-      .then((j: { aiAvailable?: boolean; sttAvailable?: boolean; ttsAvailable?: boolean; translateAvailable?: boolean }) => {
+      .then((j: { aiAvailable?: boolean; sttAvailable?: boolean; ttsAvailable?: boolean; translateAvailable?: boolean; sarvamStatus?: string }) => {
         if (!alive) return;
         setAiAvailable(Boolean(j.aiAvailable));
+        setAiReason(typeof j.sarvamStatus === 'string' ? j.sarvamStatus : 'no-key');
         setSttAvailable(Boolean(j.sttAvailable));
         setTtsAvailable(Boolean(j.ttsAvailable));
         setTranslateAvailable(Boolean(j.translateAvailable));
@@ -341,6 +344,8 @@ export default function App() {
     listenRef.current = (useServerStt ? listenServer : listen)({
       lang,
       locale: SPEECH_LOCALE[lang],
+      // tests (?fast=1) need not wait the real 5 s of quiet that ends a spoken turn
+      silenceMs: FAST ? 600 : undefined,
       onPartial: setPartial,
       onFinal: (text) => {
         setPartial('');
@@ -375,6 +380,8 @@ export default function App() {
     listenRef.current = (useServerStt ? listenServer : listen)({
       lang,
       locale: SPEECH_LOCALE[lang],
+      // tests (?fast=1) need not wait the real 5 s of quiet that ends a spoken turn
+      silenceMs: FAST ? 600 : undefined,
       onPartial: setPartial,
       onFinal: (text) => {
         setPartial('');
@@ -609,7 +616,7 @@ export default function App() {
         {!isHome && !inAssist && <StepIndicator lang={lang} step={step} />}
         {!isHome && (
           <div className="px-4 pt-3">
-            <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
+            <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} reason={aiReason} />
           </div>
         )}
         {!inAssist && (
@@ -700,7 +707,7 @@ export default function App() {
                       <TrustChips lang={lang} tone="dark" />
                     </div>
                     <div className="mt-3">
-                      <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} />
+                      <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} reason={aiReason} />
                     </div>
                   </div>
                 }
