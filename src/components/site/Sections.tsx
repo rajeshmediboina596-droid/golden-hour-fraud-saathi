@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LANG_NAMES, t, type StrKey } from '../../lib/i18n';
 import { LANGS, type Lang } from '../../lib/types';
+import { BetaTag, isBetaLang } from '../LanguagePicker';
 import { BankIcon, CheckIcon, ClockIcon, DocIcon, LockIcon, MicIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../Icons';
 
 const wrap = 'mx-auto w-full max-w-6xl px-4 lg:px-8';
@@ -124,6 +125,7 @@ export function LanguagesSection({ lang, onLang }: { lang: Lang; onLang: (l: Lan
                   }`}
                 >
                   {LANG_NAMES[l]}
+                  {isBetaLang(l) && <BetaTag lang={lang} className="sm:text-[12px]" />}
                 </button>
               </li>
             );

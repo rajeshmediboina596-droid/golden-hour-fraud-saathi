@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANG_NAMES, t } from '../lib/i18n';
-import { LANGS, type Lang } from '../lib/types';
+import { isCoreLang, LANGS, type Lang } from '../lib/types';
+
+/**
+ * The seven languages after Hindi, Telugu, Kannada and English are machine-translated and not yet
+ * reviewed by native speakers: they carry a small "Beta" tag wherever languages are listed.
+ */
+export const isBetaLang = (l: Lang) => !isCoreLang(l);
+
+export function BetaTag({ lang, className = '' }: { lang: Lang; className?: string }) {
+  return (
+    <span
+      lang={lang}
+      className={`ml-1.5 inline-block rounded-md border border-current px-1 align-middle text-[11px] font-semibold uppercase leading-[16px] tracking-wide opacity-80 ${className}`}
+    >
+      {t(lang, 'lang.beta')}
+    </span>
+  );
+}
 
 interface Props {
   lang: Lang;
@@ -90,6 +107,7 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
             }`}
           >
             {LANG_NAMES[l]}
+            {isBetaLang(l) && <BetaTag lang={lang} />}
           </button>
         );
       })}

@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { LANG_NAMES, t } from '../../lib/i18n';
 import { link, PAGES, type Route } from '../../lib/route';
 import { LANGS, type Lang } from '../../lib/types';
+import { BetaTag, isBetaLang } from '../LanguagePicker';
 import { HowToVideo } from './HowToVideo';
 import { BankIcon, CheckIcon, ClockIcon, DocIcon, LockIcon, MicIcon, PhoneIcon, PlayIcon, ShareIcon, ShieldIcon, SpeakerIcon, UserIcon } from '../Icons';
 
@@ -333,6 +334,7 @@ function DemoPage({ lang }: { lang: Lang }) {
               >
                 <span lang={l} className="lang-name text-[20px] font-semibold text-ink-900">
                   {LANG_NAMES[l]}
+                  {isBetaLang(l) && <BetaTag lang="en" className="text-slate-600" />}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-700">
                   <PlayIcon size={16} /> Run sample

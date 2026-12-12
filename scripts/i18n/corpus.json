@@ -221,6 +221,7 @@
     "langs.title": "Speak in your language",
     "langs.body": "Saathi listens, answers and prepares your complaint in 11 languages. Tap one to switch.",
     "langs.note": "Hindi, Telugu, Kannada and English were written by our team. The other seven are machine translations (Sarvam AI and AI-assisted drafts), not yet reviewed by native speakers, and may sound formal in places.",
+    "lang.beta": "Beta",
     "safe.title": "Built to be safe",
     "safe.otp": "Never asks for your OTP, PIN or password",
     "safe.otpD": "If you say or paste one, Saathi hides it and leaves it out of everything it prepares.",
