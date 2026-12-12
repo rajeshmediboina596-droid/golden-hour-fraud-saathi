@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>Golden-Hour Fraud Saathi: pitch deck</title>
 <style>
-  @font-face { font-family: Manrope; font-weight: 600; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-600-normal.woff2) format('woff2'); }
-  @font-face { font-family: Manrope; font-weight: 700; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format('woff2'); }
-  @font-face { font-family: Manrope; font-weight: 800; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format('woff2'); }
-  @font-face { font-family: Inter; font-weight: 400; src: url(../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
-  @font-face { font-family: Inter; font-weight: 500; src: url(../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2) format('woff2'); }
-  @font-face { font-family: Inter; font-weight: 600; src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 600; src: url(../../../node_modules/@fontsource/manrope/files/manrope-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(../../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(../../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(../../../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(../../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
 
   :root {
     --ink: #18191A;      /* charcoal */
@@ -116,6 +116,20 @@
   .langs { margin-top: 22px; font-size: 15px; color: var(--text); }
   .langs strong { font-family: Manrope; }
 
+
+  /* competition and moat */
+  .cmp { display: grid; grid-template-columns: 1.25fr 1fr; gap: 44px; margin-top: 22px; }
+  .cmp table { margin-top: 0; font-size: 13.5px; line-height: 1.38; }
+  .cmp td { padding: 9px 12px 9px 0; }
+  .cmp td:first-child { width: 150px; }
+  .cmp td:first-child strong { font-size: 14px; }
+  .cmp td:nth-child(2) { width: auto; }
+  .moat h3 { margin-bottom: 8px; }
+  .moat ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.4; }
+  .moat li strong { font-family: Manrope; }
+  .voice { margin-top: 16px; background: var(--tint); border-radius: 12px; padding: 12px 16px; font-size: 13.8px; line-height: 1.42; color: var(--ink); }
+  .voice b { font-family: Manrope; }
+
   /* dependencies */
   table { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 14.5px; line-height: 1.42; }
   th { text-align: left; font-family: Manrope; font-weight: 700; font-size: 13.5px; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); }
@@ -182,8 +196,8 @@
       </div>
     </div>
     <div class="phones">
-      <div class="phone p1"><img src="../screenshots/01-home-hindi.png" alt="Saathi home screen in Hindi"></div>
-      <div class="phone p2"><img src="../screenshots/05-result-top.png" alt="Saathi result screen with complaint and Call 1930 button"></div>
+      <div class="phone p1"><img src="../../screenshots/01-home-hindi.png" alt="Saathi home screen in Hindi"></div>
+      <div class="phone p2"><img src="../../screenshots/05-result-top.png" alt="Saathi result screen with complaint and Call 1930 button"></div>
     </div>
   </div>
   <p class="event">Wispr Flow x Scaler, Build for Bharat, Round 2<br>Theme: public infrastructure and civic services</p>
@@ -224,22 +238,22 @@
   <h2>The victim just talks. Saathi does the structuring.</h2>
   <div class="steps">
     <div class="step">
-      <div class="phone crop"><img src="../screenshots/01-home-hindi.png" alt="Speaking in Hindi"></div>
+      <div class="phone crop"><img src="../../screenshots/01-home-hindi.png" alt="Speaking in Hindi"></div>
       <h3><b>1</b>Say what happened</h3>
       <p>One big mic button. Any order, any of 11 languages, mixed Hinglish too.</p>
     </div>
     <div class="step">
-      <div class="phone crop"><img src="../screenshots/10-assistant-multi.png" alt="Saathi understanding two problems at once"></div>
+      <div class="phone crop"><img src="../../screenshots/10-assistant-multi.png" alt="Saathi understanding two problems at once"></div>
       <h3><b>2</b>Get the next step</h3>
       <p>Saathi quotes the details back, puts the steps in order, and asks only for what is missing.</p>
     </div>
     <div class="step">
-      <div class="phone crop"><img src="../screenshots/04-sms-step.png" alt="Pasting the bank SMS"></div>
+      <div class="phone crop"><img src="../../screenshots/04-sms-step.png" alt="Pasting the bank SMS"></div>
       <h3><b>3</b>Paste the bank SMS</h3>
       <p>The UTR and amount fill themselves. OTPs and card numbers are hidden.</p>
     </div>
     <div class="step">
-      <div class="phone crop"><img src="../screenshots/05-result-top.png" alt="Ready complaint"></div>
+      <div class="phone crop"><img src="../../screenshots/05-result-top.png" alt="Ready complaint"></div>
       <h3><b>4</b>Call 1930, ready</h3>
       <p>Complaint, a call script in their language, and a bank block letter.</p>
     </div>
@@ -255,15 +269,15 @@
     <div>
       <div class="gets">
         <div><h3>A complete complaint</h3><p>Amount, bank, time, fraud type, fraudster phone or UPI ID, UTR. Every field editable.</p></div>
-        <div><h3>"Say this when they answer"</h3><p>A call script in the victim's own language. A large-text call coach reads the UTR digit by digit.</p></div>
+        <div><h3>Call coach and call companion</h3><p>The 1930 script in the victim's language, read digit by digit. On speaker, Saathi hears the officer's question and shows the exact answer, and warns if anyone asks for an OTP.</p></div>
         <div><h3>Golden-hour timer</h3><p>"Money taken 12 minutes ago: call 1930 now." Urgency through guidance, not alarm.</p></div>
         <div><h3>Bank block-request letter</h3><p>Ready to copy, so the card or UPI is blocked at the same time.</p></div>
-        <div><h3>Send to family</h3><p>A relative can make the call. OTPs and card numbers are scrubbed before sharing.</p></div>
+        <div><h3>One-tap send kit</h3><p>The portal form laid out field by field with copy buttons, the bank letter in your email app, and the pack to family on WhatsApp. OTPs are scrubbed.</p></div>
         <div><h3>Help beyond lost money</h3><p>Hacked WhatsApp, stolen phone, sextortion, loan-app threats, "digital arrest": 55 offline playbooks.</p></div>
       </div>
       <p class="note"><strong>Saathi does not file anything.</strong> It complements 1930 and cybercrime.gov.in by doing the step before filing. Final reporting always happens on the official channels.</p>
     </div>
-    <div class="phone crop" style="width:236px;height:470px"><img src="../screenshots/09-assistant-hindi.png" alt="Assistant answering in Hindi"></div>
+    <div class="phone crop" style="width:236px;height:470px"><img src="../../screenshots/09-assistant-hindi.png" alt="Assistant answering in Hindi"></div>
   </div>
   <div class="foot"><span class="mark">Saathi</span><span>4</span></div>
 </section>
@@ -295,6 +309,34 @@
   <div class="foot"><span class="mark">Saathi</span><span>5</span></div>
 </section>
 
+<!-- 5b. Competition and moat -->
+<section class="slide">
+  <div class="sec"><b>2</b>Competition and moat</div>
+  <h2>Everyone else starts after the details exist. Saathi creates them, by voice.</h2>
+  <div class="cmp">
+    <table>
+      <thead><tr><th>What a victim can use</th><th>The gap in the first minutes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1930 and cybercrime.gov.in</strong></td><td>The only channel that freezes money, but it expects UTR, fraudster ID, time and bank ready, and the form is long and mostly English. <strong>Saathi feeds it; it does not compete.</strong></td></tr>
+        <tr><td><strong>Bank care and bank app</strong></td><td>Blocks the card or UPI on that bank's side only. Prepares no police complaint.</td></tr>
+        <tr><td><strong>General AI chatbots</strong></td><td>Need typing, an account and internet. Can invent phone numbers, do not mask OTPs, produce no structured complaint.</td></tr>
+        <tr><td><strong>Awareness and spam blockers</strong></td><td>Prevention only. Nothing for the person whose money has already gone.</td></tr>
+      </tbody>
+    </table>
+    <div class="moat">
+      <h3>Our moat</h3>
+      <ol>
+        <li><strong>An Indic fraud-detail engine, not a wrapper.</strong> Rules tell a UTR from a phone number from an amount in 11 languages, native and romanised script, on the phone, free per complaint.</li>
+        <li><strong>55 playbooks</strong> give safe answers when no AI is available.</li>
+        <li><strong>Trust by design.</strong> Never asks for an OTP, never fakes filing, stores nothing on a server, open source. A fake helper cannot copy that.</li>
+        <li><strong>Distribution through trusted people:</strong> banks, senior-citizen groups, state cyber cells, QR posters and WhatsApp links.</li>
+      </ol>
+      <p class="voice"><b>Why voice wins:</b> panic breaks typing, the details are already spoken (the SMS read aloud, the caller's number), and the 1930 call itself is voice.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="mark">Saathi</span><span>6</span></div>
+</section>
+
 <!-- 6. Dependencies -->
 <section class="slide white">
   <div class="sec"><b>3</b>What it depends on</div>
@@ -309,7 +351,7 @@
     </tbody>
   </table>
   <div class="chain"><i>Fallback order:</i><span>Sarvam AI</span><i>then</i><span>browser speech + offline engine</span><i>then</i><span>typing</span><i>. No personal data is stored on any server.</i></div>
-  <div class="foot"><span class="mark">Saathi</span><span>6</span></div>
+  <div class="foot"><span class="mark">Saathi</span><span>7</span></div>
 </section>
 
 <!-- 7. Launch plan -->
@@ -352,7 +394,7 @@
     <div><div class="num">90%+</div><p>of 1930 calls with all key details on the first try</p></div>
     <div><div class="num">₹0</div><p>per user for the offline core, so it scales on a bank-poster budget. No ads, no analytics.</p></div>
   </div>
-  <div class="foot"><span class="mark">Saathi</span><span>7</span></div>
+  <div class="foot"><span class="mark">Saathi</span><span>8</span></div>
 </section>
 
 <!-- 8. Trust -->
@@ -369,7 +411,7 @@
   </div>
   <p class="banner"><svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="#87482D" stroke-width="2.4" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>On every screen: "Real reporting happens only on 1930 or cybercrime.gov.in. We never ask for your OTP, PIN, or password."</p>
   <p class="limit"><strong>Limitation:</strong> Saathi cannot freeze money. It prepares accurate information so the official channels can act faster.</p>
-  <div class="foot"><span class="mark">Saathi</span><span>8</span></div>
+  <div class="foot"><span class="mark">Saathi</span><span>9</span></div>
 </section>
 
 <!-- 9. Proof and close -->
@@ -377,9 +419,9 @@
   <div class="sec"><b>6</b>Built and tested</div>
   <h2>A working product today, not a mock-up</h2>
   <div class="proof">
-    <div><div class="num">440</div><p>unit tests, ~98% coverage: 174 spoken stories and 12 bank-SMS formats</p></div>
-    <div><div class="num">127</div><p>end-to-end browser tests, every language on a small phone</p></div>
-    <div><div class="num">100</div><p>Lighthouse accessibility score, light and dark themes</p></div>
+    <div><div class="num">664</div><p>unit tests, 97% line coverage: spoken stories in 11 languages and 12 bank-SMS formats</p></div>
+    <div><div class="num">133</div><p>end-to-end browser tests, every language on a small phone</p></div>
+    <div><div class="num">100</div><p>Lighthouse accessibility, best practices and SEO on mobile (performance 95)</p></div>
     <div><div class="num">0</div><p>API keys needed. One command starts it with Docker.</p></div>
   </div>
   <p class="close">Saathi prepares the complaint, so the 1930 call works the first time.</p>
@@ -387,7 +429,7 @@
     <div><b>Live app</b><a href="https://golden-hour-fraud-saathi.vercel.app">golden-hour-fraud-saathi.vercel.app</a></div>
     <div><b>Source code</b><a href="https://github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi">github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi</a></div>
   </div>
-  <div class="foot"><span class="mark">Saathi</span><span>9</span></div>
+  <div class="foot"><span class="mark">Saathi</span><span>10</span></div>
 </section>
 
 </body>

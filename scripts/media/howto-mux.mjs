@@ -2,8 +2,8 @@
 // using Microsoft Edge's WebCodecs (H.264 + AAC) and mp4-muxer. Frame-accurate, constant 30 fps,
 // the voice mixed sample-accurately at each caption's start time. No ffmpeg needed.
 //
-//   powershell -File scripts/howto-voice.ps1     # 1. narration WAVs   (docs/video/narration)
-//   node scripts/record-howto.mjs                # 2. frames + captions (docs/video/.frames, .srt, .vtt, cues.json)
+//   powershell -File scripts/media/howto-voice.ps1     # 1. narration WAVs   (docs/video/narration)
+//   node scripts/media/record-howto.mjs                # 2. frames + captions (docs/video/.frames, .srt, .vtt, cues.json)
 //   node scripts/howto-mux.mjs                   # 3. this
 //
 // Output: docs/video/saathi-how-to-use.mp4 (1920×1080, for YouTube) and public/saathi-how-to-use.mp4 (1280×720, for the site).

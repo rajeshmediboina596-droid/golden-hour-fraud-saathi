@@ -24,7 +24,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 3. **Ask only what is missing**: one short question at a time, spoken aloud.
 4. **Prepare the complaint** when money is involved: amount, bank, time, fraud type, fraudster phone or UPI ID and UTR (paste the bank SMS and the UTR is found automatically). The result is a ready English complaint for the portal (with the victim's own words translated), a **"say this when they answer" script for the 1930 call in the victim's language**, a **bank block-request letter**, one-tap **Call 1930**, a **golden-hour timer** ("money taken 12 minutes ago: call now"), a large-text **call coach** that reads the UTR digit by digit, a **call companion** that listens to the 1930 officer and shows the exact answer to each question as it is asked (and warns if anyone asks for an OTP), a **one-tap send kit** with the cybercrime.gov.in form laid out field by field in the portal's order, **Send to family** so a relative can make the call, and an acknowledgement tracker.
 
-![Assistant reply in Hindi](screenshots/09-assistant-hindi.png)
+![Assistant reply in Hindi](../screenshots/09-assistant-hindi.png)
 
 ---
 
@@ -35,7 +35,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 - **Size of the need**: about **6,600 financial-fraud complaints a day** nationally (24 lakh+ in 2025). Every one of those callers needs the same handful of details.
 - **Wider audience**: India's several hundred million UPI users are all potential victims. Saathi is a link people can save *before* they need it (shared on WhatsApp, or a QR poster in a bank branch).
 
-![One question at a time](screenshots/03-chat-question.png)
+![One question at a time](../screenshots/03-chat-question.png)
 
 ---
 
@@ -74,7 +74,7 @@ If 1930 later adds its own voice front end, Saathi's engine and playbooks are op
 | **Sarvam AI** (optional, `SARVAM_API_KEY` on our server): speech-to-text `saaras:v4`, text-to-speech `bulbul:v3`, translation `mayura:v1`, chat `sarvam-105b-conversations` (streamed) | Pay per use; **off without a key** | The app shows **"Offline mode · AI key not set"** and falls back automatically: browser speech recognition, browser voice, offline playbooks, rule-based parser. No feature is lost; replies are less conversational and some phones lack Telugu / Kannada voices. Any failure mid-conversation also falls back. |
 | Browser speech recognition and synthesis (Chrome / Android) | Free, no key | Used when there is no Sarvam key. Typing always works. Can swap to **Bhashini** or on-device speech models. |
 | Claude (optional alternative LLM) | Pay per use | Used only if Sarvam is not configured; same fallbacks. |
-| Hosting | One small container | Static files plus a tiny Node server; runs on any host, or offline in Docker. |
+| Hosting | One small container, or Vercel (static files plus a serverless function) | Static files plus a tiny Node server; runs on any host, or offline in Docker. |
 
 **Design principle:** the app must work fully with **zero API keys and zero personal-data storage**. AI is an upgrade, never a dependency, so costs can only go down. With AI on, only masked text (OTP and card numbers removed on the phone and again on the server) and the person's voice recording are sent, to Sarvam, for that moment only; nothing is stored.
 
@@ -88,7 +88,7 @@ If 1930 later adds its own voice front end, Saathi's engine and playbooks are op
 - Run **bank customer-awareness campaigns** (the bank letter is already in the app).
 
 **Scale (months 3–12)**
-- Add an official **1930 deep link**, deepen the complaint parser for the seven newer languages (the UI, advice and call script already speak all 11), and add more Indian languages through the same i18n modules.
+- Add an official **1930 deep link**, get the seven machine-translated languages (labelled Beta today) reviewed by native speakers, and add more Indian languages through the same i18n modules.
 - Work with authorities toward **approved integrations**, for example pre-filled NCRP fields. Never a fake filing.
 
 **Metrics we will track** (privacy-preserving, aggregate, opt-in only)
@@ -120,13 +120,13 @@ If 1930 later adds its own voice front end, Saathi's engine and playbooks are op
 - **Faster reporting means more money frozen.** The 1930 system already shows that speed saves crores; Saathi removes the "I can't find the details" delay.
 - **Inclusion**: the same help in Hindi, Telugu, Kannada, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English, by voice, for people who cannot use an English form.
 
-![Result screen: complaint, 1930 script, bank letter](screenshots/05-result-top.png)
+![Result screen: complaint, 1930 script, bank letter](../screenshots/05-result-top.png)
 
 ### Built and tested
 
 - 664 unit tests: an off-script stress test (300+ random mixed-language conversations: no crash, no repeat, no OTP leak), 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API, complaint extraction in all 11 languages, the call companion's question recognition; ~97% line coverage
 - 133 end-to-end browser tests (including every language on a small phone with large text): 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach, call companion and send kit
-- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 84–97 (median 90)
+- Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 93–97 on the live site (median 95, 12 Dec)
 - A narrated how-to video (2 min 41 s, voice-over and captions) on the website's demo-video page
 - Starts on a clean clone with no keys
 

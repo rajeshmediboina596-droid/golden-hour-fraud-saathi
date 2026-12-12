@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Golden-Hour Fraud Saathi: project document</title>
 <style>
-  @font-face { font-family: Manrope; font-weight: 700; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format('woff2'); }
-  @font-face { font-family: Manrope; font-weight: 800; src: url(../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format('woff2'); }
-  @font-face { font-family: Inter; font-weight: 400; src: url(../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
-  @font-face { font-family: Inter; font-weight: 600; src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(../../../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(../../../node_modules/@fontsource/manrope/files/manrope-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(../../../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(../../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
 
   :root { --ink: #18191A; --rust: #87482D; --tint: #FBF3EE; --text: #3A3633; --muted: #6B6560; --line: #DEDAD4; }
   @page { size: A4; margin: 22mm 20mm 20mm; }
@@ -121,15 +121,15 @@
     <li><strong>Understand.</strong> Saathi extracts the bank, amount, time, fraud type, fraudster's phone or UPI ID and UTR. A live checklist shows what it has understood. For non-money problems (hacked WhatsApp, stolen phone, sextortion, loan-app harassment, "digital arrest"), 55 built-in playbooks give the right steps: protect first, report second.</li>
     <li><strong>Ask only what is missing.</strong> One short question at a time, shown on screen and spoken aloud. The victim can skip a question or correct an answer.</li>
     <li><strong>Read the bank SMS.</strong> The victim pastes or reads out the debit SMS; the UTR and amount are filled in automatically. OTPs and card numbers are hidden.</li>
-    <li><strong>Get ready to call.</strong> The result screen gives a complete complaint, a "say this when they answer" script in the victim's language, a bank block-request letter, a one-tap Call 1930 button, a timer showing how long ago the money was taken, a large-text call coach that reads the UTR digit by digit, a way to send everything to a family member, and a place to save the acknowledgement number.</li>
+    <li><strong>Get ready to call.</strong> The result screen gives a complete complaint, a "say this when they answer" script in the victim's language, a bank block-request letter, a one-tap Call 1930 button, a timer showing how long ago the money was taken, a large-text call coach that reads the UTR digit by digit, a call companion that listens to the 1930 officer and shows the answer to each question as it is asked (and warns if anyone asks for an OTP), a one-tap send kit with the cybercrime.gov.in form laid out field by field, a way to send everything to a family member, and a place to save the acknowledgement number. Saathi never files anything itself.</li>
   </ol>
 
   <figure>
     <div class="shots">
-      <div><img src="../screenshots/01-home-hindi.png" alt="Home screen in Hindi"></div>
-      <div><img src="../screenshots/10-assistant-multi.png" alt="Assistant reply"></div>
-      <div><img src="../screenshots/04-sms-step.png" alt="Bank SMS step"></div>
-      <div><img src="../screenshots/05-result-top.png" alt="Result screen"></div>
+      <div><img src="../../screenshots/01-home-hindi.png" alt="Home screen in Hindi"></div>
+      <div><img src="../../screenshots/10-assistant-multi.png" alt="Assistant reply"></div>
+      <div><img src="../../screenshots/04-sms-step.png" alt="Bank SMS step"></div>
+      <div><img src="../../screenshots/05-result-top.png" alt="Result screen"></div>
     </div>
     <figcaption><span>Figure 1. Speak in your language</span><span>Figure 2. Clear next steps</span><span>Figure 3. UTR read from the SMS</span><span>Figure 4. Complaint ready, Call 1930</span></figcaption>
   </figure>
@@ -187,7 +187,7 @@
         <li>A WhatsApp-shareable link that families forward to parents.</li></ul></td></tr>
       <tr><td>Grow<br><span style="font-weight:400;color:var(--muted)">Months 3 to 12</span></td><td><ul style="margin:0">
         <li>Bank customer-awareness campaigns (the bank block-request letter is already in the app).</li>
-        <li>Deeper complaint parsing for all 11 languages, then more Indian languages.</li>
+        <li>Native-speaker review of the seven machine-translated languages (labelled Beta today), then more Indian languages.</li>
         <li>An official 1930 deep link.</li></ul></td></tr>
       <tr><td>Integrate<br><span style="font-weight:400;color:var(--muted)">After 12 months</span></td><td><ul style="margin:0">
         <li>Work with I4C and state governments toward approved integrations, such as pre-filled portal fields.</li>
@@ -223,9 +223,9 @@
   <h2><span class="n">6</span>Current status and testing</h2>
   <p>Saathi is a working product, not a mock-up. It runs in the browser on any phone and starts with a single command.</p>
   <ul>
-    <li><strong>440 unit tests</strong> with about 98% coverage, including 174 spoken stories across languages (with typos) and 12 bank-SMS formats.</li>
-    <li><strong>127 end-to-end browser tests</strong>, covering every language on a small phone with large text, voice and typing, offline use, and light and dark themes.</li>
-    <li><strong>Lighthouse (mobile):</strong> Accessibility 100, Best practices 100, SEO 100, Performance median 90.</li>
+    <li><strong>664 unit tests</strong> with 97% line coverage, including spoken complaint stories in all 11 languages (with typos), 12 bank-SMS formats, and an off-script stress test of 300+ random conversations.</li>
+    <li><strong>133 end-to-end browser tests</strong>, covering every language on a small phone with large text, voice and typing, offline use, and light and dark themes.</li>
+    <li><strong>Lighthouse (mobile):</strong> Accessibility 100, Best practices 100, SEO 100, Performance median 95 (live site, 12 Dec).</li>
     <li><strong>No keys needed:</strong> <code>docker compose up</code> on a clean copy starts the full app.</li>
     <li>A narrated how-to video (2 min 41 s) is on the website's demo-video page.</li>
   </ul>

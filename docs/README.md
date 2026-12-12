@@ -1,0 +1,14 @@
+# Documentation
+
+| Path | What it is |
+|---|---|
+| [`pitch/pitch-deck.md`](pitch/pitch-deck.md) · [`pitch-deck.pdf`](pitch/pitch-deck.pdf) | The pitch: problem and solution, who it is for, competition and moat, dependencies, launch plan, risks, impact. The PDF is a 10-slide deck with all key points as real text. |
+| [`pitch/project-document.pdf`](pitch/project-document.pdf) | The same story as a short A4 project document. |
+| [`pitch/source/`](pitch/source) | HTML sources of the two PDFs. Rebuild with `npm run deck:pdf` and `npm run doc:pdf`. |
+| [`demo/demo-script.md`](demo/demo-script.md) | Timed script for the 3-minute demo video, with a backup plan. |
+| [`demo/demo-walkthrough.webm`](demo/demo-walkthrough.webm) | Silent recording of the sample flow (B-roll). |
+| [`video/`](video) | The narrated how-to video: captions, thumbnail, and how it is produced and uploaded ([`video/README.md`](video/README.md)). |
+| [`definition-of-done.md`](definition-of-done.md) | The hackathon checklist, item by item, with the evidence for each. |
+| [`screenshots/`](screenshots) | Images used by the README, the deck and the document. Regenerate with `npm run screenshots`. |
+
+Other places with documentation: [`../README.md`](../README.md) (start here), [`../scripts/README.md`](../scripts/README.md) (every script), [`../scripts/i18n/README.md`](../scripts/i18n/README.md) (the seven machine-translated languages), [`../CLAUDE.md`](../CLAUDE.md) (the original engineering brief the app was built to).

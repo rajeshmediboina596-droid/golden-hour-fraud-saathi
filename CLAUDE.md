@@ -4,7 +4,22 @@
 
 Hackathon: Wispr Flow x Scaler, "Build for Bharat", Round 2 (build a working voice-first prototype).
 Theme: Public infrastructure and civic services.
-Deadline: **30 Nov 2026, 11:59 PM**. One submission only.
+Deadline: **30 Nov 2026, 11:59 PM**. One submission only. Finale (live judging): **13 Dec 2026**.
+Live: https://golden-hour-fraud-saathi.vercel.app · Source: https://github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi
+
+---
+
+## Current state (12 Dec 2026): read this first
+
+The product described below is built, deployed and tested. When you change it, keep these true:
+
+- **Verify before saying done:** `npm run typecheck && npm run lint`, `npm test` (664 unit), `npm run e2e` (133, build first; use `--workers=2` or `1`, the dev laptop has ~7 GB RAM). Docker: `docker compose up --build`.
+- **Beyond section 6:** the result screen also has a **Call companion** (`src/lib/companion.ts`, `CallCompanion.tsx`: listens to the 1930 officer and shows the answer asked for; refuses OTP/PIN requests) and a **One-tap send kit** (`src/lib/ncrp.ts`, `SendKit.tsx`: cybercrime.gov.in fields in portal order, bank letter as `mailto:`, WhatsApp to family). Saathi still **never files** anything; calling or filing on the user's behalf was rejected on purpose (1930 must hear the account holder; the portal needs the victim's OTP and captcha).
+- **Languages:** en/hi/te/kn hand-written; ta/ml/mr/bn/gu/pa/or are machine-translated and tagged **Beta** in the UI. Never hand-edit `src/locales/*`: put manual strings in `scripts/i18n/manual/<lang>.json` (keys prefixed `ui.`) or `scripts/i18n/overrides.json`, then run `npx tsx scripts/i18n/build-corpus.ts` and `node scripts/i18n/translate.mjs --offline` (see `scripts/i18n/README.md`).
+- **AI badge:** `/api/health` reports `sarvamStatus` (`ok`, `no-key`, `no-credits`, `bad-key`); the badge says which. On Vercel the Express app runs as a serverless function (`api/index.js`, `vercel.json`); `SARVAM_API_KEY` must be set in the Vercel project settings for AI mode there.
+- **Layout:** `docs/` = `pitch/` (deck, project document, HTML sources), `demo/`, `video/`, `screenshots/`, `definition-of-done.md`; `scripts/` = `i18n/`, `docs/`, `media/`, `tools/` (index in `scripts/README.md`).
+- **Never commit** `.env`, `scalar .pdf` (finale email with personal data; listed in `.git/info/exclude`) or generated video frames. Never print a key. Push to `main` after every finished update (the owner asked for this).
+- **Voice reality:** Web Speech needs Chrome or Edge and an internet connection; Indian-language voices are device-dependent. Typing works everywhere, offline.
 
 ---
 
@@ -103,64 +118,28 @@ This **complements** 1930 and NCRP, it does not replace them. The gap we fill is
 - **Docker:** single container. Multi-stage build: build the Vite app, serve static files + `/api` from Express on port 8080. `docker-compose.yml` maps `8080:8080`.
 - **Fallback input:** if the mic is blocked/unsupported (Firefox, iOS quirks), show a text box and a clear message. The full flow must still work by typing.
 
-### Suggested file tree
+### File tree (as built)
 ```
-fraud-saathi/
-  CLAUDE.md                 (this file)
-  README.md
-  docker-compose.yml
-  Dockerfile
-  package.json
-  vite.config.ts
-  tailwind.config.js
-  src/
-    main.tsx
-    App.tsx
-    components/
-      MicButton.tsx
-      LanguagePicker.tsx
-      TrustBanner.tsx
-      FieldChecklist.tsx
-      ChatBubble.tsx
-      ComplaintCard.tsx
-      CallScript.tsx
-      BankLetter.tsx
-      AckTracker.tsx
-      SampleButton.tsx
-      PrivacyNote.tsx
-    lib/
-      speech.ts             (recognition + synthesis wrappers; Sarvam STT/TTS with browser fallback)
-      translate.ts          (Sarvam translation client, masked + cached)
-      assist/               (offline assistant engine: index, bm25, details, text, state, ai stream client)
-      i18n.ts               (UI strings: en/hi/te/kn inline; ta/ml/mr/bn/gu/pa/or in src/locales/, lazy)
-      route.ts              (website pages: /problem, /why-voice, /who-its-for, /demo, /demo-video)
-      flow.ts               (conversation state machine)
-      storage.ts
-      extract/
-        index.ts
-        amount.ts
-        utr.ts
-        upi.ts
-        phone.ts
-        bank.ts
-        time.ts
-        fraudType.ts
-        sms.ts
-      generate/
-        complaint.ts
-        script.ts
-        bankLetter.ts
-    tests/
-      extract.test.ts
-      flow.test.ts
-      generate.test.ts
-    data/playbooks/         (55 playbooks, steps.ts, questions.ts in en/hi/te/kn; other languages via src/locales)
-  server/
-    index.ts                (Express: static + /api/health, /api/assist, /api/stt, /api/tts, /api/translate, /api/chat, /api/extract)
-    sarvam.ts               (Sarvam client: saaras STT, bulbul TTS, mayura translate, chat JSON)
-    assist.ts               (assistant system prompt + streaming)
-  e2e/
-    flow.spec.ts            (Playwright)
+README.md  CLAUDE.md  LICENSE  Dockerfile  docker-compose.yml  render.yaml  vercel.json  api/index.js
+src/
+  App.tsx  main.tsx  index.css  fonts.css
+  components/        MicButton, LanguagePicker (+ Beta tag), TrustBanner, FieldChecklist, ChatBubble, AssistBubble,
+                     ComposerDock, ResultScreen, ComplaintCard, CallScript, CallCoach, CallCompanion, SendKit,
+                     BankLetter, AckTracker, GoldenTimer, ShareButton, ConfirmDialog, PrivacyNote, ...
+    site/            the website: SiteHeader, Hero, Sections, Pages, SiteFooter, HowToVideo
+  lib/
+    assist/          offline assistant: index, bm25, details, text, talk (greetings, thanks, FAQ), state, ai (stream client)
+    extract/         deterministic parser: index, normalize, mask, numbers, amount, utr, upi, phone, bank, time, fraudType, sms
+    generate/        complaint (portal format), script (11 languages), bankLetter, format
+    speech.ts  translate.ts  flow.ts  companion.ts  ncrp.ts  coach.ts  golden.ts  i18n.ts  route.ts  storage.ts  samples.ts ...
+  data/playbooks/    55 playbooks (index, kwExtra), steps.ts, questions.ts
+  locales/           ta ml mr bn gu pa or (generated, lazy-loaded)
+  tests/             unit tests and fixtures (664 tests)
+server/              index.ts (Express: static + /api/health, /api/assist, /api/stt, /api/tts, /api/translate, /api/chat,
+                     /api/extract), sarvam.ts (client + status), assist.ts (prompt + stream), *.test.ts
+e2e/                 Playwright specs: flow, assist, ai-chat, companion, features, offline, pages, phone, responsive
+docs/                pitch/ demo/ video/ screenshots/ definition-of-done.md
+scripts/             i18n/ docs/ media/ tools/
 ```
 
 ---
@@ -178,6 +157,8 @@ fraud-saathi/
    - Buttons: **Copy complaint**, **Read it to me**, **Call 1930** (`tel:1930`), **Open cybercrime.gov.in** (new tab).
    - **"Say this when they answer"** script in the user's language, with a full-screen **Call coach** (one line at a time, large text, read aloud with UTR / phone digit by digit; `src/components/CallCoach.tsx`, `src/lib/coach.ts`).
    - **Golden-hour timer** in the result header ("money taken about N min ago: call 1930 now"; `src/lib/golden.ts`); hidden for date-only SMS times and future guesses, never says "too late".
+   - **Call companion** (`CallCompanion.tsx`, `src/lib/companion.ts`): full-screen, listens during the 1930 call and shows the value the officer asked for; warns instead of answering for OTP/PIN/password.
+   - **Send kit** (`SendKit.tsx`, `src/lib/ncrp.ts`): portal fields in portal order with copy buttons, bank letter by email, package to family.
    - **Send to family**: share sheet, WhatsApp link fallback; script + complaint, scrubbed of OTP / card numbers (`ShareButton.tsx`).
    - **Bank block-request draft** (copy button).
    - **Acknowledgement tracker:** input for the ack number after the call, saved to localStorage, with a follow-up checklist (call bank, visit branch, check status, keep SMS screenshots).
@@ -273,7 +254,7 @@ Loop: run -> read failures -> fix -> re-run until all green. Report the final co
 
 ---
 
-## 10. Pitch deck content (PDF, text-based, generate as `docs/pitch-deck.md` then export to PDF)
+## 10. Pitch deck content (PDF, text-based, generate as `docs/pitch/pitch-deck.md` then export to PDF)
 
 Keep key points as real text. Sections:
 
@@ -312,7 +293,7 @@ Also include screenshots as images but **all key points in text**.
 - [ ] No personal data leaves the device; privacy note present
 - [ ] Responsive 360px to desktop; AA contrast; Lighthouse targets met
 - [ ] 300+ lines of original code, clean commit history, public repo, strong README (setup, architecture, screenshots, limitations)
-- [ ] `docs/pitch-deck.md` written; demo script included
+- [ ] `docs/pitch/pitch-deck.md` written; demo script included
 - [ ] Optional live link deployed (static + Node), URL in README
 
 ---

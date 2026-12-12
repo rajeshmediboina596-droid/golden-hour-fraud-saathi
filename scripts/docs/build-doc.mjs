@@ -1,11 +1,11 @@
-// Renders the A4 project document (docs/deck/document.html) to a text-based PDF (docs/project-document.pdf),
+// Renders the A4 project document (docs/pitch/source/document.html) to a text-based PDF (docs/pitch/project-document.pdf),
 // with a running footer and page numbers.
 import { chromium } from '@playwright/test';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const src = path.resolve('docs/deck/document.html');
-const out = path.resolve('docs/project-document.pdf');
+const src = path.resolve('docs/pitch/source/document.html');
+const out = path.resolve('docs/pitch/project-document.pdf');
 
 const footer = `<div style="width:100%;font:8px Arial,sans-serif;color:#6B6560;padding:0 20mm;display:flex;justify-content:space-between">
   <span>Golden-Hour Fraud Saathi: project document</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;

@@ -1,13 +1,13 @@
-// Renders the designed 16:9 slide deck (docs/deck/deck.html) to a text-based PDF (docs/pitch-deck.pdf).
-// All key points are real text in the PDF, not images. docs/pitch-deck.md keeps the same content as plain Markdown.
+// Renders the designed 16:9 slide deck (docs/pitch/source/deck.html) to a text-based PDF (docs/pitch/pitch-deck.pdf).
+// All key points are real text in the PDF, not images. docs/pitch/pitch-deck.md keeps the same content as plain Markdown.
 // DECK_PREVIEW=dir also saves a PNG per slide, to eyeball the layout.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const src = path.resolve('docs/deck/deck.html');
-const out = path.resolve('docs/pitch-deck.pdf');
+const src = path.resolve('docs/pitch/source/deck.html');
+const out = path.resolve('docs/pitch/pitch-deck.pdf');
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

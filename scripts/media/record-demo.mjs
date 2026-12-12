@@ -1,6 +1,6 @@
 // Records a silent walkthrough of the Hindi sample flow: node scripts/record-demo.mjs [baseUrl]
-// Output: docs/demo-walkthrough.webm and public/demo-walkthrough.webm (shown on the site's /demo-video page);
-// add voice-over from docs/demo-script.md for the narrated version.
+// Output: docs/demo/demo-walkthrough.webm and public/demo-walkthrough.webm (shown on the site's /demo-video page);
+// add voice-over from docs/demo/demo-script.md for the narrated version.
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,7 +57,7 @@ await pause(2500);
 const video = page.video();
 await context.close();
 await browser.close();
-const out = path.resolve('docs/demo-walkthrough.webm');
+const out = path.resolve('docs/demo/demo-walkthrough.webm');
 fs.copyFileSync(await video.path(), out);
 fs.copyFileSync(out, path.resolve('public/demo-walkthrough.webm'));
 fs.rmSync(dir, { recursive: true, force: true });

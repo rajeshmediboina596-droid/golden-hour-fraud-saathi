@@ -1,4 +1,4 @@
-// Captures README / deck screenshots from a running server: node scripts/screenshots.mjs [baseUrl]
+// Captures README / deck screenshots from a running server: npm run screenshots [-- baseUrl]
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 
@@ -70,5 +70,33 @@ await shot('09-assistant-hindi', {
 await shot('10-assistant-multi', { lang: 'en', steps: (p) => ask(p, 'my phone was stolen and someone did upi transactions from my account') });
 await shot('11-assistant-telugu-dark', { lang: 'te', dark: true, steps: (p) => ask(p, 'నా వాట్సాప్ హ్యాక్ అయింది, స్నేహితులకు డబ్బు అడుగుతూ మెసేజ్‌లు వెళ్తున్నాయి') });
 await shot('12-home-dark', { lang: 'en', dark: true });
+
+
+// 13: the call companion, with a fake recognizer standing in for the 1930 officer on speaker
+await shot('13-call-companion', {
+  lang: 'en',
+  steps: async (p) => {
+    await p.addInitScript(() => {
+      class Officer {
+        heard = false;
+        start() {
+          if (this.heard) return;
+          this.heard = true;
+          setTimeout(() => this.onresult?.({ resultIndex: 0, results: { 0: { 0: { transcript: 'Please tell me the UTR number' }, isFinal: true, length: 1 }, length: 1 } }), 300);
+        }
+        stop() { this.onend?.(); }
+        abort() {}
+      }
+      window.SpeechRecognition = Officer;
+      window.webkitSpeechRecognition = Officer;
+    });
+    await p.reload();
+    await toResult(p);
+    await p.click('[data-testid="open-companion"]');
+    await p.waitForSelector('[data-testid="companion-value"]', { timeout: 10000 });
+  },
+});
+// 14: the send kit (the portal form, field by field)
+await shot('14-send-kit', { lang: 'en', steps: async (p) => { await toResult(p); await p.locator('[data-testid="send-kit"]').scrollIntoViewIfNeeded(); } });
 
 await browser.close();
