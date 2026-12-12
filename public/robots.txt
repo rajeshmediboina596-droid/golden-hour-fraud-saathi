@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://golden-hour-fraud-saathi.vercel.app/sitemap.xml
