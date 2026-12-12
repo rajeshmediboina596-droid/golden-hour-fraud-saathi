@@ -240,3 +240,13 @@ describe('line breaks in typed or pasted text', () => {
     expect(() => extract('a\u2028b')).not.toThrow();
   });
 });
+
+describe('dates in Indian-language text', () => {
+  it('turn English month names into numbers', async () => {
+    const { localizeTime, numericDates } = await import('../lib/i18n');
+    expect(numericDates('27 Nov 2026, 2:05 PM')).toBe('27/11/2026, 2:05 PM');
+    expect(numericDates('5 Dec')).toBe('05/12');
+    expect(localizeTime('27 Nov 2026, 2:05 PM', 'hi')).not.toMatch(/Nov/);
+    expect(localizeTime('27 Nov 2026, 2:05 PM', 'en')).toBe('27 Nov 2026, 2:05 PM');
+  });
+});

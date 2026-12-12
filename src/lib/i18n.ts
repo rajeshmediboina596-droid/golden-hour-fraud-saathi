@@ -1386,8 +1386,17 @@ const TIME_WORDS: Record<Exclude<CoreLang, 'en'>, Array<[RegExp, string]>> = {
   ],
 };
 
+const MONTHS: Record<string, string> = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', sept: '09', oct: '10', nov: '11', dec: '12' };
+
+/** "27 Nov 2026" -> "27/11/2026" (and "27 Nov" -> "27/11"): English month names must not leak into Indian-language text. */
+export function numericDates(label: string): string {
+  return label.replace(/\b(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?(?: (\d{4}))?/gi, (_m, d: string, mon: string, y?: string) =>
+    `${d.padStart(2, '0')}/${MONTHS[mon.toLowerCase()]}${y ? `/${y}` : ''}`,
+  );
+}
+
 export function localizeTime(label: string, lang: Lang): string {
   if (lang === 'en') return label;
   const words = isCoreLang(lang) ? TIME_WORDS[lang] : extraTimeWords(lang);
-  return words.reduce((s, [re, rep]) => s.replace(re, rep), label);
+  return words.reduce((s, [re, rep]) => s.replace(re, rep), numericDates(label));
 }
