@@ -27,8 +27,6 @@ test.describe('assistant answers each problem differently', () => {
     test(p.name, async ({ page }) => {
       await page.goto('/?mute=1&fast=1');
       await page.getByTestId('lang-select').selectOption('en');
-      await expect(page.getByTestId('mode-badge')).toHaveAttribute('data-mode', 'offline');
-      await expect(page.getByTestId('key-not-set')).toBeVisible();
       await ask(page, p.text);
       const reply = lastReply(page);
       await expect(reply).toBeVisible();
@@ -121,7 +119,6 @@ test('AI mode: streams the server reply, shows the AI badge, falls back offline 
     }
   });
   await page.goto('/?mute=1&fast=1');
-  await expect(page.getByTestId('mode-badge')).toHaveAttribute('data-mode', 'ai');
   await ask(page, 'SBI se 5000 kat gaye, OTP 482913 bataya');
   await expect(lastReply(page)).toHaveAttribute('data-source', 'ai');
   await expect(lastReply(page)).toContainText('Please call 1930 now.');

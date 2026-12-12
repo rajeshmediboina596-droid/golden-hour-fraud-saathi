@@ -3,7 +3,7 @@ import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, BackIcon, PhoneIcon, RestartIcon, SparkIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, BackIcon, PhoneIcon, RestartIcon, SpeakerIcon } from './components/Icons';
 import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
@@ -19,7 +19,7 @@ import { useRoute } from './lib/route';
 import { useProgressive } from './lib/progressive';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
-import { AssistBubble, ModeBadge, spokenText, UserBubble } from './components/AssistBubble';
+import { AssistBubble, spokenText, UserBubble } from './components/AssistBubble';
 import { askChat, buildChatRequest } from './lib/ai';
 import { initialAssist, storyForComplaint, type AssistState } from './lib/assist/state';
 import { buildAssistRequest, streamAssist } from './lib/assist/ai';
@@ -78,7 +78,6 @@ export default function App() {
   const [demo, setDemo] = useState<Lang | null>(null);
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   /** why AI is off, from the server: 'no-key' | 'no-credits' | 'bad-key' (or 'ok') */
-  const [aiReason, setAiReason] = useState<string>('no-key');
   // Use the server LLM for the chat whenever a key is configured; the person can switch it off.
   const [aiOn, setAiOnState] = useState(storage.loadAi);
   const setAiOn = (on: boolean) => {
@@ -168,7 +167,6 @@ export default function App() {
       .then((j: { aiAvailable?: boolean; sttAvailable?: boolean; ttsAvailable?: boolean; translateAvailable?: boolean; sarvamStatus?: string }) => {
         if (!alive) return;
         setAiAvailable(Boolean(j.aiAvailable));
-        setAiReason(typeof j.sarvamStatus === 'string' ? j.sarvamStatus : 'no-key');
         setSttAvailable(Boolean(j.sttAvailable));
         setTtsAvailable(Boolean(j.ttsAvailable));
         setTranslateAvailable(Boolean(j.translateAvailable));
@@ -614,11 +612,6 @@ export default function App() {
         )}
         {/* on the home screen the hero and "How it works" explain the steps; keep the mic above the fold */}
         {!isHome && !inAssist && <StepIndicator lang={lang} step={step} />}
-        {!isHome && (
-          <div className="px-4 pt-3">
-            <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} reason={aiReason} />
-          </div>
-        )}
         {!inAssist && (
           <div className="px-4 pt-2">
             <button
@@ -705,9 +698,6 @@ export default function App() {
                     {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
                     <div className="mt-5">
                       <TrustChips lang={lang} tone="dark" />
-                    </div>
-                    <div className="mt-3">
-                      <ModeBadge lang={lang} aiAvailable={aiAvailable} aiOn={aiOn} reason={aiReason} />
                     </div>
                   </div>
                 }
@@ -807,29 +797,19 @@ export default function App() {
 }
 
 function AiStatus({ lang, available, sarvam, on, setOn }: { lang: Lang; available: boolean | null; sarvam: boolean; on: boolean; setOn: (v: boolean) => void }) {
-  if (available === null) return null;
-  const sarvamLine = (
-    <p className="flex items-center justify-center gap-2 text-center text-sm text-slate-700" data-testid="sarvam-status" data-on={sarvam ? '1' : '0'}>
-      <SpeakerIcon size={16} /> {t(lang, sarvam ? 'sarvam.on' : 'sarvam.notSet')}
-    </p>
-  );
-  if (!available) {
-    return (
-      <div className="space-y-1">
-        <p className="flex items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
-          <SparkIcon size={16} /> {t(lang, 'ai.notSet')}
-        </p>
-        {sarvamLine}
-      </div>
-    );
-  }
+  // nothing is shown while AI is off: the app simply works offline. Only when a key works is there something to switch.
+  if (!available) return null;
   return (
     <div className="space-y-1">
       <label className="flex min-h-[44px] items-center justify-center gap-2 text-sm text-slate-700" data-testid="ai-status">
         <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} className="h-5 w-5 accent-brand-600" />
         {t(lang, 'ai.toggle')}
       </label>
-      {sarvamLine}
+      {sarvam && (
+        <p className="flex items-center justify-center gap-2 text-center text-sm text-slate-700" data-testid="sarvam-status" data-on="1">
+          <SpeakerIcon size={16} /> {t(lang, 'sarvam.on')}
+        </p>
+      )}
     </div>
   );
 }

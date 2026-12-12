@@ -84,18 +84,18 @@ After the first visit a service worker keeps typing fully usable with **no netwo
 
 ## Offline by default, AI when a key is set
 
-The app needs **no keys**. The badge on the home screen says which mode you are in.
+The app needs **no keys**. With no key nothing about AI is shown: the app just works on the device. With a working key an "AI assist" switch appears.
 
 | | No key (default) | `SARVAM_API_KEY` set |
 |---|---|---|
-| Badge | **Offline mode** (AI key not set) | **AI mode** |
+| Home screen | no AI notices | "AI assist" switch, AI replies labelled |
 | Assistant replies | On-device playbooks (BM25 retrieval, 55 playbooks, 11 languages) | Sarvam chat (`sarvam-105b-conversations`), streamed, with a cyber-safety system prompt; falls back to the playbooks on any failure |
 | Speech to text | Browser Web Speech API | Sarvam `saaras:v4` (also works where the browser has no recognizer) |
 | Text to speech | Browser `speechSynthesis` | Sarvam `bulbul:v3`; browser voice as fallback |
 | Translation | Not shown | Sarvam `mayura:v1`: your words into English for the complaint; complaint and letter into your language |
 | Complaint extraction | Deterministic parser | Parser, plus the LLM fills only the gaps |
 
-If a key is set but the account has no credits (HTTP 402) or the key is rejected, the badge says **"AI credits used up"** or **"AI key not accepted"** and the offline engine keeps answering. `ANTHROPIC_API_KEY` is also supported when no Sarvam key is set.
+If a key is set but the account has no credits (HTTP 402) or the key is rejected, `/api/health` reports `no-credits` or `bad-key` and the offline engine keeps answering. `ANTHROPIC_API_KEY` is also supported when no Sarvam key is set.
 
 ```bash
 cp .env.example .env       # paste SARVAM_API_KEY=... (git-ignored)
@@ -223,7 +223,7 @@ What the tests cover:
 ## Deploying
 
 - **Docker host (Render, Railway, Fly.io):** deploy the included `Dockerfile` (port 8080, health check `/api/health`); `render.yaml` is a Render blueprint. No variables are required.
-- **Vercel (the live link):** the static build plus the Express app as one serverless function (`api/index.js`, `vercel.json`), so `/api/health` answers. Until `SARVAM_API_KEY` is added under Project → Settings → Environment Variables and the project is redeployed, the live app runs in offline mode and the badge says so.
+- **Vercel (the live link):** the static build plus the Express app as one serverless function (`api/index.js`, `vercel.json`), so `/api/health` answers. Until `SARVAM_API_KEY` is added under Project → Settings → Environment Variables and the project is redeployed, the live app runs in offline mode.
 
 ---
 

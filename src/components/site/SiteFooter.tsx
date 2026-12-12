@@ -10,7 +10,6 @@ export const REPO_URL = 'https://github.com/rajeshmediboina596-droid/golden-hour
 export function SiteFooter({ lang }: { lang: Lang }) {
   const help: Array<[string, string, string]> = [
     ['tel:1930', '1930', t(lang, 'foot.1930')],
-    ['tel:112', '112', t(lang, 'foot.112')],
   ];
   return (
     <footer className="bg-ink-900 text-stone-300" data-testid="site-footer">

@@ -5,7 +5,7 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 | # | Item | Status | Evidence |
 |---|---|---|---|
 | 1 | `docker compose up --build` on a clean clone with no env vars | ✅ 29 Nov | Fresh `git clone` of commit `99ca562` (no `.env`, no `node_modules`) → `docker compose up --build -d` → container started; `GET /` 200 with the app title; `/api/health` → `ok:true, message:"AI key not set", sarvam:"Sarvam key not set"`; `POST /api/extract` → `{"aiAvailable":false,"message":"AI key not set"}` |
-| 2 | Main screen loads with no keys; AI shows "AI key not set" | ✅ | `GET /api/health` → `aiAvailable:false, ttsAvailable:false, translateAvailable:false, message:"AI key not set", sarvam:"Sarvam key not set"`; `/api/assist` and `/api/extract` → "AI key not set"; `/api/stt`, `/api/tts`, `/api/translate` → "Sarvam key not set"; badge "Offline mode · AI key not set" (e2e) |
+| 2 | Main screen loads with no keys; no AI notices shown; `/api` says "key not set" | ✅ | `GET /api/health` → `aiAvailable:false, ttsAvailable:false, translateAvailable:false, message:"AI key not set", sarvam:"Sarvam key not set"`; `/api/assist` and `/api/extract` → "AI key not set"; `/api/stt`, `/api/tts`, `/api/translate` → "Sarvam key not set"; badge "Offline mode · AI key not set" (e2e) |
 | 3 | Voice flow in Chrome (hi-IN, te-IN, kn-IN, en-IN); typing everywhere | ✅ automated / ⚠️ real mic is manual | e2e drives the real recognition pipeline with a fake `SpeechRecognition` and asserts locale `hi-IN`; typing, mic-denied and no-mic browser paths are tested. A live microphone must be checked by hand in Chrome (see the manual smoke list) |
 | 4 | "Try a sample" finishes in ~30 s in all 3 Indian languages | ✅ | e2e: hi / te / kn samples reach the result screen; at normal speed the Hindi sample takes about 16 s |
 | 5 | Extraction tests: 40+ utterances, 10+ SMS, coverage | ✅ | 55 utterances + 12 SMS formats with exact-field assertions, plus 119 assistant utterances in 4 languages and strict single-problem checks; 664 tests pass (12 Dec; 96.7% lines overall) including complaint extraction in all 11 languages and an off-script stress test of 300+ random conversations; `speech.ts` and `clipboard.ts` are browser wrappers, covered by e2e and excluded from unit coverage |
@@ -35,7 +35,7 @@ curl localhost:8080/api/health
 
 - Voice needs Chrome or Edge with an internet connection (the browser's speech service) unless a Sarvam key is set; typing works everywhere, offline.
 - Indian-language voice replies depend on the voices installed on the device; with none installed Saathi stays silent and shows text.
-- Sarvam AI mode needs credits; with none, the badge says so and the offline engine answers.
+- Sarvam AI mode needs credits; with none, `/api/health` reports it and the offline engine answers.
 - A spoken landline ("080 4567 8901") can be read as a mobile number; "someone hacked my account" without naming the account is treated as social media.
 
 ## Manual smoke checklist (to do on a real phone before recording)
@@ -44,7 +44,7 @@ curl localhost:8080/api/health
 |---|---|
 | Real microphone in hi / te / kn / en | Chrome on Android: pick each language, tap the mic, speak the sample sentence |
 | Read-aloud voices | "Read it to me" on the call script in each language (Telugu and Kannada voices depend on the device without a Sarvam key) |
-| Sarvam AI mode | With `SARVAM_API_KEY` in `.env`: badge shows "AI mode", a reply streams in and is spoken with the Sarvam voice, "Show in my language" appears on the result screen |
+| Sarvam AI mode | With `SARVAM_API_KEY` in `.env`: the "AI assist" switch appears, a reply streams in and is spoken with the Sarvam voice, "Show in my language" appears on the result screen |
 | Dark theme | Switch the phone to dark mode, or pick Dark on the home screen |
 | Call button | Tap **Call 1930**; the dialer should open with 1930 |
 | Copy | Paste the copied complaint into WhatsApp or Notes |

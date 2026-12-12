@@ -76,7 +76,7 @@ test('home loads with no API key: trust banner, privacy, AI fallback notice, cal
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('trust-banner')).toContainText('1930');
   await expect(page.getByTestId('privacy-note')).toBeVisible();
-  await expect(page.getByTestId('ai-status')).toContainText('AI key');
+  await expect(page.getByTestId('ai-status')).toHaveCount(0); // no key: nothing about AI is shown
   await expect(page.getByTestId('home-call-1930')).toHaveAttribute('href', 'tel:1930');
   await expect(page.getByTestId('mic-button')).toBeVisible();
 });

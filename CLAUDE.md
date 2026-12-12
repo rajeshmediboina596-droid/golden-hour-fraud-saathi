@@ -16,7 +16,7 @@ The product described below is built, deployed and tested. When you change it, k
 - **Verify before saying done:** `npm run typecheck && npm run lint`, `npm test` (664 unit), `npm run e2e` (133, build first; use `--workers=2` or `1`, the dev laptop has ~7 GB RAM). Docker: `docker compose up --build`.
 - **Beyond section 6:** the result screen also has a **Call companion** (`src/lib/companion.ts`, `CallCompanion.tsx`: listens to the 1930 officer and shows the answer asked for; refuses OTP/PIN requests) and a **One-tap send kit** (`src/lib/ncrp.ts`, `SendKit.tsx`: cybercrime.gov.in fields in portal order, bank letter as `mailto:`, WhatsApp to family). Saathi still **never files** anything; calling or filing on the user's behalf was rejected on purpose (1930 must hear the account holder; the portal needs the victim's OTP and captcha).
 - **Languages:** en/hi/te/kn hand-written; ta/ml/mr/bn/gu/pa/or are machine-translated and tagged **Beta** in the UI. Never hand-edit `src/locales/*`: put manual strings in `scripts/i18n/manual/<lang>.json` (keys prefixed `ui.`) or `scripts/i18n/overrides.json`, then run `npx tsx scripts/i18n/build-corpus.ts` and `node scripts/i18n/translate.mjs --offline` (see `scripts/i18n/README.md`).
-- **AI badge:** `/api/health` reports `sarvamStatus` (`ok`, `no-key`, `no-credits`, `bad-key`); the badge says which. On Vercel the Express app runs as a serverless function (`api/index.js`, `vercel.json`); `SARVAM_API_KEY` must be set in the Vercel project settings for AI mode there.
+- **AI badge:** `/api/health` reports `sarvamStatus` (`ok`, `no-key`, `no-credits`, `bad-key`); the UI shows no badge or "key not set" notices (removed 12 Dec); only a working key adds an "AI assist" switch. On Vercel the Express app runs as a serverless function (`api/index.js`, `vercel.json`); `SARVAM_API_KEY` must be set in the Vercel project settings for AI mode there.
 - **Layout:** `docs/` = `pitch/` (deck, project document, HTML sources), `demo/`, `video/`, `screenshots/`, `definition-of-done.md`; `scripts/` = `i18n/`, `docs/`, `media/`, `tools/` (index in `scripts/README.md`).
 - **Never commit** `.env`, `scalar .pdf` (finale email with personal data; listed in `.git/info/exclude`) or generated video frames. Never print a key. Push to `main` after every finished update (the owner asked for this).
 - **Voice reality:** Web Speech needs Chrome or Edge and an internet connection; Indian-language voices are device-dependent. Typing works everywhere, offline.
@@ -69,7 +69,7 @@ online-safety message according to the person's actual situation (money gone, ph
 WhatsApp/Instagram, sextortion, loan-app harassment, digital arrest, SIM swap, fake jobs, "I don't know what happened"...):
 protect first, report second, one short question at a time, never the same reply twice, 112 for danger.
 The structured complaint builder below is a **tool the assistant offers** when money is involved
-("Want me to prepare your complaint?"). A badge shows **AI mode** / **Offline mode** and **AI key not set**.
+("Want me to prepare your complaint?"). No AI badge or "key not set" text is shown in the UI (removed 12 Dec); a working key only adds an "AI assist" switch. The 112 button is not in the footer.
 
 ### Positioning (important)
 This **complements** 1930 and NCRP, it does not replace them. The gap we fill is the **structuring step before filing**: "we prepare the complaint so the 1930 call succeeds the first time." Say this clearly in the UI and deck. **Never simulate filing on the portal.**

@@ -116,27 +116,3 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
     </div>
   );
 }
-
-/** "AI mode" / "Offline mode", plus "AI key not set" when the server has no key. */
-export function ModeBadge({ lang, aiAvailable, aiOn, reason = 'no-key' }: { lang: Lang; aiAvailable: boolean | null; aiOn: boolean; reason?: string }) {
-  if (aiAvailable === null) return null;
-  const ai = aiAvailable && aiOn;
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-1.5" data-testid="mode-badge" data-mode={ai ? 'ai' : 'offline'}>
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold ring-1 ${
-          ai ? 'bg-ok-50 text-ok-700 ring-ok-600/30' : 'bg-slate-100 text-slate-700 ring-slate-300'
-        }`}
-      >
-        <span className={`h-1.5 w-1.5 rounded-full ${ai ? 'bg-ok-600' : 'bg-slate-500'}`} aria-hidden />
-        {ai ? t(lang, 'mode.ai') : t(lang, 'mode.offline')}
-      </span>
-      {!aiAvailable && (
-        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-[12.5px] font-semibold text-amber-800 ring-1 ring-amber-200" data-testid="key-not-set">
-          {/* say why: a key that is set but out of credits is not "key not set" */}
-          {t(lang, reason === 'no-credits' ? 'mode.noCredits' : reason === 'bad-key' ? 'mode.badKey' : 'mode.keyNotSet')}
-        </span>
-      )}
-    </div>
-  );
-}
