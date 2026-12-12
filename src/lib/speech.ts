@@ -479,9 +479,17 @@ function speakBrowser(text: string, locale: string, opts: { rate?: number; onEnd
   }
   const synth = window.speechSynthesis;
   synth.cancel();
+  const voices = synth.getVoices();
+  const v = pickVoice(voices, locale);
+  // The device lists its voices and none speaks this language: an English voice would read
+  // Telugu or Tamil script as noise, so stay silent (the text is on screen) and say so.
+  // An empty list means "not loaded yet" on some phones: then let the browser try.
+  if (!v && voices.length > 0) {
+    opts.onEnd?.();
+    return false;
+  }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = locale;
-  const v = pickVoice(synth.getVoices(), locale);
   if (v) u.voice = v;
   u.rate = opts.rate ?? 0.95;
   u.onend = () => opts.onEnd?.();
