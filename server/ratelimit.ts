@@ -54,6 +54,22 @@ function prune(map: Map<string, Counter>, now: number): void {
   while (map.size >= MAX_CLIENTS) map.delete(map.keys().next().value as string);
 }
 
+/** Same client, same key: IPv4-mapped IPv6 becomes IPv4, and any IPv6 address counts as its /64 network. */
+export function clientKey(ip: string | undefined): string {
+  if (!ip) return 'unknown';
+  const v = ip.toLowerCase().replace(/^::ffff:/, '');
+  if (!v.includes(':')) return v;
+  const [head] = v.split('%');
+  const [left, right = ''] = head.split('::');
+  const l = left ? left.split(':') : [];
+  const r = right ? right.split(':') : [];
+  const groups = [...l, ...Array(Math.max(0, 8 - l.length - r.length)).fill('0'), ...r].map((g) => g.replace(/^0+(?=.)/, ''));
+  return groups.slice(0, 4).join(':') + '::/64';
+}
+
+/** Express matches routes without case and without a trailing slash; the limiter must match them the same way. */
+export const routeOf = (path: string): string => path.toLowerCase().replace(/\/+$/, '') || '/';
+
 export function rateLimit(limits: Limits, clock: () => number = Date.now) {
   const minute = new Map<string, Counter>();
   const day = new Map<string, Counter>();
@@ -65,9 +81,10 @@ export function rateLimit(limits: Limits, clock: () => number = Date.now) {
   };
 
   return (req: Request, res: Response, next: NextFunction): void => {
-    if (req.path === '/health') return next();
+    const route = routeOf(req.path);
+    if (route === '/health') return next();
     const now = clock();
-    const who = req.ip || 'unknown';
+    const who = clientKey(req.ip);
 
     if (limits.perMinute > 0) {
       prune(minute, now);
@@ -75,7 +92,7 @@ export function rateLimit(limits: Limits, clock: () => number = Date.now) {
       if (m.n > limits.perMinute) return deny(res, m.resetAt - now, 'Too many requests. Please wait a minute.');
     }
 
-    if (AI_ROUTES.has(req.path) && req.method === 'POST') {
+    if (AI_ROUTES.has(route) && req.method === 'POST') {
       if (limits.perDay > 0) {
         prune(day, now);
         const d = hit(day, who, DAY, now);

@@ -2,7 +2,7 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from './index';
-import { limitsFromEnv } from './ratelimit';
+import { clientKey, limitsFromEnv, routeOf } from './ratelimit';
 
 let server: Server;
 afterEach(() => server?.close());
@@ -53,5 +53,21 @@ describe('rate limits', () => {
   it('reads limits from env with safe defaults', () => {
     expect(limitsFromEnv({})).toEqual({ perMinute: 60, perDay: 150, globalPerDay: 5000 });
     expect(limitsFromEnv({ RATE_LIMIT_PER_MINUTE: '5', AI_DAILY_CAP_PER_IP: 'x', AI_DAILY_CAP_GLOBAL: '0' })).toEqual({ perMinute: 5, perDay: 150, globalPerDay: 0 });
+  });
+
+  it('case and trailing-slash variants of an AI route count against the same cap', async () => {
+    const base = start({ perMinute: 0, perDay: 2, globalPerDay: 0 });
+    expect((await post(base, '/api/extract')).status).toBe(200);
+    expect((await post(base, '/API/Extract/')).status).toBe(200);
+    expect((await post(base, '/api/EXTRACT')).status).toBe(429);
+    expect((await fetch(base + '/API/Health/')).status).toBe(200);
+  });
+
+  it('normalises client keys and routes', () => {
+    expect(clientKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(clientKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe(clientKey('2001:DB8:1:2::1'));
+    expect(clientKey('2001:db8:1:3::1')).not.toBe(clientKey('2001:db8:1:2::1'));
+    expect(clientKey(undefined)).toBe('unknown');
+    expect(routeOf('/Extract/')).toBe('/extract');
   });
 });
