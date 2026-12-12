@@ -10,12 +10,14 @@ import { t, type StrKey } from '../lib/i18n';
 import { translateText } from '../lib/translate';
 import { LANG_EN, type Fields, type Lang } from '../lib/types';
 import { AckTracker } from './AckTracker';
+import { CallCompanion } from './CallCompanion';
+import { SendKit } from './SendKit';
 import { BankLetter } from './BankLetter';
 import { CallScript } from './CallScript';
 import { ComplaintCard } from './ComplaintCard';
 import { CopyButton } from './CopyButton';
 import { GoldenTimer } from './GoldenTimer';
-import { AlertIcon, BackIcon, CheckIcon, ExternalIcon, PhoneIcon } from './Icons';
+import { AlertIcon, BackIcon, CheckIcon, ExternalIcon, MicIcon, PhoneIcon } from './Icons';
 import { ShareButton } from './ShareButton';
 
 interface Props {
@@ -65,6 +67,7 @@ export const PORTAL_URL = 'https://cybercrime.gov.in/';
 
 export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function ResultScreen({ lang, flow, ack, onAckChange, onEdit, onBack, onReset, scale, translate = false }, headingRef) {
   const own = useOwnWords(flow, lang, translate);
+  const [companion, setCompanion] = useState(false);
   const complaint = useMemo(() => generateComplaint(flow.fields, new Date(), { ownWords: own.text, ownWordsFrom: own.from }), [flow.fields, own.text, own.from]);
   const script = useMemo(() => generateCallScript(flow.fields, lang), [flow.fields, lang]);
   const letter = useMemo(() => generateBankLetter(flow.fields, { ack }), [flow.fields, ack]);
@@ -129,6 +132,16 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           >
             <PhoneIcon size={22} /> {t(lang, 'btn.call1930')}
           </a>
+          {/* Saathi listens to the officer on speaker and shows each answer as it is asked */}
+          <button
+            type="button"
+            onClick={() => setCompanion(true)}
+            data-testid="open-companion"
+            className="mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border-2 border-danger-600 bg-white px-4 text-center text-[16px] font-bold leading-tight text-danger-700 transition hover:bg-danger-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
+          >
+            <MicIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
+          </button>
+          <p className="mt-1.5 text-[14px] text-slate-700">{t(lang, 'companion.openHint')}</p>
         </li>
         <li className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
           <p className="flex items-center gap-2 text-[15px] font-semibold text-brand-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[13px] text-white">2</span>{t(lang, 'result.step2')}</p>
@@ -173,6 +186,9 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       <div id="sec-letter" className="scroll-mt-24">
         <BankLetter lang={lang} letter={letter} translate={translate} />
       </div>
+      <div id="sec-send" className="scroll-mt-24">
+        <SendKit lang={lang} fields={flow.fields} description={complaint.description} letter={letter} share={share} portalUrl={PORTAL_URL} />
+      </div>
       <div id="sec-after" className="scroll-mt-24">
         <AckTracker lang={lang} onAckChange={onAckChange} />
       </div>
@@ -194,6 +210,8 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           {t(lang, 'btn.startOver')}
         </button>
       </div>
+
+      {companion && <CallCompanion lang={lang} fields={flow.fields} onClose={() => setCompanion(false)} />}
 
       <div className="sticky bottom-0 z-20 -mx-4 -mb-4 md:bottom-4 md:mx-0 md:mb-0">
         {/* short labels + min-w-0 so long Telugu / Kannada words (and 1.5x text) never push the bar off-screen */}
