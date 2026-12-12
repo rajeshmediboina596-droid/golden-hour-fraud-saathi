@@ -124,8 +124,8 @@ If 1930 later adds its own voice front end, Saathi's engine and playbooks are op
 
 ### Built and tested
 
-- 447 unit tests: an off-script stress test (300+ random mixed-language conversations: no crash, no repeat, no OTP leak), 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~96% line coverage
-- 128 end-to-end browser tests (including every language on a small phone with large text): 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
+- 664 unit tests: an off-script stress test (300+ random mixed-language conversations: no crash, no repeat, no OTP leak), 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API, complaint extraction in all 11 languages, the call companion's question recognition; ~97% line coverage
+- 133 end-to-end browser tests (including every language on a small phone with large text): 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach, call companion and send kit
 - Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 84–97 (median 90)
 - A narrated how-to video (2 min 41 s, voice-over and captions) on the website's demo-video page
 - Starts on a clean clone with no keys
