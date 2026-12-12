@@ -38,7 +38,18 @@ const SECRET_WORDS = [
   'ಒಟಿಪಿಯನ್ನು',
   'ಪಿನ್',
   'ಪಾಸ್‌ವರ್ಡ್',
-];
+  // Tamil, Malayalam, Bengali, Gujarati, Punjabi, Odia (Marathi shares the Hindi spelling)
+  'ஓடிபி',
+  'ഒടിപി',
+  'ওটিপি',
+  'পিন',
+  'ઓટીપી',
+  'પિન',
+  'ਓਟੀਪੀ',
+  'ਪਿੰਨ',
+  'ଓଟିପି',
+  'ପିନ',
+].map((w) => w.normalize('NFC'));
 
 const SECRET = `(?:${SECRET_WORDS.join('|')})`;
 // Small connector words that can sit between the keyword and the digits.
@@ -79,8 +90,10 @@ function luhn(d: string): boolean {
   }
   return sum % 10 === 0;
 }
-const MONEY_AFTER =
-  /^\s*(?:rs|rupees?|rupay[ae]?|rupaye|ruppe|₹|\/-|रुपये|रुपए|రూపాయలు|రూపాయి|ರೂಪಾಯಿ|ರೂ|kat|cut|debit|gaye|gaya|gone|nikal|chale|poyindi|pōyindi|hogide|hogiddu|कट|गए|गये|నిలువ|పోయాయి|పోయింది|ಹೋಯಿತು|ಹೋಗಿದೆ|ಕಟ್)/i;
+const MONEY_AFTER = new RegExp(
+  String.raw`^\s*(?:rs|rupees?|rupay[ae]?|rupaye|ruppe|taka|₹|\/-|रुपये|रुपए|రూపాయలు|రూపాయి|ರೂಪಾಯಿ|ರೂ|ரூபாய்|രൂപ|টাকা|રૂપિયા|ਰੁਪਏ|ଟଙ୍କା|kat|cut|debit|gaye|gaya|gone|nikal|chale|poyindi|pōyindi|hogide|hogiddu|कट|गए|गये|गेले|నిలువ|పోయాయి|పోయింది|ಹೋಯಿತು|ಹೋಗಿದೆ|ಕಟ್|போச்சு|போனது|പോയി|কেটে|গেছে|ગયા|કપાઈ|ਕੱਟ|ਗਏ|କଟି|ଗଲା)`.normalize('NFC'),
+  'i',
+);
 
 export interface MaskResult {
   text: string;

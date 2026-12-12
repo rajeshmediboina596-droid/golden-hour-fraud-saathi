@@ -90,7 +90,7 @@ export function SendKit({ lang, fields, description, letter, share, portalUrl }:
 
       <div className="mt-3 rounded-xl border border-slate-200 p-3">
         <h3 className="mb-3 text-[17px]">{t(lang, 'sendkit.family')}</h3>
-        <ShareButton lang={lang} text={share} />
+        <ShareButton lang={lang} text={share} testId="sendkit-share" />
       </div>
     </section>
   );

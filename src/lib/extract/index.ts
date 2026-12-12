@@ -4,7 +4,7 @@ import { findBank } from './bank';
 import { findFraudType, fraudTypeFromAnswer } from './fraudType';
 import { maskSensitive, MASK } from './mask';
 import { normalize } from './normalize';
-import { findPhone } from './phone';
+import { findCallerPhone, findPhone } from './phone';
 import { findAccountLast4, looksLikeSms, parseSms } from './sms';
 import { findTime } from './time';
 import { findUpi } from './upi';
@@ -16,8 +16,10 @@ export interface ExtractOptions {
   expect?: AskField;
 }
 
-const CORRECTION =
-  /(?<![\p{L}])(?:no|nahi|nahin|nai|galat|actually|wrong|sorry|not|correction|matlab|asal mein|नहीं|गलत|ग़लत|kaadu|కాదు|tappu|తప్పు|alla|ಅಲ್ಲ|tappu|ತಪ್ಪು)(?![\p{L}])/iu;
+const CORRECTION = new RegExp(
+  String.raw`(?<![\p{L}])(?:no|nahi|nahin|nai|galat|actually|wrong|sorry|not|correction|matlab|asal mein|नहीं|गलत|ग़लत|kaadu|కాదు|tappu|తప్పు|alla|ಅಲ್ಲ|ತಪ್ಪು|illai|இல்லை|தப்பு|അല്ല|തെറ്റ്|नाही|चूक|না|ভুল|નહીં|ખોટું|ਨਹੀਂ|ਗਲਤ|ନା|ଭୁଲ)(?![\p{L}])`.normalize('NFC'),
+  'iu',
+);
 
 const CREDIT_WORD = /(?:credited|received|deposited|credit alert|(?<![\p{L}])cr\.?(?=\s))/iu;
 const DEBIT_ANY = /(?:debit|sent|paid|withdrawn|spent|deducted|transferred|(?<![\p{L}])dr\.?(?=\s)|kat|gaye|gaya|lost|poyindi|hogide)/iu;
@@ -61,12 +63,10 @@ export function extract(input: string, opts: ExtractOptions = {}): ExtractResult
     work = blank(work, utr.raw);
   }
 
-  if (!isSms) {
-    const phone = findPhone(work, expect === 'fraudsterId');
-    if (phone) {
-      fields.fraudsterPhone = phone.value;
-      work = blank(work, phone.raw);
-    }
+  const phone = isSms ? findCallerPhone(work) : findPhone(work, expect === 'fraudsterId');
+  if (phone) {
+    fields.fraudsterPhone = phone.value;
+    work = blank(work, phone.raw);
   }
   // Toll-free / helpline numbers in the text should not become amounts either.
   work = work.replace(/(?<!\d)1[89]00[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)/g, ' ');

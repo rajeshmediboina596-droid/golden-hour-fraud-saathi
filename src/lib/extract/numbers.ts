@@ -34,10 +34,48 @@ export const UNIT_WORDS: Record<string, number> = {
   ippattu: 20, ippattaidu: 25, moovattu: 30, nalavattu: 40, aivattu: 50, aravattu: 60, eppattu: 70, embattu: 80, tombattu: 90,
   ಒಂದು: 1, ಎರಡು: 2, ಮೂರು: 3, ನಾಲ್ಕು: 4, ಐದು: 5, ಆರು: 6, ಏಳು: 7, ಎಂಟು: 8, ಒಂಬತ್ತು: 9, ಹತ್ತು: 10,
   ಇಪ್ಪತ್ತು: 20, ಮೂವತ್ತು: 30, ನಲವತ್ತು: 40, ಐವತ್ತು: 50, ಅರವತ್ತು: 60, ಎಪ್ಪತ್ತು: 70, ಎಂಬತ್ತು: 80, ತೊಂಬತ್ತು: 90,
+  // Tamil (script + romanised)
+  ஒன்று: 1, ஒரு: 1, இரண்டு: 2, ரெண்டு: 2, மூன்று: 3, நான்கு: 4, நாலு: 4, ஐந்து: 5, அஞ்சு: 5, ஆறு: 6, ஏழு: 7, எட்டு: 8, ஒன்பது: 9,
+  பத்து: 10, பதினைந்து: 15, இருபது: 20, இருபத்தி: 20, இருபத்து: 20, இருபத்தைந்து: 25, முப்பது: 30, முப்பத்தி: 30, நாற்பது: 40,
+  ஐம்பது: 50, அம்பது: 50, அறுபது: 60, எழுபது: 70, எண்பது: 80, தொண்ணூறு: 90,
+  onnu: 1, irandu: 2, moonu: 3, naalu: 4, anju: 5, pathu: 10, irubathu: 20, irupathu: 20, aimbathu: 50, ambathu: 50,
+  // Malayalam
+  ഒന്ന്: 1, ഒരു: 1, രണ്ട്: 2, മൂന്ന്: 3, നാല്: 4, അഞ്ച്: 5, ആറ്: 6, ഏഴ്: 7, എട്ട്: 8, ഒമ്പത്: 9, പത്ത്: 10, പതിനഞ്ച്: 15,
+  ഇരുപത്: 20, ഇരുപത്തിയഞ്ച്: 25, ഇരുപത്തഞ്ച്: 25, മുപ്പത്: 30, നാൽപത്: 40, നാല്പത്: 40, അമ്പത്: 50, അറുപത്: 60, എഴുപത്: 70,
+  എൺപത്: 80, തൊണ്ണൂറ്: 90,
+  // Marathi (words that differ from Hindi)
+  दोन: 2, पाच: 5, सहा: 6, नऊ: 9, दहा: 10, बारा: 12, पंधरा: 15, वीस: 20, पंचवीस: 25, चाळीस: 40, पन्नास: 50, ऐंशी: 80, नव्वद: 90,
+  दीड: 1.5, अडीच: 2.5,
+  pach: 5, daha: 10, vees: 20, panchvis: 25, pannas: 50,
+  // Bengali ("নয়" = 9 is left out: it also means "not")
+  এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, ছয়: 6, সাত: 7, আট: 8, দশ: 10, বারো: 12, পনেরো: 15, কুড়ি: 20, বিশ: 20,
+  পঁচিশ: 25, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, সত্তর: 70, আশি: 80, নব্বই: 90, দেড়: 1.5, আড়াই: 2.5,
+  dui: 2, dosh: 10, bish: 20, pochish: 25, ponchash: 50,
+  // Gujarati
+  એક: 1, બે: 2, ત્રણ: 3, ચાર: 4, પાંચ: 5, છ: 6, સાત: 7, આઠ: 8, નવ: 9, દસ: 10, બાર: 12, પંદર: 15, વીસ: 20, પચ્ચીસ: 25,
+  ત્રીસ: 30, ચાલીસ: 40, પચાસ: 50, સાઠ: 60, સિત્તેર: 70, એંસી: 80, નેવું: 90, દોઢ: 1.5, અઢી: 2.5,
+  // Punjabi
+  ਇੱਕ: 1, ਇਕ: 1, ਦੋ: 2, ਤਿੰਨ: 3, ਚਾਰ: 4, ਪੰਜ: 5, ਛੇ: 6, ਸੱਤ: 7, ਅੱਠ: 8, ਨੌਂ: 9, ਦਸ: 10, ਬਾਰਾਂ: 12, ਪੰਦਰਾਂ: 15, ਵੀਹ: 20,
+  ਪੱਚੀ: 25, ਤੀਹ: 30, ਚਾਲੀ: 40, ਪੰਜਾਹ: 50, ਸੱਠ: 60, ਸੱਤਰ: 70, ਅੱਸੀ: 80, ਨੱਬੇ: 90, ਡੇਢ: 1.5, ਢਾਈ: 2.5,
+  // Odia
+  ଏକ: 1, ଦୁଇ: 2, ତିନି: 3, ଚାରି: 4, ପାଞ୍ଚ: 5, ଛଅ: 6, ସାତ: 7, ଆଠ: 8, ନଅ: 9, ଦଶ: 10, ବାର: 12, ପନ୍ଦର: 15, କୋଡ଼ିଏ: 20,
+  ପଚିଶ: 25, ତିରିଶ: 30, ଚାଳିଶ: 40, ପଚାଶ: 50, ଷାଠିଏ: 60, ସତୁରି: 70, ଅଶୀ: 80, ନବେ: 90, ଦେଢ଼: 1.5, ଅଢ଼େଇ: 2.5,
+};
+
+/**
+ * Tamil and Malayalam glue "thousand" onto the number: ஐம்பதாயிரம் (50,000), അമ്പതിനായിരം (50,000).
+ * Common forms are listed; others are split into stem + thousand in compoundThousand().
+ */
+const THOUSAND_COMPOUNDS: Record<string, number> = {
+  ஆயிரம்: 1000, ஐயாயிரம்: 5000, மூவாயிரம்: 3000, நாலாயிரம்: 4000, ரெண்டாயிரம்: 2000,
+  ആയിരം: 1000, അയ്യായിരം: 5000, മൂവായിരം: 3000, നാലായിരം: 4000, രണ്ടായിരം: 2000, പതിനായിരം: 10000,
+  ഇരുപതിനായിരം: 20000, ഇരുപത്തയ്യായിരം: 25000, ഇരുപത്തിയയ്യായിരം: 25000, മുപ്പതിനായിരം: 30000,
+  നാല്പതിനായിരം: 40000, നാൽപതിനായിരം: 40000, അമ്പതിനായിരം: 50000,
 };
 
 export const HUNDRED_WORDS = new Set([
   'hundred', 'sau', 'सौ', 'vanda', 'vandala', 'వంద', 'వందలు', 'వందల', 'nooru', 'ನೂರು', 'ನೂರ',
+  'நூறு', 'നൂറ്', 'शंभर', 'শ', 'শো', 'সো', 'સો', 'ਸੌ', 'ଶହ', 'ଶହେ',
 ]);
 
 export const BIG_MULTIPLIERS: Record<string, number> = {
@@ -57,6 +95,7 @@ export const BIG_MULTIPLIERS: Record<string, number> = {
   હજાર: 1000, લાખ: 100000, કરોડ: 10000000,
   ਹਜ਼ਾਰ: 1000, ਹਜਾਰ: 1000, ਲੱਖ: 100000, ਕਰੋੜ: 10000000,
   ହଜାର: 1000, ଲକ୍ଷ: 100000, କୋଟି: 10000000,
+  haajar: 1000, aayiram: 1000, ayiram: 1000, laksham: 100000, lakham: 100000,
 };
 
 const TE_TENS: Record<string, number> = { ఇరవై: 20, ముప్పై: 30, ముప్ఫై: 30, నలభై: 40, యాభై: 50, అరవై: 60, డెబ్బై: 70, ఎనభై: 80, తొంభై: 90 };
@@ -72,13 +111,41 @@ const KN_UNIT_SUFFIX: Record<string, number> = {
 
 const EN_TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
+/**
+ * Speech results come back NFC-normalised, and NFC splits some Indic letters with a nukta
+ * (ज़, ড়, য়, ਜ਼) into two code points. Normalise our own dictionary keys the same way so they match.
+ */
+function nfcKeys<T>(o: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(o).map(([k, v]) => [k.normalize('NFC'), v]));
+}
+const UNITS = nfcKeys(UNIT_WORDS);
+const BIG = nfcKeys(BIG_MULTIPLIERS);
+const HUNDREDS = new Set([...HUNDRED_WORDS].map((w) => w.normalize('NFC')));
+const COMPOUNDS = nfcKeys(THOUSAND_COMPOUNDS);
+
+/** "இருபத்தைந்தாயிரம்" = இருபத்தைந்து + ஆயிரம், "അമ്പതിനായിരം" = അമ്പത് + ആയിരം: value and multiplier, or null. */
+function compoundThousand(w: string): number | null {
+  if (w in COMPOUNDS) return COMPOUNDS[w];
+  const ta = /^(.+)ாயிர(?:ம்|த்து)$/u.exec(w);
+  if (ta) {
+    const u = UNITS[`${ta[1]}ு`];
+    if (u !== undefined && u >= 2) return u * 1000;
+  }
+  const ml = /^(.+?)(?:ി?നായിരം|ായിരം)$/u.exec(w);
+  if (ml) {
+    const u = UNITS[`${ml[1]}്`];
+    if (u !== undefined && u >= 2) return u * 1000;
+  }
+  return null;
+}
+
 // Telugu/Kannada case endings that can stick to a multiplier: వేల + కు, ಸಾವಿರ + ರೂ
 const SUFFIXES = ['ల', 'లు', 'కు', 'ಗೆ', 'ರು', 'ದ'];
 
 /** Value of a single number word, or null. */
 export function wordValue(raw: string): number | null {
-  const w = raw.toLowerCase();
-  if (w in UNIT_WORDS) return UNIT_WORDS[w];
+  const w = raw.toLowerCase().normalize('NFC');
+  if (w in UNITS) return UNITS[w];
   // English hyphenated: twenty-five
   const hy = /^([a-z]+)-([a-z]+)$/.exec(w);
   if (hy && EN_TENS.includes(hy[1]) && UNIT_WORDS[hy[2]] !== undefined && UNIT_WORDS[hy[2]] < 10) {
@@ -102,14 +169,14 @@ export function wordValue(raw: string): number | null {
 }
 
 export function multiplierValue(raw: string): number | null {
-  const w = raw.toLowerCase();
-  if (HUNDRED_WORDS.has(w)) return 100;
-  if (w in BIG_MULTIPLIERS) return BIG_MULTIPLIERS[w];
+  const w = raw.toLowerCase().normalize('NFC');
+  if (HUNDREDS.has(w)) return 100;
+  if (w in BIG) return BIG[w];
   for (const suf of SUFFIXES) {
     if (w.endsWith(suf)) {
       const base = w.slice(0, -suf.length);
-      if (HUNDRED_WORDS.has(base)) return 100;
-      if (base in BIG_MULTIPLIERS) return BIG_MULTIPLIERS[base];
+      if (HUNDREDS.has(base)) return 100;
+      if (base in BIG) return BIG[base];
     }
   }
   return null;
@@ -173,6 +240,19 @@ export function findNumbers(text: string): NumberSpan[] {
       const dv = digitTokenValue(tok);
       const wv = dv === null ? wordValue(t) : null;
       const mv = dv === null && wv === null ? multiplierValue(t) : null;
+      const cv = dv === null && wv === null && mv === null ? compoundThousand(t.toLowerCase().normalize('NFC')) : null;
+      if (cv !== null) {
+        // ஐம்பதாயிரம் / അമ്പതിനായിരം: a whole "N thousand" in one word
+        if (lastWasNumber) break;
+        total += cv;
+        hasMultiplier = true;
+        lastWasNumber = false;
+        lastWasDigits = false;
+        if (!started) start = s;
+        started = true;
+        end = e;
+        continue;
+      }
       if (dv !== null || wv !== null) {
         const v = (dv ?? wv)!;
         if (lastWasNumber && dv !== null) break; // "500 2" are two numbers

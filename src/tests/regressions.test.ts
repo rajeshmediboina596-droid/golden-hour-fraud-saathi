@@ -191,7 +191,8 @@ describe('generated text reads naturally', () => {
     expect(c.text).not.toMatch(/my my/);
     expect(c.text).toContain('debited from my bank account');
     const letter = generateBankLetter({ ...base, bank: 'SBI', time: { label: 'Just now (around 2:30 PM)' } }, { now: NOW });
-    expect(letter).toContain('A few minutes ago (around 2:30 PM), ₹5,000 was debited');
+    // a letter handed in later must not say "a few minutes ago": the date is written out
+    expect(letter).toContain('On 27-11-2026 at around 2:30 PM, ₹5,000 was debited');
     expect(letter).not.toMatch(/On Just now|kyc/);
     expect(letter).toContain('KYC');
   });

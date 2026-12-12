@@ -55,7 +55,7 @@ function localTemplate(lines: Partial<Record<ScriptKey, string>>): Template {
 
 const TEMPLATES: Record<CoreLang, Template> = {
   en: (p) => [
-    'Hello, I want to report a financial fraud that just happened.',
+    'Hello, I want to report an online financial fraud.',
     p.amount && `${p.amount} was taken from my ${p.bank ?? 'bank'} account${p.last4 ? ` ending ${p.last4}` : ''}.`,
     p.time && `It happened ${lowerFirst(whenPhrase(p.time))}.`,
     p.type && `Type of fraud: ${p.type}.`,
@@ -96,6 +96,11 @@ const TEMPLATES: Record<CoreLang, Template> = {
   ],
 };
 
+/** A translated label that already ends in "." inside a template that adds one: "அழைப்பு.." -> "அழைப்பு." */
+function tidy(line: string): string {
+  return line.replace(/([.।?!])(?:\s*[.।])+/gu, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
 export function generateCallScript(f: Fields, lang: Lang): string[] {
   const parts: Parts = {
     amount: f.amount ? formatINR(f.amount) : undefined,
@@ -112,5 +117,5 @@ export function generateCallScript(f: Fields, lang: Lang): string[] {
   const template = isCoreLang(lang) ? TEMPLATES[lang] : lines ? localTemplate(lines) : TEMPLATES.en;
   return template(parts)
     .filter((l): l is string => typeof l === 'string' && l.length > 0)
-    .map(scrubOutput);
+    .map((l) => tidy(scrubOutput(l)));
 }

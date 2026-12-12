@@ -6,10 +6,14 @@ import { findNumbers } from './numbers';
  */
 
 const CURRENCY_BEFORE = /(?:rs\.?|inr|₹|rupees?|amount|amt|रु\.?|रू\.?|రూ\.?|ರೂ\.?)\s*$/i;
-const CURRENCY_AFTER =
-  /^\s*(?:rs\b|rupees?|rupay(?:a|e|ee)?|rupaiye|rupaye|ruppe|rupiya|₹|\/-|रुपये|रुपए|रुपया|रूपये|रुपयों|రూపాయలు|రూపాయి|రూపాయల|రూ|ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|ರೂ)/iu;
-const DEBIT_NEAR =
-  /^\s*\S*\s*(?:\S+\s+)?(?:kat|kaat|cut|debit|gaye|gaya|gayi|gone|lost|nikal|chale|udd?|transfer|bhej|sent|paid|loot|poyindi|poyayi|poyay|pōyindi|hogide|hoytu|hogiddu|कट|गए|गये|निकल|चले|उड़|కట్|పోయింది|పోయాయి|డెబిట్|ಹೋಯಿತು|ಹೋಗಿದೆ|ಕಟ್|ಡೆಬಿಟ್)/iu;
+const CURRENCY_AFTER = new RegExp(
+  String.raw`^\s*(?:rs\b|rupees?|rupay(?:a|e|ee)?|rupaiye|rupaye|ruppe|rupiya|roopa|rupa|taka|tanka|₹|\/-|रुपये|रुपए|रुपया|रूपये|रुपयों|రూపాయలు|రూపాయి|రూపాయల|రూ|ರೂಪಾಯಿ|ರೂಪಾಯಿಗಳು|ರೂ|ரூபாய்|ரூ|രൂപ|টাকা|রুপি|રૂપિયા|રૂ|ਰੁਪਏ|ਰੁਪਈਏ|ଟଙ୍କା)`.normalize('NFC'),
+  'iu',
+);
+const DEBIT_NEAR = new RegExp(
+  String.raw`^\s*\S*\s*(?:\S+\s+)?(?:kat|kaat|cut|debit|gaye|gaya|gayi|gone|lost|nikal|chale|udd?|transfer|bhej|sent|paid|loot|poyindi|poyayi|poyay|pōyindi|hogide|hoytu|hogiddu|poyi|pochu|gele|kete|kapai|कट|गए|गये|निकल|चले|उड़|కట్|పోయింది|పోయాయి|డెబిట్|ಹೋಯಿತು|ಹೋಗಿದೆ|ಕಟ್|ಡೆಬಿಟ್|போச்சு|போனது|போயிடுச்சு|எடுக்க|പോയി|നഷ്ട|गेले|कापले|কেটে|চলে গে|গেছে|કપાઈ|ગયા|ਕੱਟ|ਗਏ|କଟି|ଗଲା)`.normalize('NFC'),
+  'iu',
+);
 
 /** "balance 45000 bacha", "Avl Lmt: Rs 50,000": what is left, not what was taken */
 const BALANCE_BEFORE = /(?:bal(?:ance)?|avl|avbl|available|limit|lmt|baki|baaki|bacha|bache)\b[^\d]{0,14}$/iu;
@@ -17,7 +21,10 @@ const BALANCE_AFTER = /^\s*(?:rs\.?|rupees?|rupay[ae]?|rupaye|₹|रुपय�
 
 const LAST_DIGITS = /(?:last|aakhri|akhri|aakhiri|ending|ending with|ends with)\s*(?:\d|four|char|chaar)?\s*(?:digits?|ank|number|no\.?)?\s*(?:hai|is|are|tha|was|:)?\s*$/i;
 
-const NEGATED = /^\s*(?:rs\.?|rupees?|rupaye|rupay[ae])?\s*(?:nahi|nahin|not|illa|alla|kaadu|kadu|ledu|नहीं|కాదు|లేదు|ಅಲ್ಲ)(?![\p{L}])/iu;
+const NEGATED = new RegExp(
+  String.raw`^\s*(?:rs\.?|rupees?|rupaye|rupay[ae]|ரூபாய்|രൂപ|रुपये|টাকা|રૂપિયા|ਰੁਪਏ|ଟଙ୍କା)?\s*(?:nahi|nahin|not|illa|illai|alla|kaadu|kadu|ledu|नहीं|కాదు|లేదు|ಅಲ್ಲ|இல்லை|அல்ல|അല്ല|नाही|নয়|না|નહીં|નહિ|ਨਹੀਂ|ନୁହେଁ|ନା)(?![\p{L}])`.normalize('NFC'),
+  'iu',
+);
 
 export interface AmountOptions {
   /** The user was just asked "how much?", so a bare small number is fine. */
@@ -48,7 +55,8 @@ export function findAmount(text: string, opts: AmountOptions = {}): number | und
     let score = 0;
     if (currency) score += 3;
     if (sp.hasMultiplier) score += 2;
-    if (debit) score += 1;
+    // "99 rupaye ka link bheja, phir 49,999 kat gaye": the number the money-gone verb follows is the loss
+    if (debit) score += 2;
     if (sp.hasDigits && sp.value >= 100) score += 1;
     // filter out things that are probably not money
     if (!currency && !sp.hasMultiplier) {

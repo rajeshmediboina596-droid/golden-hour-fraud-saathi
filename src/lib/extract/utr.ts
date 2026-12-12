@@ -18,6 +18,8 @@ const UPI_COLON = /upi\s*[:/]\s*(?:(?:p2a|p2m|dr|cr|collect|pay)\s*\/\s*)?(\d{12
 const PLAIN_RRN = /(?<![\w@+])(\d{12})(?![\w@])/g;
 const PLAIN_ALNUM = /(?<![\w@.])((?=[A-Z0-9]*\d)(?=(?:[A-Z0-9]*[A-Z]){2})[A-Z0-9]{16,22})(?![\w@])/g;
 
+const ACCOUNT_BEFORE = /(?:a\/c|acct|account|khata|khate|खाता|खाते|ac)\s*(?:no\.?|num(?:ber)?|nambar|नंबर)?\s*(?:is|hai|tha|:|-|#)?\s*$/i;
+
 function hasEnoughDigits(s: string): boolean {
   return (s.match(/\d/g)?.length ?? 0) >= 6;
 }
@@ -33,6 +35,10 @@ export function findUtr(text: string, loose = false): Found<string> | undefined 
     if (hasEnoughDigits(v) && v.length >= 10) return { value: v, raw: m[0] };
   }
   for (const m of text.matchAll(PLAIN_RRN)) {
+    // "fraudster account number 123456789012 IFSC SBIN0001234": a bank account, not a transaction reference
+    const before = text.slice(Math.max(0, m.index! - 28), m.index!);
+    const after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 12);
+    if (ACCOUNT_BEFORE.test(before) || /^\W*ifsc/i.test(after)) continue;
     if (!phoneLike(m[1])) return { value: m[1], raw: m[0] };
   }
   for (const m of text.matchAll(PLAIN_ALNUM)) return { value: m[1], raw: m[0] };

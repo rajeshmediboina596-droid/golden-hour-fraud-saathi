@@ -147,12 +147,21 @@ export const UPI_HANDLES = [
 
 const SPOKEN_AT_HANDLE = new RegExp(`([a-z0-9._-]{2,})\\s+at\\s+(${UPI_HANDLES.join('|')})\\b`, 'gi');
 
+/** "ramesh dot kumar@oksbi" -> "ramesh.kumar@oksbi" (only inside something that ends in @handle) */
+const SPOKEN_DOT = /([a-z0-9])\s+(?:dot|डॉट|underscore|अंडरस्कोर)\s+(?=[a-z0-9][a-z0-9._-]*(?:\s+(?:dot|डॉट|underscore|अंडरस्कोर)\s+[a-z0-9._-]+)*@)/giu;
+
 export function normalizeUpiSpeech(s: string): string {
-  return s
+  let t = s
     .replace(AT_THE_RATE, '@')
     .replace(SPOKEN_AT_HANDLE, '$1@$2')
     .replace(/([\w.-])\s+@\s*([a-z])/gi, '$1@$2')
     .replace(/([\w.-])@\s+([a-z])/gi, '$1@$2');
+  for (let i = 0; i < 4; i++) {
+    const next = t.replace(SPOKEN_DOT, (m, c: string) => `${c}${/under|अंडर/i.test(m) ? '_' : '.'}`);
+    if (next === t) break;
+    t = next;
+  }
+  return t;
 }
 
 export function normalize(s: string): string {

@@ -102,7 +102,10 @@ export function nextField(fields: Fields, skipped: AskField[]): AskField | undef
 }
 
 /** A whole answer that is just "no" / "none". */
-const SKIP_WHOLE = /^(?:skip|no|nope|none|nahi|nahin|नहीं|ledu|లేదు|illa|ಇಲ್ಲ)[\s.!।]*$/iu;
+const SKIP_WHOLE = new RegExp(
+  String.raw`^(?:skip|no|nope|none|nahi|nahin|नहीं|ledu|లేదు|illa|ಇಲ್ಲ|illai|இல்லை|ഇല്ല|नाही|না|নেই|નથી|ના|ਨਹੀਂ|ନା|ନାହିଁ)[\s.!।]*$`.normalize('NFC'),
+  'iu',
+);
 /** "I don't know / have / remember" phrases, anywhere in a short answer ("mere paas SMS nahi hai", "నాకు తెలియదు"). */
 const SKIP_PHRASE = new RegExp(
   `(?<![\\p{L}\\p{M}])(?:${[
@@ -113,12 +116,20 @@ const SKIP_PHRASE = new RegExp(
     'తెలియదు', 'తెలీదు', 'గుర్తు లేదు', 'దగ్గర లేదు', 'లేదు',
     'gottilla', 'gothilla', 'nenapilla', 'nenpilla', 'bali illa', 'illa',
     'ಗೊತ್ತಿಲ್ಲ', 'ನೆನಪಿಲ್ಲ', 'ಬಳಿ ಇಲ್ಲ', 'ಇಲ್ಲ',
-  ].join('|')})(?![\\p{L}\\p{M}])`,
+    // Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia (script and romanised)
+    'தெரியாது', 'தெரியலை', 'தெரியல', 'ஞாபகம் இல்லை', 'நினைவில்லை', 'இல்லை', 'theriyathu', 'theriyadhu', 'teriyadhu', 'theriyala', 'illai',
+    'അറിയില്ല', 'ഓർമ്മയില്ല', 'ഓർമയില്ല', 'ഇല്ല', 'ariyilla', 'ormayilla',
+    'माहित नाही', 'माहीत नाही', 'आठवत नाही', 'नाही', 'mahit nahi', 'mahiti nahi', 'aathvat nahi',
+    'জানি না', 'মনে নেই', 'নেই', 'jani na', 'mone nei',
+    'ખબર નથી', 'યાદ નથી', 'નથી', 'khabar nathi', 'yaad nathi',
+    'ਪਤਾ ਨਹੀਂ', 'ਯਾਦ ਨਹੀਂ', 'ਨਹੀਂ',
+    'ଜାଣିନି', 'ଜାଣେନା', 'ମନେ ନାହିଁ', 'ନାହିଁ', 'jani ni', 'jaanini',
+  ].join('|')})(?![\\p{L}\\p{M}])`.normalize('NFC'),
   'iu',
 );
 
 export function isSkipIntent(text: string): boolean {
-  const t = text.trim();
+  const t = text.trim().normalize('NFC');
   if (SKIP_WHOLE.test(t)) return true;
   // a number or an ID in the answer means it is a real answer or a correction ("no, it was 25,000")
   if (/\d|@/.test(t) || t.split(/\s+/).length > 12) return false;

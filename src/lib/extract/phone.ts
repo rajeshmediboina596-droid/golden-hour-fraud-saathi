@@ -22,6 +22,23 @@ export function findPhone(text: string, loose = false): Found<string> | undefine
   return undefined;
 }
 
+/** "called from", "caller", "fraudster ka number": the number belongs to the person who called */
+const CALLER_BEFORE = /(?:called|caller|calling|call\s+(?:came|aaya|aya|from)|phone\s+(?:came|aaya)|fraud\w*|scammer|thag|ठग|फ्रॉड)\D{0,24}$/iu;
+const CALLER_AFTER = /^\s*(?:se|से|ne|ने)\s*(?:call|phone|kol|फोन|फ़ोन|कॉल)/iu;
+
+/**
+ * Inside a pasted bank SMS every mobile number is a bank helpline ("SMS BLOCK to 7308080808"), so only a
+ * number the person tied to the caller is kept: "Rs 5000 debited ... he called from 98765 43210".
+ */
+export function findCallerPhone(text: string): Found<string> | undefined {
+  for (const m of text.matchAll(PHONE_RE)) {
+    const before = text.slice(Math.max(0, m.index! - 40), m.index!);
+    const after = text.slice(m.index! + m[0].length, m.index! + m[0].length + 16);
+    if (CALLER_BEFORE.test(before) || CALLER_AFTER.test(after)) return { value: m[1] + m[2], raw: m[0] };
+  }
+  return undefined;
+}
+
 export function formatPhone(p: string): string {
   return /^\d{10}$/.test(p) ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p;
 }

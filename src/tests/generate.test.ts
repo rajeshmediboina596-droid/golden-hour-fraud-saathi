@@ -29,7 +29,8 @@ describe('complaint generator', () => {
     expect(c.text).toContain('₹24,999');
     expect(c.text).toContain('State Bank of India (A/c ending 4821)');
     expect(c.text).toContain('633112345678');
-    expect(c.text).toContain('+91 98765 43210 / fraud@ybl');
+    expect(c.text).toContain('Suspect mobile number: +91 98765 43210');
+    expect(c.text).toContain('Suspect UPI ID: fraud@ybl');
     expect(c.text).toContain('RAKESH SHARMA');
     expect(c.text).toContain('1930 / cybercrime.gov.in');
     expect(c.text).toContain('OTP was shared');
@@ -40,7 +41,7 @@ describe('complaint generator', () => {
   it('marks missing fields instead of inventing them', () => {
     const c = generateComplaint({ amount: 500, bank: 'HDFC', time: { label: 'Today, 10:30 AM' } }, NOW);
     const missing = c.lines.filter((l) => l.missing).map((l) => l.label);
-    expect(missing).toEqual(['Type of fraud', 'Transaction reference (UTR / RRN)', "Fraudster's phone / UPI ID"]);
+    expect(missing).toEqual(['Type of fraud', 'Transaction ID (UTR / RRN)', 'Suspect mobile number / UPI ID']);
     expect(c.text).toContain('Not available');
     expect(c.description).toContain('I was cheated');
   });
