@@ -199,11 +199,21 @@ test('acknowledgement number and checklist persist after reload', async ({ page 
   await expect(page.getByTestId('ack-saved')).toContainText('31211230012345');
   await expect(page.getByTestId('step-0')).toBeChecked();
   // starting over asks first, then forgets this complaint's ack number and ticks
-  page.once('dialog', (d) => void d.dismiss());
+  // an in-app sheet, not the browser's popup: Cancel and Escape keep everything
   await page.getByTestId('start-over').click();
+  const sheet = page.getByTestId('confirm-dialog');
+  await expect(sheet).toBeVisible();
+  await expect(page.getByTestId('confirm-dialog-cancel')).toBeFocused();
+  await page.getByTestId('confirm-dialog-cancel').click();
+  await expect(sheet).toBeHidden();
   await expect(page.getByTestId('result-screen')).toBeVisible();
-  page.once('dialog', (d) => void d.accept());
   await page.getByTestId('start-over').click();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('ack-saved')).toContainText('31211230012345');
+  await page.getByTestId('start-over').click();
+  await page.getByTestId('confirm-dialog-confirm').click();
   await expect(page.getByTestId('home')).toBeVisible();
   await page.getByTestId('sample-button').click();
   await expect(page.getByTestId('result-screen')).toBeVisible({ timeout: 30_000 });

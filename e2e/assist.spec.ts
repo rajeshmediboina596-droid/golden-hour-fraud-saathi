@@ -145,3 +145,32 @@ test('theme: follows the phone by default, dark/light choice applies and persist
   await expect(page.locator('html')).toHaveClass(/dark/);
   await ctx.close();
 });
+
+test('"New conversation" asks in an in-app sheet in the chosen language, not a browser popup', async ({ page }) => {
+  let browserPopup = false;
+  page.on('dialog', (d) => {
+    browserPopup = true;
+    void d.dismiss();
+  });
+  await page.goto('/?mute=1&fast=1');
+  await page.getByTestId('lang-select').selectOption('te');
+  await ask(page, 'నా వాట్సాప్ హ్యాక్ అయింది');
+  await expect(lastReply(page)).toBeVisible();
+  const sheet = page.getByTestId('confirm-dialog');
+
+  // tapping the dimmed backdrop keeps the chat
+  await page.getByTestId('assist-restart').click();
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('h2')).toHaveText('కొత్త సంభాషణ మొదలుపెట్టాలా?');
+  await page.mouse.click(5, 5);
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('assist-messages')).toContainText('వాట్సాప్');
+  await expect(page.getByTestId('assist-restart')).toBeFocused();
+
+  // confirming clears it
+  await page.getByTestId('assist-restart').click();
+  await page.getByTestId('confirm-dialog-confirm').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('assist-messages')).toHaveCount(0);
+  expect(browserPopup).toBe(false);
+});

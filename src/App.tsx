@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { FieldChecklist } from './components/FieldChecklist';
 import { AlertIcon, BackIcon, PhoneIcon, RestartIcon, SparkIcon, SpeakerIcon } from './components/Icons';
 import { TrustChips } from './components/TrustChips';
@@ -66,6 +67,8 @@ export default function App() {
   const route = useRoute();
   const [lang, setLangState] = useState<Lang>(() => (AUTO_SAMPLE && LANGS.includes(AUTO_SAMPLE) ? AUTO_SAMPLE : storage.loadLang('hi')));
   const [sound, setSound] = useState(() => storage.loadSound() && !MUTE);
+  /** Which "start over" is waiting for a yes: the complaint (deletes its ack number) or the assistant chat. */
+  const [asking, setAsking] = useState<null | 'complaint' | 'assist'>(null);
   const [scale, setScale] = useState(storage.loadScale);
   const [flow, dispatch] = useReducer(reducer, undefined, initFlow);
   const [micError, setMicError] = useState<MicError | undefined>();
@@ -323,9 +326,7 @@ export default function App() {
   const stopMic = () => listenRef.current?.stop();
 
   /** Starting over deletes the saved complaint and its ack number, so ask first. */
-  const confirmReset = () => {
-    if (window.confirm(t(lang, ack ? 'confirm.reset' : 'confirm.resetNoAck'))) reset();
-  };
+  const confirmReset = () => setAsking('complaint');
 
   const onAssistMic = () => {
     if (assistPhase === 'listening') {
@@ -639,9 +640,7 @@ export default function App() {
                 <button
                   type="button"
                   data-testid="assist-restart"
-                  onClick={() => {
-                    if (window.confirm(t(lang, 'assist.confirmReset'))) resetAssist();
-                  }}
+                  onClick={() => setAsking('assist')}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'assist.startOver')}
@@ -781,6 +780,21 @@ export default function App() {
         {/* on the home page the footer waits for the sections, so it never flashes up under the hero; during a chat it stays out of the way */}
         {shown >= 6 && !(route === '/' && !isHome && flow.phase !== 'result') && <SiteFooter lang={lang} />}
       </div>
+      <ConfirmDialog
+        open={asking !== null}
+        message={
+          asking === 'assist' ? t(lang, 'assist.confirmReset') : t(lang, ack ? 'confirm.reset' : 'confirm.resetNoAck')
+        }
+        confirmLabel={t(lang, asking === 'assist' ? 'assist.startOver' : 'btn.startOver')}
+        cancelLabel={t(lang, 'btn.cancel')}
+        onCancel={() => setAsking(null)}
+        onConfirm={() => {
+          const which = asking;
+          setAsking(null);
+          if (which === 'assist') resetAssist();
+          else if (which === 'complaint') reset();
+        }}
+      />
     </div>
   );
 }

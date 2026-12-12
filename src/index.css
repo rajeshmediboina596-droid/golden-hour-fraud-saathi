@@ -203,3 +203,8 @@ html:not([lang='en']) [data-l='en'] {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+
+/* The in-app confirm sheet (ConfirmDialog): the page behind it must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

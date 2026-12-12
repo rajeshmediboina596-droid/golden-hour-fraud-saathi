@@ -23,7 +23,7 @@ Verified on 27 Nov 2026 (Windows 11, Node 24, Docker 29.6, Playwright Chromium) 
 ```bash
 npm run typecheck   # 0 errors
 npm run lint        # clean
-npm run coverage    # 440 passed, 96.0% lines
+npm run coverage    # 447 passed, 96.0% lines
 npm run e2e         # build + 128 passed (use --workers=2 on a machine with little free memory)
 docker compose up --build
 curl localhost:8080/api/health

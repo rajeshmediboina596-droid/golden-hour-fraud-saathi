@@ -125,7 +125,8 @@ function nearSecretWord(out: string[]): boolean {
 }
 
 function splitPunct(t: string): { core: string; punct: string } {
-  const m = /^(.*?)([.,;!?]*)$/u.exec(t)!;
+  // `s`: a token can be a run of line breaks (pasted SMS); without dotAll the match was null and extract() threw
+  const m = /^(.*?)([.,;!?]*)$/su.exec(t)!;
   return { core: m[1], punct: m[2] };
 }
 

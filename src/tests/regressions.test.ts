@@ -230,3 +230,12 @@ describe('speed', () => {
     expect(performance.now() - t0).toBeLessThan(1500);
   });
 });
+
+describe('line breaks in typed or pasted text', () => {
+  it('extract() does not throw on input that is (or contains) only line breaks', () => {
+    expect(() => extract('\n\n')).not.toThrow();
+    expect(() => extract('24999 kat gaye\n\n\nSBI')).not.toThrow();
+    expect(extract('24999 kat gaye\n\n\nSBI').fields.amount).toBe(24999);
+    expect(() => extract('a\u2028b')).not.toThrow();
+  });
+});

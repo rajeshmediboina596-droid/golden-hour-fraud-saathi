@@ -39,6 +39,33 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 ---
 
+## 2b. Competition, why voice wins, and our moat
+
+**What a victim can use today, and the gap each one leaves**
+
+| Option | What it does well | The gap in the first minutes |
+|---|---|---|
+| **1930 helpline / cybercrime.gov.in** | Official; the only channel that can freeze money | Expects the caller to already have the UTR, fraudster ID, time and bank. The web form is long and mostly English. **Saathi feeds it; it does not compete with it.** |
+| **Bank customer care / bank app** | Blocks the card or UPI | Only that bank's side. Does not prepare the police complaint or tell the victim what 1930 will ask for. |
+| **General AI chatbots** | Fluent advice | Need typing, an account and the internet. They can invent phone numbers, do not mask OTPs, and do not produce a structured complaint. |
+| **Awareness campaigns, spam-call blockers** | Prevention | Nothing for the person whose money has *already* gone. |
+
+**Why voice wins for this user**
+- **Panic breaks typing.** A frightened 65-year-old can talk; they cannot fill a long English form on a small screen.
+- **The details are already spoken.** People read the debit SMS aloud, repeat the caller's number, and say "kal raat 10 baje". Saathi turns that speech straight into fields.
+- **Their own language, mixed freely.** Hinglish, Telugu-English and romanised Kannada are understood, not rejected.
+- **Hands and eyes are busy.** The 1930 call itself is voice. Call coach reads each line aloud and spells out the UTR and phone digit by digit.
+
+**Our moat**
+1. **An Indic fraud-detail engine, not a wrapper.** Rule-based extraction tells a 12-digit UTR from a phone number from an amount, in 11 languages, in native script and romanised, spoken digits included. It runs on the phone, works offline and costs nothing per complaint.
+2. **55 reviewed playbooks** covering money loss, account takeover, sextortion, digital arrest and loan-app harassment. They give safe answers even when no AI is available.
+3. **Trust by design**: it never asks for an OTP and masks one if spoken, never fakes filing, stores nothing on a server, and is open source. A fake "fraud-help" app cannot match this without giving up its own scam.
+4. **Distribution through the people victims already trust**: banks, senior-citizen groups and state cyber cells, using QR posters and WhatsApp links. Each partner makes the next one easier.
+
+If 1930 later adds its own voice front end, Saathi's engine and playbooks are open source and ready to plug into it.
+
+---
+
 ## 3. What it depends on, and what happens if that changes
 
 | Dependency | Cost today | If it changes or stops |
@@ -97,7 +124,7 @@ Wispr Flow x Scaler, Build for Bharat, Round 2 · Theme: Public infrastructure a
 
 ### Built and tested
 
-- 440 unit tests: 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~98% coverage
+- 447 unit tests: an off-script stress test (300+ random mixed-language conversations: no crash, no repeat, no OTP leak), 119 assistant utterances in 4 languages (with typos), multi-problem and unknown inputs, one problem in gives one answer out, "never the same reply twice", 55 complaint utterances and 12 bank-SMS formats, Sarvam speech / voice / translation / streaming chat with a mocked API; ~96% line coverage
 - 128 end-to-end browser tests (including every language on a small phone with large text): 6 different problems plus an unknown one, AI streaming and fallback, money → complaint hand-off, all three Indian-language samples, voice, typing, offline after the first visit, light and dark themes, 360 px at 1.5x text, golden-hour timer, send to family, call coach
 - Lighthouse mobile: Accessibility 100 (contrast passes in light and dark), Best practices 100, SEO 100, Performance 84–97 (median 90)
 - A narrated how-to video (2 min 41 s, voice-over and captions) on the website's demo-video page
