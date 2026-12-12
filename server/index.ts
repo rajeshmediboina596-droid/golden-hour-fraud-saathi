@@ -17,6 +17,7 @@
  *                         With no key: { translateAvailable: false } and the UI hides translations.
  * Nothing is stored or logged.
  */
+import { limitsFromEnv, rateLimit, type Limits } from './ratelimit.js';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -224,9 +225,12 @@ export function cleanReply(reply: unknown): string | undefined {
   return r && r.length <= 400 ? r : undefined;
 }
 
-export function createApp(): express.Express {
+export function createApp(limits?: Limits): express.Express {
   const app = express();
   app.disable('x-powered-by');
+  // behind Vercel / Render the client address is in X-Forwarded-For (one proxy hop); never trust it when exposed directly
+  const hops = process.env.TRUST_PROXY ?? (process.env.VERCEL || process.env.RENDER ? '1' : '');
+  if (hops) app.set('trust proxy', Number.isInteger(Number(hops)) ? Number(hops) : hops);
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -235,6 +239,9 @@ export function createApp(): express.Express {
     next();
   });
   app.use(compression());
+  // unit tests make hundreds of calls from one address: limits apply there only when a test passes them in
+  const active = limits ?? (process.env.VITEST ? undefined : limitsFromEnv());
+  if (active) app.use('/api', rateLimit(active));
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/health', async (_req, res) => {

@@ -65,6 +65,43 @@ const SELF_HARM =
 const SCARED =
   /(?<![\p{L}])(?:scared|afraid|panic|frightened|worried|tension|dar lag|darr? lag|ghabra|bhayam|bhaya|bayama|pedi|bhiti|bhoy|bik|darr|डर|घबरा|భయం|భయంగా|ಭಯ|பயம்|பயமா|പേടി|भीती|ভয়|બીક|ડર|ਡਰ|ଡର)/iu;
 
+/**
+ * "Someone hacked my account" with no app named matches the Instagram / Facebook playbook only through the
+ * word "hacked". These are the platform names that make that playbook the right one.
+ */
+const SOCIAL_PLATFORM =
+  /instagram|insta(?![a-z])|facebook|(?<![\p{L}])fb(?![\p{L}])|snapchat|twitter|(?<![\p{L}])x account|youtube|telegram|इंस्टा|इन्स्टा|फेसबुक|ఇన్‌స్టా|ఇన్స్టా|ఫేస్‌బుక్|ఫేస్బుక్|ಇನ್‌ಸ್ಟಾ|ಇನ್ಸ್ಟಾ|ಫೇಸ್‌ಬುಕ್|ಫೇಸ್ಬುಕ್|இன்ஸ்டா|ஃபேஸ்புக்|பேஸ்புக்|ഇൻസ്റ്റ|ഫേസ്ബുക്ക്|ইনস্টা|ফেসবুক|ઇન્સ્ટા|ફેસબુક|ਇੰਸਟਾ|ਫੇਸਬੁੱਕ|ଇନଷ୍ଟା|ଫେସବୁକ/iu;
+const HACK_IDS = new Set(['social_hacked', 'whatsapp_hacked', 'email_hacked', 'netbanking_hacked', 'phone_hacked']);
+
+/** A hacked "account" where nothing says which: ask which one instead of assuming social media. */
+export function isVagueHack(cls: { playbooks: Playbook[] }, text: string, active: string[]): boolean {
+  return cls.playbooks.length === 1 && cls.playbooks[0].id === 'social_hacked' && !SOCIAL_PLATFORM.test(text) && !active.some((id) => HACK_IDS.has(id));
+}
+
+/** The answer to "which account was it?" when it is not an app the playbooks already know by name. */
+const BANK_ACCOUNT = /bank|banking|upi|paytm|phonepe|phone pe|gpay|google pay|bhim|wallet|card|खाता|बैंक|यूपीआई|బ్యాంక్|ఖాతా|యూపీఐ|ಬ್ಯಾಂಕ್|ಖಾತೆ|ಯುಪಿಐ|வங்கி|கணக்கு|ബാങ്ക്|അക്കൗണ്ട്|बँक|खाते|ব্যাংক|হিসাব|બેંક|ખાતું|ਬੈਂਕ|ਖਾਤਾ|ବ୍ୟାଙ୍କ|ଖାତା/iu;
+const EMAIL_ACCOUNT = /e-?mail|gmail|yahoo|outlook|मेल|ఈమెయిల్|ಇಮೇಲ್|மின்னஞ்சல்|ഇമെയിൽ|ইমেইল|ઈમેલ|ਈਮੇਲ|ଇମେଲ/iu;
+export function hackedAccountAnswer(text: string): string | undefined {
+  if (EMAIL_ACCOUNT.test(text)) return 'email_hacked';
+  if (BANK_ACCOUNT.test(text)) return 'netbanking_hacked';
+  return undefined;
+}
+
+/**
+ * Problems where a rupee figure is usually a demand ("send 50,000 or I leak the video"), not money already lost.
+ * An amount in these only counts as a loss when the person says they paid.
+ */
+const DEMAND_ONLY = new Set(['sextortion', 'blackmail_threat', 'deepfake', 'loan_app_harassment', 'harassment_stalking', 'child_safety']);
+const PAID =
+  /(?<![\p{L}])(?:paid|pay(?:ed|ment)? (?:done|made)|sent (?:him|her|them|it|the money|money)|already (?:paid|sent)|i (?:sent|paid|transferred|gave)|transferred|gave (?:him|her|them)|bhej (?:diye|diya|di)|bheja|de diye|de diya|pay kar diya|paise diye|भेज (?:दिए|दिया|दी)|दे दिए|दे दिया|पे कर दिया|पैसे दिए|పంపాను|ఇచ్చాను|కట్టాను|ಕಳುಹಿಸಿದೆ|ಕೊಟ್ಟೆ|ಕಟ್ಟಿದೆ)(?![\p{L}])/iu;
+
+/** True when the amount in the message looks like money that is gone (so the 1930 complaint is worth offering). */
+export function amountMeansLoss(ids: string[], text: string, hasAmount: boolean): boolean {
+  if (!hasAmount) return false;
+  if (ids.length && ids.every((id) => DEMAND_ONLY.has(id))) return PAID.test(text);
+  return true;
+}
+
 export interface Classification {
   playbooks: Playbook[];
   hits: Hit[];
@@ -278,7 +315,7 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   // answering our own question ("yes, google pay was on it", "SBI"): only strong evidence starts a new problem
   // (and what is left around a question, "1930 kaise call karu", is not a new problem either)
   const answering = (Boolean(state.lastQ) && (talk.yes || talk.no || tokenize(safe).length <= 3)) || talk.faq.length > 0;
-  const found = pure
+  const found: Playbook[] = pure
     ? []
     : full.playbooks.filter(
         (p) =>
@@ -286,6 +323,11 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
           state.active.includes(p.id) ||
           full.hits.some((h) => h.id === p.id && (h.score >= (talk.faq.length ? STRONG * 1.5 : STRONG) || h.phrases.length > 0)),
       );
+  // we asked "which account was hacked?" and the answer is a bank or email, not an app the playbooks name
+  if (state.lastQ === 'whichApp' && !found.some((p) => HACK_IDS.has(p.id))) {
+    const id = hackedAccountAnswer(safe);
+    if (id) found.splice(0, found.length, PLAYBOOK_BY_ID.get(id)!);
+  }
   // a question with a few leftover words ("kya aap complaint file kar doge?"): just answer it
   if (talk.faq.length && !found.length && !chips.length && !masked && !danger && !selfHarm) return chat(state, safe, lang, talk, details);
   const cls = { ...full, playbooks: found, danger, selfHarm };
@@ -320,7 +362,8 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   // "not sure what happened" is not a problem to carry on with: keep asking what happened
   const carry = state.active.filter((id) => id !== 'general_unknown');
 
-  if (cls.playbooks.length) {
+  const vagueHack = isVagueHack(cls, safe, state.active);
+  if (cls.playbooks.length && !vagueHack) {
     // in a follow-up, the problem we were working on stays first; a new one joins it
     const keep = carry.length && !cls.playbooks.some((p) => p.id === carry[0]) ? [PLAYBOOK_BY_ID.get(carry[0])!] : [];
     current = [...keep, ...cls.playbooks].slice(0, 3);
@@ -345,22 +388,28 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   } else {
     // nothing matched and nothing in play: reflect, ask targeted questions, give safe steps
     current = [];
-    // skip rounds whose steps and questions were all used already (e.g. after a greeting)
-    for (let i = 0; i < TRIAGE_Q.length; i++) {
-      const round = triage % TRIAGE_Q.length;
-      triage += 1;
-      steps = [...force, ...TRIAGE_STEPS[round].filter((s) => !given.has(s))].slice(0, 4);
-      question = firstUnasked(TRIAGE_Q[round], asked, details);
-      if (question || steps.length > force.length) break;
+    if (vagueHack) {
+      // "someone hacked my account": which one? Safe first steps work for any of them
+      steps = [...force, ...(['changePasswords', 'keepEvidence'] as StepId[]).filter((s) => !given.has(s))].slice(0, 4);
+      question = asked.has('whichApp') ? undefined : 'whichApp';
+    } else {
+      // skip rounds whose steps and questions were all used already (e.g. after a greeting)
+      for (let i = 0; i < TRIAGE_Q.length; i++) {
+        const round = triage % TRIAGE_Q.length;
+        triage += 1;
+        steps = [...force, ...TRIAGE_STEPS[round].filter((s) => !given.has(s))].slice(0, 4);
+        question = firstUnasked(TRIAGE_Q[round], asked, details);
+        if (question || steps.length > force.length) break;
+      }
     }
     intro.push(tx('triage', lang));
     if (steps.length) intro.push(tx('triageSafe', lang));
   }
 
   const extraQ =
-    current.length === 0 ? TRIAGE_Q[(triage - 1) % TRIAGE_Q.length]?.find((q) => q !== question && !asked.has(q) && !questionSkipIf(q).some((k) => has(details, k))) : undefined;
+    current.length === 0 && !vagueHack ? TRIAGE_Q[(triage - 1) % TRIAGE_Q.length]?.find((q) => q !== question && !asked.has(q) && !questionSkipIf(q).some((k) => has(details, k))) : undefined;
   const moneyGone = talk.yes && (state.lastQ === 'moneyLost' || state.lastQ === 'investedTotal');
-  const financial = state.financial || moneyGone || talk.faq.includes('refund') || current.some((p) => p.financial) || Boolean(details.fields.amount);
+  const financial = state.financial || moneyGone || talk.faq.includes('refund') || current.some((p) => p.financial) || amountMeansLoss([...current.map((p) => p.id), ...state.active.filter((id) => id !== 'general_unknown')], safe, Boolean(details.fields.amount));
   const offerComplaint = financial && !state.offered;
 
   const stepLines = steps.map((s) => stepText(s, lang));
@@ -407,7 +456,7 @@ export function recordAiTurn(state: AssistState, userText: string, aiText: strin
   const { text: safe } = maskSensitive(userText.trim());
   const cls = classify(safe);
   const details = mergeDetails(state.details, readDetails(userText));
-  const financial = state.financial || cls.playbooks.some((p) => p.financial) || Boolean(details.fields.amount);
+  const financial = state.financial || cls.playbooks.some((p) => p.financial) || amountMeansLoss([...cls.playbooks.map((p) => p.id), ...state.active.filter((id) => id !== 'general_unknown')], safe, Boolean(details.fields.amount));
   const offerComplaint = financial && !state.offered;
   const lang = scriptLang(safe, uiLang) ?? uiLang;
   const clean = maskSensitive(aiText).text.trim();

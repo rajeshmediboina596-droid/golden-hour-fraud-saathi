@@ -48,6 +48,9 @@ function digitValue(token: string): string | null {
   return w ?? null;
 }
 
+/** Metro STD codes with 8-digit local numbers: Delhi, Pune, Mumbai, Kolkata, Hyderabad, Chennai, Ahmedabad, Bengaluru. */
+export const METRO_STD = new Set(['011', '020', '022', '033', '040', '044', '079', '080']);
+
 /**
  * Join runs of digit tokens when together they make a long number (>= 8 digits),
  * which is how people read out phone numbers and UTRs.
@@ -96,7 +99,13 @@ export function joinSpokenDigits(s: string): string {
     }
     // long runs are phones / UTRs; short runs right after "OTP" / "PIN" are secrets the masker must see as one number
     const secret = digits.length >= 3 && digits.length < 8 && words >= 3 && nearSecretWord(out);
-    if ((words >= 2 && digits.length >= 8 && digits.length <= 22) || secret) {
+    // "080 4567 8901": a metro STD code said or typed apart from the 8 digits after it is a landline, not a mobile
+    // that starts 80: keep a hyphen after the code so the mobile pattern cannot swallow it
+    const std = tok.length === 3 && METRO_STD.has(tok) ? tok : '';
+    if (std && words >= 2 && digits.length === 11 && digits.startsWith(std)) {
+      out.push(`${std}-${digits.slice(3)}${trail}`);
+      i = lastDigitTok + 1;
+    } else if ((words >= 2 && digits.length >= 8 && digits.length <= 22) || secret) {
       out.push(digits + trail);
       i = lastDigitTok + 1;
     } else {

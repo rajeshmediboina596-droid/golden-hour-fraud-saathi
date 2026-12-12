@@ -1,4 +1,5 @@
 import { bankName, formatINR, formatPhone } from '../extract';
+import { isLandline } from '../extract/phone';
 import { scrubOutput } from '../extract/mask';
 import { subCategory } from '../ncrp';
 import type { Fields, FraudType } from '../types';
@@ -87,7 +88,7 @@ export function generateComplaint(f: Fields, now: Date = new Date(), opts: Compl
     line('Fraud amount', amountText(f)),
   ];
   const suspect: ComplaintLine[] = [
-    ...(f.fraudsterPhone ? [line('Suspect mobile number', formatPhone(f.fraudsterPhone))] : []),
+    ...(f.fraudsterPhone ? [line(isLandline(f.fraudsterPhone) ? 'Suspect phone number (landline)' : 'Suspect mobile number', formatPhone(f.fraudsterPhone))] : []),
     ...(f.fraudsterUpi ? [line('Suspect UPI ID', f.fraudsterUpi)] : []),
     ...(!f.fraudsterPhone && !f.fraudsterUpi ? [line('Suspect mobile number / UPI ID', undefined)] : []),
     ...(f.payeeName ? [line('Beneficiary name (as per bank SMS)', f.payeeName)] : []),
