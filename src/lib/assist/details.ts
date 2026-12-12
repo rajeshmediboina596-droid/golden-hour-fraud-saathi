@@ -18,8 +18,8 @@ export interface Details {
 }
 
 const APPS: Array<[RegExp, string]> = [
-  [/whats\s?app|watsapp|whatsap|व्हाट्स|वॉट्स|వాట్సా|ವಾಟ್ಸಾ/iu, 'WhatsApp'],
-  [/insta(gram)?|इंस्टा|ఇన్‌స్టా|ఇన్స్టా|ಇನ್‌ಸ್ಟಾ|ಇನ್ಸ್ಟಾ/iu, 'Instagram'],
+  [/whats\s?app|watsapp|whatsap|व्हाट्स|वॉट्स|व्हॉट्स|వాట్సా|ವಾಟ್ಸಾ|வாட்ஸ|வாட்ச|വാട്സ|വാട്ട്സ|হোয়াটস|વોટ્સ|વ્હોટ્સ|ਵਟਸ|ਵ੍ਹਟਸ|ହ୍ୱାଟସ|ୱାଟସ/iu, 'WhatsApp'],
+  [/insta(gram)?|इंस्टा|इन्स्टा|ఇన్‌స్టా|ఇన్స్టా|ಇನ್‌ಸ್ಟಾ|ಇನ್ಸ್ಟಾ|இன்ஸ்டா|ഇൻസ്റ്റ|ইনস্টা|ઇન્સ્ટા|ਇੰਸਟਾ|ଇନଷ୍ଟା/iu, 'Instagram'],
   [/facebook|\bfb\b|फेसबुक|ఫేస్‌బుక్|ಫೇಸ್‌ಬುಕ್/iu, 'Facebook'],
   [/telegram|टेलीग्राम|టెలిగ్రామ్|ಟೆಲಿಗ್ರಾಮ್/iu, 'Telegram'],
   [/any\s?desk|एनीडेस्क/iu, 'AnyDesk'],
@@ -32,10 +32,20 @@ const APPS: Array<[RegExp, string]> = [
   [/snapchat/iu, 'Snapchat'],
 ];
 
+/** Helpline numbers people mention ("how do I call 1930?"): never an amount unless said with ₹ / rupees. */
+const HELPLINES = new Set([1930, 112, 100, 1098, 181, 14416, 1915, 155260]);
+const CURRENCY = '(?:₹|rs\\.?|inr|rupees?|rupaye|रु\\.?|रुपये|रुपए|रुपया|ரூபாய்|രൂപ|টাকা|રૂપિયા|ਰੁਪਏ|ଟଙ୍କା|రూపాయలు|ರೂಪಾಯಿ)';
+
+function spokenAsMoney(text: string, n: number): boolean {
+  return new RegExp(`${CURRENCY}\\s*${n}(?!\\d)|(?<!\\d)${n}\\s*(?:/-|${CURRENCY})`, 'iu').test(text);
+}
+
 export function readDetails(text: string, now: Date = new Date()): Details {
   const r = extract(text, { now });
   const apps = APPS.filter(([re]) => re.test(text)).map(([, name]) => name);
-  return { fields: r.fields, apps, masked: r.maskedCount };
+  const fields = { ...r.fields };
+  if (fields.amount && HELPLINES.has(fields.amount) && !spokenAsMoney(text, fields.amount)) delete fields.amount;
+  return { fields, apps, masked: r.maskedCount };
 }
 
 export function mergeDetails(a: Details, b: Details): Details {

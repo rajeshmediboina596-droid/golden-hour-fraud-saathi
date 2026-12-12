@@ -44,12 +44,27 @@ export const STOPWORDS = new Set(
     'do does did done have has had will would can could should shall may might must just very also too now some any all ' +
     'please ok okay hi hello sir madam haan han ha ji got get getting gets also again still even someone somebody anyone ' +
     'ka ki ke ko se hai hain tha thi the hua hui ho hoga gaya gayi gaye kya mera meri mere mujhe maine aur ek ne par bhi to toh wo woh ye yeh ' +
+    // romanized Hindi helper verbs and "not" ("video call kiya" is not "otp share kiya")
+    'kiya kiye kar karke karne de diya diye di liya raha rahi rahe nahi nahin nhi ' +
     'में का की के को से है हैं था थी थे हुआ हुई हो और एक ने पर भी तो वो वह ये यह मेरा मेरी मेरे मुझे मैंने मैं क्या जी हाँ गया गई गए रहा रही रहे ' +
     'na naa nenu naaku idi adi ani oka emi ee aa ' +
     'నా నేను నాకు ఇది అది అని ఒక ఏమి ఈ ఆ మరియు కూడా అయింది అయ్యింది ఆయింది ఉంది ఉన్నాయి వచ్చింది చేశారు ' +
     'nanna naanu nanage idu adu mattu ondu enu ' +
     'ನನ್ನ ನಾನು ನನಗೆ ಇದು ಅದು ಮತ್ತು ಒಂದು ಏನು ಈ ಆ ಕೂಡ ಆಗಿದೆ ಆಯಿತು ಇದೆ ಬಂತು ಮಾಡಿದರು ' +
-    'है हुआ हुई हो गया गई रहा रहे'
+    'है हुआ हुई हो गया गई रहा रहे ' +
+    // the seven extra languages: "my / I / me / is / a / this / from / went" carry no meaning, and
+    // translated playbook titles are full of them ("મારા નામે..." made "મારા ખાતામાંથી" look like a fake profile)
+    'என் என்னுடைய எனது நான் எனக்கு என்னை ஒரு இது அது ' +
+    'എന്റെ ഞാൻ എനിക്ക് എന്നെ ഒരു ഇത് അത് ' +
+    'माझा माझी माझे माझ्या मी मला आहे आहेत झाले झाला झाली ' +
+    'আমার আমি আমাকে একটা এটা হয়েছে থেকে ' +
+    'મારા મારો મારી મારું મેં હું મને છે એક આ થઈ ગયું ગયો ' +
+    'ਮੇਰੇ ਮੇਰਾ ਮੇਰੀ ਮੈਂ ਮੈਨੂੰ ਹੈ ਹਨ ਇੱਕ ਗਿਆ ਗਏ ਗਈ ' +
+    'ମୋ ମୋର ମୁଁ ମତେ ମୋତେ ଅଛି ଏକ ଏହା ' +
+    // "did / doing" verbs: the task-scam titles ("లైక్ చేసి", "ಲೈಕ್ ಮಾಡಿ") made "కాల్ చేసి" look like a task scam
+    'చేసి చేసిన చేయండి ಮಾಡಿ ಮಾಡಿದ ' +
+    // "they asked": asking is not the problem ("asked a fee for a job")
+    'అడిగారు ಕೇಳಿದರು'
   ).split(' '),
 );
 
@@ -82,6 +97,9 @@ export function editDistance(a: string, b: string, max = 2): number {
 }
 
 const isLatin = (w: string): boolean => /^[a-z0-9+]+$/.test(w);
+
+/** "stolen" -> "stln", "phone" -> "phn" */
+const skeleton = (w: string): string => w.replace(/[aeiou]/g, '');
 
 function commonPrefix(a: string, b: string): number {
   let i = 0;
@@ -154,6 +172,18 @@ export class Bm25 {
               best = v;
               bestScore = score;
             }
+          }
+        }
+      }
+    }
+    // texting without vowels ("phne stln"): same consonant skeleton as a known word
+    if (!best && isLatin(word) && !/\d/.test(word)) {
+      const sk = skeleton(word);
+      if (sk.length >= 3 && sk.length >= word.length - 1) {
+        for (const v of this.vocab) {
+          if (isLatin(v) && v.length > word.length && skeleton(v) === sk) {
+            best = v;
+            break;
           }
         }
       }

@@ -16,6 +16,7 @@ import { isCoreLang, type Lang } from '../types';
 import { Bm25, tokenize, type Hit } from './bm25';
 import { detailChips, has, mergeDetails, readDetails, type Details } from './details';
 import { OPENERS, channelLabel, fill, opener, tx } from './text';
+import { ackFor, readTalk, talkText, type Talk } from './talk';
 
 export type { AssistMessage, AssistReply, AssistState } from './state';
 export { initialAssist, storyForComplaint } from './state';
@@ -31,6 +32,12 @@ const bm25 = (): Bm25 => (index ??= new Bm25(PLAYBOOKS.map((p) => ({ id: p.id, k
 
 /** Minimum BM25 score for a playbook to count as a match. */
 export const MIN_SCORE = 2.2;
+/** A hit strong enough to start a new problem on one rare word, or while the person is answering our question. */
+const STRONG = MIN_SCORE * 2;
+/** Everyday words that appear in many stories: never proof of a second problem on their own. */
+const GENERIC = new Set(['bank', 'card', 'work', 'customer', 'dear', 'want', 'wants', 'withdraw', 'used', 'fake', 'paid', 'pay', 'money', 'call', 'called', 'phone', 'mobile', 'account', 'app', 'online', 'number', 'message', 'bus', 'sale', 'galti', 'mistake']);
+/** Money actually left the account: "asked for my OTP (not shared)" no longer fits. */
+const MONEY_GONE = /(?:₹|rs\.?\s*|rupees?\s*)\d|\d[\d,]{2,}|\d+\s*(?:k|thousand|hazaa?r|lakh|vel[ue]|saavira|savira)\b|हज़ार|हजार|लाख|వేలు|లక్ష|ಸಾವಿರ|ಲಕ್ಷ|ஆயிரம்|ലക്ഷം|ആയിരം|হাজার|હજાર|ਹਜ਼ਾਰ|ହଜାର|kat gaye|katt? gay|poyayi|poyindi|hoytu|పోయాయి|పోయింది|ಹೋಯಿತು|ಹೋಗಿದೆ|कट गए|निकल गए|debited|deducted|money (?:gone|taken|lost)|lost (?:all )?(?:my )?(?:money|savings)/iu;
 
 /**
  * Script tells us the language when the person writes in an Indian script.
@@ -50,9 +57,13 @@ export function scriptLang(text: string, uiLang?: Lang): Lang | undefined {
 }
 
 const DANGER =
-  /(?<![\p{L}])(?:kill|murder|threat(?:en(?:ed|ing)?)?|beat me|at my (?:door|house|home)|outside my house|following me|kidnap|acid|rape|maar (?:denge|dalenge|dunga)|jaan se|ghar aa(?:kar| jayenge)|uthwa|मार दूँगा|मार देंगे|जान से|घर आ|अपहरण|champestam|చంపేస్తా|చంపుతా|ఇంటికి వస్తా|kolthivi|ಕೊಲ್ಲುತ್ತೇ|ಕೊಲ್ಲುವೆ|ಮನೆಗೆ ಬರುತ್ತೇ)/iu;
+  /(?<![\p{L}])(?:kill|murder|threat(?:en(?:ed|ing)?)?|beat me|at my (?:door|house|home)|outside my house|following me|kidnap|acid|rape|maar (?:denge|dalenge|dunga)|jaan se|ghar aa(?:kar| jayenge)|uthwa|मार दूँगा|मार देंगे|जान से|घर आ|अपहरण|champestam|చంపేస్తా|చంపుతా|ఇంటికి వస్తా|kolthivi|ಕೊಲ್ಲುತ್ತೇ|ಕೊಲ್ಲುವೆ|ಮನೆಗೆ ಬರುತ್ತೇ|கொன்றுவிடுவேன்|கொன்னுடுவேன்|கொலை மிரட்டல்|വീട്ടിൽ വരും|കൊല്ലും|मारून टाकीन|जीवे मार|মেরে ফেলব|খুন করব|મારી નાખી|ਮਾਰ ਦੇਵਾਂਗੇ|ਜਾਨੋਂ ਮਾਰ|ମାରିଦେବି|ମାରିଦେବୁ)/iu;
 const SELF_HARM =
-  /(?<![\p{L}])(?:suicide|kill myself|end my life|want to die|don'?t want to live|khudkushi|aatmahatya|jeena nahi|mar jaunga|mar jaungi|आत्महत्या|मर जाऊँ|जीना नहीं|ఆత్మహత్య|చనిపోవాలని|ಆತ್ಮಹತ್ಯೆ|ಸಾಯಬೇಕು)/iu;
+  /(?<![\p{L}])(?:suicide|kill myself|end my life|want to die|don'?t want to live|khudkushi|aatmahatya|jeena nahi|mar jaunga|mar jaungi|आत्महत्या|मर जाऊँ|जीना नहीं|ఆత్మహత్య|చనిపోవాలని|chachipota|chanipovali|ಆತ್ಮಹತ್ಯೆ|ಸಾಯಬೇಕು|saayabeku|sattu hogtini|no reason to live|better off dead|end it all|jeene ka (?:mann|man) nahi|தற்கொலை|சாக வேண்டும்|செத்துப் போக|ആത്മഹത്യ|മരിക്കണം|मरायचं|মরে যেতে চাই|আত্মহত্যা|આત્મહત્યા|મરી જવું|ਖੁਦਕੁਸ਼ੀ|ਖ਼ੁਦਕੁਸ਼ੀ|ਮਰ ਜਾਣਾ|ଆତ୍ମହତ୍ୟା|ମରିଯିବି)/iu;
+
+/** Fear / panic words: the reply opens with "Don't worry, we'll go step by step." */
+const SCARED =
+  /(?<![\p{L}])(?:scared|afraid|panic|frightened|worried|tension|dar lag|darr? lag|ghabra|bhayam|bhaya|bayama|pedi|bhiti|bhoy|bik|darr|डर|घबरा|భయం|భయంగా|ಭಯ|பயம்|பயமா|പേടി|भीती|ভয়|બીક|ડર|ਡਰ|ଡର)/iu;
 
 export interface Classification {
   playbooks: Playbook[];
@@ -62,8 +73,11 @@ export interface Classification {
 }
 
 /** Best 1-3 playbooks for a message. Extra ones must add something the first did not explain. */
+/** "no OTP came", "without OTP", "didn't share the OTP": the word OTP there is not evidence of a shared OTP */
+const NO_OTP = /\b(?:without (?:any |an |the )?otp|(?:no|not any) otp|(?:did not|didn'?t|never) (?:get|receive|got|share|give|tell) (?:any |an |the |my )?otp|otp (?:nahi|nahin) (?:aaya|aya|mila|diya|bataya)|otp (?:raledu|baralilla|varala|vannilla))\b/giu;
+
 export function classify(text: string): Classification {
-  const safe = maskSensitive(text).text;
+  const safe = maskSensitive(text).text.replace(NO_OTP, ' ');
   const hits = bm25().search(safe).filter((h) => h.score >= MIN_SCORE);
   const picked: Playbook[] = [];
   const covered = new Set<string>();
@@ -84,14 +98,23 @@ export function classify(text: string): Classification {
     // a second problem needs its own evidence: a matching phrase the first one doesn't explain,
     // or a rare word ("anydesk", "instagram")
     const named = new Set(tokenize(p.title[0]));
-    const distinctive = adds.some((t) => bm25().docFreq(t) <= 1 || (named.has(t) && bm25().docFreq(t) <= 6));
+    const distinctive = adds.some((t) => !GENERIC.has(t) && (bm25().docFreq(t) <= 1 || (named.has(t) && bm25().docFreq(t) <= 6)));
     if (h.score < top * (distinctive ? 0.25 : 0.45)) continue;
-    // generic words ("cannot", "login", "account") never prove a second problem on their own
+    // generic words ("cannot", "login", "account") never prove a second problem on their own,
+    // and one rare word ("bus" in "phone stolen in the bus") needs a strong hit
     const phraseAdds = h.phrases.some((ph) => ph.split(' ').some((w) => !covered.has(w)));
-    if (!phraseAdds && !distinctive) continue;
+    if (!phraseAdds && !(distinctive && h.score >= STRONG)) continue;
     if (adds.length === 0) continue;
     picked.push(p);
     own.forEach((t) => covered.add(t));
+  }
+  // "they asked for my OTP ... and 10,000 went": not the "nothing shared, all safe" playbook
+  const safeIdx = picked.findIndex((p) => p.id === 'pin_asked_safe');
+  if (safeIdx >= 0 && MONEY_GONE.test(safe)) {
+    picked.splice(safeIdx, 1);
+    const otp = PLAYBOOK_BY_ID.get('otp_shared')!;
+    if (hits.some((h) => h.id === 'otp_shared') && !picked.includes(otp)) picked.unshift(otp);
+    else if (!picked.length) picked.push(PLAYBOOK_BY_ID.get('upi_fraud')!);
   }
   // "I don't know what happened" never sits next to a real match
   const real = picked.filter((p) => p.id !== 'general_unknown');
@@ -158,6 +181,78 @@ function channelsFor(pbs: Playbook[], danger: boolean, lang: Lang): string {
   return fill(tx('channels', lang), { c: ids.slice(0, 4).map((c) => channelLabel(c, lang)).join(', ') });
 }
 
+const firstUnasked = (ids: QuestionId[], asked: Set<QuestionId>, d: Details): QuestionId | undefined =>
+  ids.find((q) => !asked.has(q) && !questionSkipIf(q).some((k) => has(d, k)));
+
+/** Rotate an opener in front, then "going over it again", until the text is new. */
+function unique(state: AssistState, lines: string[], build: (lines: string[]) => string, lang: Lang, openLine?: string): { text: string; intro: string[] } {
+  let intro = lines;
+  let text = build(intro);
+  for (let i = 1; state.sent.includes(text) && i <= OPENERS.length + 1; i++) {
+    const o = opener((state.turn + i) % OPENERS.length, lang);
+    intro = i > OPENERS.length ? [tx('again', lang), ...lines] : openLine ? lines.map((l) => (l === openLine ? o : l)) : [o, ...lines];
+    text = build(intro);
+  }
+  return { text, intro };
+}
+
+/**
+ * A purely conversational turn (greeting, thanks, frustration, a common question, or a bare
+ * "yes" with nothing in play): a short, direct answer and at most one question, no step list.
+ */
+function chat(state: AssistState, safe: string, lang: Lang, talk: Talk, d: Details): AssistState {
+  const asked = new Set(state.asked);
+  const active = state.active.map((id) => PLAYBOOK_BY_ID.get(id)).filter((p): p is Playbook => Boolean(p) && p!.id !== 'general_unknown');
+  const financial = state.financial || talk.faq.includes('refund');
+  const lines: string[] = [];
+  let question: QuestionId | undefined;
+  if (talk.faq.length) {
+    lines.push(...talk.faq.map((f) => talkText(f, lang)));
+    question = active.length
+      ? nextQuestion(active, asked, d)
+      : firstUnasked(talk.faq.some((f) => f === 'refund' || f === 'call1930') ? ['when', 'whatHappened'] : ['whatHappened', 'moneyLost'], asked, d);
+  } else if (talk.abuse) {
+    lines.push(talkText('abuse', lang));
+    question = active.length ? nextQuestion(active, asked, d) : firstUnasked(['whatHappened', 'moneyLost'], asked, d);
+  } else if (talk.thanks) {
+    lines.push(talkText(financial ? 'thanksMoney' : 'thanks', lang));
+  } else {
+    lines.push(talkText('greet', lang));
+    question = firstUnasked(['whatHappened', 'moneyLost', 'whoClaimed'], asked, d);
+  }
+  const qText = question && questionText(question, lang);
+  const channels = channelsFor(active, false, lang);
+  const offerComplaint = financial && !state.offered;
+  const outro = offerComplaint ? [tx('offer', lang)] : [];
+  const note = tx('verify', lang);
+  const { text, intro } = unique(state, lines, (ls) => [...ls, qText, ...outro, channels, note].filter(Boolean).join('\n'), lang);
+  const reply: AssistReply = {
+    text,
+    intro,
+    steps: [],
+    question: qText,
+    channels,
+    note,
+    offerComplaint,
+    playbooks: active.map((p) => p.id),
+    danger: false,
+    lang,
+    source: 'offline',
+  };
+  const id = (state.messages.at(-1)?.id ?? 0) + 1;
+  return {
+    ...state,
+    messages: [...state.messages, { id, role: 'user', text: safe }, { id: id + 1, role: 'assistant', text, reply }],
+    asked: question ? [...state.asked, question] : state.asked,
+    details: d,
+    sent: [...state.sent, text],
+    turn: state.turn + 1,
+    offered: state.offered || offerComplaint,
+    financial,
+    lastQ: question,
+  };
+}
+
 /**
  * One assistant turn. Pure: returns the new state; the reply is the last message.
  * `uiLang` is used unless the person writes in another Indian script.
@@ -167,30 +262,67 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
   const lang = scriptLang(safe, uiLang) ?? uiLang;
   const turnDetails = readDetails(userText, now);
   const details = mergeDetails(state.details, turnDetails);
-  const cls = classify(safe);
+  const talk = readTalk(safe);
+  const chips = detailChips({ ...turnDetails, masked: 0 }, lang);
+  const masked = maskedNow > 0 || turnDetails.masked > 0;
+  // nothing but small talk / a question: no new facts, no hidden numbers
+  const pure = talk.pure && chips.length === 0 && !masked;
+  // a question ("what is UTR?") is answered; only what is left of the message is a story
+  const full = classify(talk.faq.length ? talk.rest : safe);
+  const danger = full.danger || DANGER.test(safe);
+  const selfHarm = full.selfHarm || SELF_HARM.test(safe);
+
+  const conversational = talk.greet ? !state.active.length : talk.thanks || talk.abuse || talk.faq.length > 0 || ((talk.yes || talk.no || talk.ok) && !state.active.length && !state.lastQ);
+  if (pure && conversational && !danger && !selfHarm) return chat(state, safe, lang, talk, details);
+
+  // answering our own question ("yes, google pay was on it", "SBI"): only strong evidence starts a new problem
+  // (and what is left around a question, "1930 kaise call karu", is not a new problem either)
+  const answering = (Boolean(state.lastQ) && (talk.yes || talk.no || tokenize(safe).length <= 3)) || talk.faq.length > 0;
+  const found = pure
+    ? []
+    : full.playbooks.filter(
+        (p) =>
+          !answering ||
+          state.active.includes(p.id) ||
+          full.hits.some((h) => h.id === p.id && (h.score >= (talk.faq.length ? STRONG * 1.5 : STRONG) || h.phrases.length > 0)),
+      );
+  // a question with a few leftover words ("kya aap complaint file kar doge?"): just answer it
+  if (talk.faq.length && !found.length && !chips.length && !masked && !danger && !selfHarm) return chat(state, safe, lang, talk, details);
+  const cls = { ...full, playbooks: found, danger, selfHarm };
+  const ack = talk.noMoney ? ackFor('moneyLost', false, lang) : state.lastQ && (talk.yes || talk.no) ? ackFor(state.lastQ, talk.yes, lang) : undefined;
+  // "no" to "are you safe?" only means danger when that is all they said (not "no, I didn't pay")
+  const unsafeNow = state.lastQ === 'safeNow' && talk.no && !talk.noMoney && (pure || /safe|surakshit|सुरक्षित|danger|khatra|खतरा/iu.test(safe));
   const given = new Set(state.given);
   const asked = new Set(state.asked);
+  // "no money was taken" answers "has any money left your account?" even when we asked something else
+  if (talk.noMoney) asked.add('moneyLost');
 
   const intro: string[] = [];
-  const openLine = opener((state.turn + (state.sent.length % 2)) % OPENERS.length, lang);
+  const scared = SCARED.test(safe);
+  const openLine = opener(scared ? OPENERS.length - 1 : (state.turn + (state.sent.length % 2)) % OPENERS.length, lang);
   if (cls.selfHarm) intro.push(tx('selfHarm', lang));
-  else if (cls.danger) intro.push(tx('danger', lang));
-  intro.push(openLine, fill(tx('youSaid', lang), { q: quote(safe) }));
-  const chips = detailChips({ ...turnDetails, masked: 0 }, lang);
+  else if (cls.danger || unsafeNow) intro.push(tx('danger', lang));
+  intro.push(openLine);
+  // quoting a bare "yes" back is noise; an answer to our question gets a real acknowledgement
+  if (!pure) intro.push(fill(tx('youSaid', lang), { q: quote(safe) }));
+  if (ack && !unsafeNow) intro.push(ack);
+  intro.push(...talk.faq.map((f) => talkText(f, lang)));
   if (chips.length) intro.push(fill(tx('noted', lang), { d: chips.join(', ') }));
-  if (maskedNow > 0 || turnDetails.masked > 0) intro.push(tx('masked', lang));
+  if (masked) intro.push(tx('masked', lang));
 
   let current: Playbook[];
   let active = state.active;
   let steps: StepId[] = [];
   let question: QuestionId | undefined;
   let triage = state.triage;
-  const force: StepId[] = cls.danger || cls.selfHarm ? ['call112'] : [];
+  const force: StepId[] = cls.danger || cls.selfHarm || unsafeNow ? ['call112'] : [];
   if (cls.selfHarm) force.push('teleManas');
+  // "not sure what happened" is not a problem to carry on with: keep asking what happened
+  const carry = state.active.filter((id) => id !== 'general_unknown');
 
   if (cls.playbooks.length) {
     // in a follow-up, the problem we were working on stays first; a new one joins it
-    const keep = state.active.length && !cls.playbooks.some((p) => p.id === state.active[0]) ? [PLAYBOOK_BY_ID.get(state.active[0])!] : [];
+    const keep = carry.length && !cls.playbooks.some((p) => p.id === carry[0]) ? [PLAYBOOK_BY_ID.get(carry[0])!] : [];
     current = [...keep, ...cls.playbooks].slice(0, 3);
     const fresh = current.filter((p) => !state.active.includes(p.id));
     active = [...current.map((p) => p.id), ...state.active.filter((id) => !current.some((p) => p.id === id))];
@@ -204,42 +336,42 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
     );
     steps = nextSteps(current, given, multi ? 5 : 4, force);
     question = nextQuestion(current, asked, details);
-  } else if (state.active.length) {
+  } else if (carry.length) {
     // an answer to our question, or a follow-up: carry on with what we were working on
-    current = state.active.slice(0, 2).map((id) => PLAYBOOK_BY_ID.get(id)!);
+    current = carry.slice(0, 2).map((id) => PLAYBOOK_BY_ID.get(id)!);
     steps = nextSteps(current, given, 3, force);
     question = nextQuestion(current, asked, details);
     intro.push(steps.length ? fill(tx('next', lang), { t: title(current[0], lang) }) : fill(tx('allGiven', lang), { t: title(current[0], lang) }));
   } else {
     // nothing matched and nothing in play: reflect, ask targeted questions, give safe steps
     current = [];
-    const round = state.triage % TRIAGE_Q.length;
-    triage = state.triage + 1;
+    // skip rounds whose steps and questions were all used already (e.g. after a greeting)
+    for (let i = 0; i < TRIAGE_Q.length; i++) {
+      const round = triage % TRIAGE_Q.length;
+      triage += 1;
+      steps = [...force, ...TRIAGE_STEPS[round].filter((s) => !given.has(s))].slice(0, 4);
+      question = firstUnasked(TRIAGE_Q[round], asked, details);
+      if (question || steps.length > force.length) break;
+    }
     intro.push(tx('triage', lang));
-    steps = [...force, ...TRIAGE_STEPS[round].filter((s) => !given.has(s))].slice(0, 4);
     if (steps.length) intro.push(tx('triageSafe', lang));
-    question = TRIAGE_Q[round].find((q) => !asked.has(q) && !questionSkipIf(q).some((k) => has(details, k)));
   }
 
   const extraQ =
     current.length === 0 ? TRIAGE_Q[(triage - 1) % TRIAGE_Q.length]?.find((q) => q !== question && !asked.has(q) && !questionSkipIf(q).some((k) => has(details, k))) : undefined;
-  const financial = state.financial || current.some((p) => p.financial) || Boolean(details.fields.amount);
+  const moneyGone = talk.yes && (state.lastQ === 'moneyLost' || state.lastQ === 'investedTotal');
+  const financial = state.financial || moneyGone || talk.faq.includes('refund') || current.some((p) => p.financial) || Boolean(details.fields.amount);
   const offerComplaint = financial && !state.offered;
 
   const stepLines = steps.map((s) => stepText(s, lang));
   const qText = [question && questionText(question, lang), extraQ && `${tx('alsoAsk', lang)} ${questionText(extraQ, lang)}`].filter(Boolean).join(' ') || undefined;
-  const channels = channelsFor(current, cls.danger || cls.selfHarm, lang);
+  const channels = channelsFor(current, cls.danger || cls.selfHarm || unsafeNow, lang);
   const note = tx('verify', lang);
   const outro = offerComplaint ? [tx('offer', lang)] : [];
 
   const build = (lines: string[]): string => [...lines, ...stepLines.map((s, i) => `${i + 1}. ${s}`), qText, ...outro, channels, note].filter(Boolean).join('\n');
-  let introLines = intro;
-  let text = build(introLines);
   // never the same reply twice: rotate the opener, then say we're going over it again
-  for (let i = 1; state.sent.includes(text) && i <= OPENERS.length + 1; i++) {
-    introLines = i <= OPENERS.length ? intro.map((l) => (l === openLine ? opener((state.turn + i) % OPENERS.length, lang) : l)) : [tx('again', lang), ...intro];
-    text = build(introLines);
-  }
+  const { text, intro: introLines } = unique(state, intro, build, lang, openLine);
 
   const reply: AssistReply = {
     text,
@@ -250,7 +382,7 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
     note,
     offerComplaint,
     playbooks: current.map((p) => p.id),
-    danger: cls.danger || cls.selfHarm,
+    danger: cls.danger || cls.selfHarm || unsafeNow,
     lang,
     source: 'offline',
   };
@@ -259,13 +391,14 @@ export function respond(state: AssistState, userText: string, uiLang: Lang, now:
     messages: [...state.messages, { id, role: 'user', text: safe }, { id: id + 1, role: 'assistant', text, reply }],
     active,
     given: [...state.given, ...steps],
-    asked: [...state.asked, ...([question, extraQ].filter(Boolean) as QuestionId[])],
+    asked: [...state.asked, ...([talk.noMoney && !state.asked.includes('moneyLost') && 'moneyLost', question, extraQ].filter(Boolean) as QuestionId[])],
     details,
     sent: [...state.sent, text],
     turn: state.turn + 1,
     triage,
     offered: state.offered || offerComplaint,
     financial,
+    lastQ: question,
   };
 }
 
@@ -300,5 +433,6 @@ export function recordAiTurn(state: AssistState, userText: string, aiText: strin
     turn: state.turn + 1,
     offered: state.offered || offerComplaint,
     financial,
+    lastQ: undefined,
   };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../lib/i18n';
 import { link, PAGES, type Route } from '../../lib/route';
 import type { Lang } from '../../lib/types';
@@ -46,13 +46,41 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
     setOpen(false);
   }, [route]);
 
+  // Desktop links that don't fit next to the controls (long labels in some languages) move into the
+  // menu, instead of squeezing the text-size button and pushing "Call 1930" off the screen.
+  const barRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLAnchorElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
+  const [crowded, setCrowded] = useState(false);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!nav || !bar || typeof ResizeObserver === 'undefined') return;
+    const check = () => {
+      const links = navRef.current;
+      const tools = toolsRef.current;
+      if (!links || !tools || getComputedStyle(links).display === 'none') return setCrowded(false);
+      const cs = getComputedStyle(bar);
+      const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      // the tools' own width, without the menu button (it only shows when crowded)
+      const toolsW = [...tools.children].reduce((w, el) => (el.getAttribute('data-testid') === 'menu-toggle' ? w : w + (el as HTMLElement).offsetWidth + 6), 0);
+      const need = (brandRef.current?.offsetWidth ?? 0) + 16 + links.scrollWidth + toolsW + 16;
+      setCrowded(need > room);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(bar);
+    if (navRef.current) ro.observe(navRef.current);
+    return () => ro.disconnect();
+  }, [nav, lang, scale]);
+
   const iconBtn =
     'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900 text-white" data-testid="site-header">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
-        <a {...link('/')} className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Saathi">
+      <div ref={barRef} className="mx-auto flex h-16 w-full max-w-6xl items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
+        <a ref={brandRef} {...link('/')} className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Saathi">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={22} />
           </span>
@@ -63,7 +91,12 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
         </a>
 
         {nav && (
-          <nav aria-label={t(lang, 'nav.menu')} className="ml-4 hidden items-center xl:flex">
+          <nav
+            ref={navRef}
+            aria-label={t(lang, 'nav.menu')}
+            aria-hidden={crowded || undefined}
+            className={`ml-4 hidden items-center xl:flex ${crowded ? 'pointer-events-none invisible absolute' : ''}`}
+          >
             {PAGES.map(([id, key]) => (
               <a
                 key={id}
@@ -77,7 +110,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
           </nav>
         )}
 
-        <div className="ml-auto flex items-center gap-0.5 min-[360px]:gap-1 lg:gap-1.5">
+        <div ref={toolsRef} className="ml-auto flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 lg:gap-1.5">
           <button
             type="button"
             onClick={onSound}
@@ -94,7 +127,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
           <a
             href="tel:1930"
             data-testid="header-call-1930"
-            className="ml-1 hidden min-h-[44px] items-center gap-2 rounded-xl bg-danger-600 px-4 text-[15px] font-bold text-white transition hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40 lg:inline-flex"
+            className="ml-1 hidden min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-danger-600 px-4 text-[15px] font-bold text-white transition hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40 lg:inline-flex"
           >
             <PhoneIcon size={18} /> {t(lang, 'btn.call1930')}
           </a>
@@ -105,7 +138,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? t(lang, 'nav.close') : t(lang, 'nav.menu')}
-              className={`${iconBtn} xl:hidden`}
+              className={`${iconBtn} ${crowded ? '' : 'xl:hidden'}`}
               data-testid="menu-toggle"
             >
               {open ? <CloseIcon size={22} /> : <MenuIcon />}
@@ -115,7 +148,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
       </div>
 
       {nav && open && (
-        <nav id="site-menu" aria-label={t(lang, 'nav.menu')} className="border-t border-white/10 bg-ink-900 xl:hidden" data-testid="site-menu">
+        <nav id="site-menu" aria-label={t(lang, 'nav.menu')} className={`border-t border-white/10 bg-ink-900 ${crowded ? '' : 'xl:hidden'}`} data-testid="site-menu">
           <ul className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
             {([['/', 'page.home'], ...PAGES] as const).map(([id, key]) => (
               <li key={id}>

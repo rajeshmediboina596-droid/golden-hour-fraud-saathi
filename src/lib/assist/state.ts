@@ -45,6 +45,8 @@ export interface AssistState {
   offered: boolean;
   /** any money-related problem seen in this conversation */
   financial: boolean;
+  /** the question our last reply asked, so a "yes" / "no" / "haan" can be read as its answer */
+  lastQ?: QuestionId;
 }
 
 export const initialAssist = (): AssistState => ({

@@ -8,6 +8,7 @@
  */
 import type { QuestionId } from './questions';
 import type { StepId } from './steps';
+import { EXTRA_KW } from './kwExtra';
 
 export type ChannelId = '1930' | 'portal' | '112' | 'sancharsaathi' | 'rbi' | '1098' | '181' | '14416' | '1915' | 'stopncii' | 'police';
 
@@ -28,7 +29,7 @@ export interface Playbook {
 }
 
 // shared keyword groups
-const MONEY = ['money gone', 'debited', 'deducted', 'paise kat gaye', 'paisa kat gaya', 'kat gaye', 'paise gaye', 'पैसे कट गए', 'पैसे कटे', 'కట్ అయ్యాయి', 'డబ్బులు పోయాయి', 'dabbulu poyayi', 'ಹಣ ಹೋಯಿತು', 'hana hoytu', 'duddu hoytu'];
+const MONEY = ['money gone', 'money taken', 'took my money', 'took money', 'lost money', 'savings', 'my savings', 'stole my money', 'debited', 'deducted', 'paise kat gaye', 'paisa kat gaya', 'kat gaye', 'paise gaye', 'पैसे कट गए', 'पैसे कटे', 'కట్ అయ్యాయి', 'డబ్బులు పోయాయి', 'dabbulu poyayi', 'ಹಣ ಹೋಯಿತು', 'hana hoytu', 'duddu hoytu'];
 
 export const PLAYBOOKS: Playbook[] = [
   // ---------------- money / UPI ----------------
@@ -45,7 +46,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'otp_shared',
     title: ['OTP or PIN shared with a stranger', 'अजनबी को OTP या PIN बता दिया', 'అపరిచితుడికి OTP లేదా PIN చెప్పేశారు', 'ಅಪರಿಚಿತರಿಗೆ OTP ಅಥವಾ PIN ಹೇಳಿದಿರಿ'],
-    kw: ['otp', 'otp shared', 'shared otp', 'told otp', 'gave otp', 'otp bataya', 'otp bata diya', 'otp de diya', 'ओटीपी', 'ओटीपी बताया', 'otp cheppanu', 'otp chepparu', 'ఓటీపీ', 'ఓటిపి', 'otp helide', 'otp kottu', 'ಒಟಿಪಿ', 'ಓಟಿಪಿ', 'pin shared', 'pin bataya', 'पिन बताया', 'cvv', 'code shared', 'verification code'],
+    kw: ['otp', 'otp shared', 'shared otp', 'otp share', 'otp share kiya', 'otp share kar diya', 'told otp', 'gave otp', 'otp bataya', 'otp bata diya', 'otp de diya', 'ओटीपी', 'ओटीपी बताया', 'otp cheppanu', 'otp chepparu', 'otp cheppesanu', 'otp ಹೇಳಿದೆ', 'otp చెప్పాను', 'ఓటీపీ', 'ఓటిపి', 'otp helide', 'otp kottu', 'ಒಟಿಪಿ', 'ಓಟಿಪಿ', 'pin shared', 'pin bataya', 'पिन बताया', 'cvv', 'code shared', 'verification code'],
     steps: ['blockBank', 'call1930', 'changeUpiPin', 'changePasswords', 'keepEvidence', 'portal', 'noOtp'],
     questions: ['moneyLost', 'when', 'whichBank', 'utr'],
     channels: ['1930', 'portal'],
@@ -55,7 +56,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'fake_kyc_call',
     title: ['Fake bank / KYC call', 'बैंक या KYC के नाम पर नकली कॉल', 'బ్యాంక్ / KYC పేరుతో నకిలీ కాల్', 'ಬ್ಯಾಂಕ್ / KYC ಹೆಸರಿನಲ್ಲಿ ನಕಲಿ ಕರೆ'],
-    kw: ['kyc', 'kyc update', 'kyc expired', 'account blocked', 'account will be blocked', 'bank call', 'call from bank', 'bank ke naam se', 'bank se call', 'बैंक से कॉल', 'बैंक के नाम से', 'केवाईसी', 'खाता बंद', 'khata band', 'pan update', 'aadhaar update', 'బ్యాంక్ నుంచి కాల్', 'bank nunchi call', 'ఖాతా బ్లాక్', 'కేవైసీ', 'ಬ್ಯಾಂಕ್‌ನಿಂದ ಕರೆ', 'bank inda call', 'ಕೆವೈಸಿ', 'ಖಾತೆ ಬ್ಲಾಕ್', 'sbi call', 'manager call', 'debit card band', 'card block hoga', 'yono', 'yono blocked'],
+    kw: ['kyc', 'kyc update', 'kyc expired', 'account blocked', 'account will be blocked', 'bank call', 'call from bank', 'bank ke naam se', 'bank se call', 'बैंक से कॉल', 'बैंक के नाम से', 'केवाईसी', 'खाता बंद', 'khata band', 'pan update', 'aadhaar update', 'బ్యాంక్ నుంచి కాల్', 'bank nunchi call', 'ఖాతా బ్లాక్', 'కేవైసీ', 'ಬ್ಯಾಂಕ್‌ನಿಂದ ಕರೆ', 'bank inda call', 'ಕೆವೈಸಿ', 'ಖಾತೆ ಬ್ಲಾಕ್', 'naam se call', 'manager call', 'debit card band', 'card block hoga', 'yono', 'yono blocked'],
     steps: ['endCall', 'blockBank', 'call1930', 'changeUpiPin', 'chakshu', 'keepEvidence', 'verifyOfficial'],
     questions: ['sharedCode', 'moneyLost', 'whichBank', 'when'],
     channels: ['1930', 'portal', 'sancharsaathi'],
@@ -85,7 +86,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'remote_access',
     title: ['Screen-sharing / remote-access app installed', 'स्क्रीन-शेयर / रिमोट ऐप इंस्टॉल करवाया', 'స్క్రీన్-షేర్ / రిమోట్ యాప్ ఇన్‌స్టాల్ చేయించారు', 'ಸ್ಕ್ರೀನ್-ಶೇರ್ / ರಿಮೋಟ್ ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿಸಿದರು'],
-    kw: ['anydesk', 'any desk', 'teamviewer', 'team viewer', 'quicksupport', 'quick support', 'rustdesk', 'airdroid', 'screen share', 'screen sharing', 'remote access', 'remote app', 'app install karwaya', 'ऐप डाउनलोड करवाया', 'एनीडेस्क', 'స్క్రీన్ షేర్', 'app install cheyamannaru', 'ಸ್ಕ್ರೀನ್ ಶೇರ್', 'app haakisidru', 'phone control', 'controlling my phone'],
+    kw: ['anydesk', 'any desk', 'through anydesk', 'via anydesk', 'using anydesk', 'anydesk se', 'anydesk install', 'teamviewer se', 'teamviewer', 'team viewer', 'quicksupport', 'quick support', 'rustdesk', 'airdroid', 'screen share', 'screen sharing', 'remote access', 'remote app', 'app install karwaya', 'ऐप डाउनलोड करवाया', 'एनीडेस्क', 'స్క్రీన్ షేర్', 'app install cheyamannaru', 'ಸ್ಕ್ರೀನ್ ಶೇರ್', 'app haakisidru', 'phone control', 'controlling my phone'],
     steps: ['uninstallRemote', 'blockBank', 'call1930', 'changePasswords', 'keepEvidence', 'portal', 'scanPhone'],
     questions: ['moneyLost', 'when', 'whichBank'],
     channels: ['1930', 'portal'],
@@ -185,7 +186,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'sim_swap',
     title: ['SIM swap / SIM suddenly stopped working', 'SIM स्वैप / SIM अचानक बंद', 'SIM స్వాప్ / SIM అకస్మాత్తుగా పనిచేయడం లేదు', 'SIM ಸ್ವ್ಯಾಪ್ / SIM ಇದ್ದಕ್ಕಿದ್ದಂತೆ ನಿಂತಿತು'],
-    kw: ['sim swap', 'sim', 'sim not working', 'no service', 'no network', 'sim blocked', 'esim', 'e-sim', 'duplicate sim', 'sim band', 'सिम', 'सिम बंद', 'नेटवर्क नहीं', 'సిమ్', 'sim pani cheyatledu', 'ಸಿಮ್', 'sim kelsa maadtilla', 'sim not registered', 'network gone'],
+    kw: ['sim swap', 'sim', 'sim not working', 'no service', 'no network', 'sim blocked', 'esim', 'e-sim', 'duplicate sim', 'sim band', 'सिम', 'सिम बंद', 'नेटवर्क नहीं', 'సిమ్', 'sim pani cheyatledu', 'ಸಿಮ್', 'sim kelsa maadtilla', 'sim card work aagtilla', 'sim work aagtilla', 'sim card not working', 'sim work nahi kar raha', 'sim pani cheyyatledu', 'sim not registered', 'network gone'],
     steps: ['blockSim', 'blockBank', 'call1930', 'changePasswords', 'portal', 'tafcop'],
     questions: ['simDead', 'moneyLost', 'whichBank'],
     channels: ['1930', 'portal', 'sancharsaathi'],
@@ -262,7 +263,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'voice_clone_relative',
     title: ['"Relative in trouble" call or voice clone', '"रिश्तेदार मुसीबत में" कॉल या नकली आवाज़', '"బంధువు ఇబ్బందిలో ఉన్నారు" కాల్ లేదా నకిలీ గొంతు', '"ಸಂಬಂಧಿ ತೊಂದರೆಯಲ್ಲಿ" ಕರೆ ಅಥವಾ ನಕಲಿ ಧ್ವನಿ'],
-    kw: ['son in trouble', 'daughter in trouble', 'son arrested', 'relative accident', 'voice clone', 'sounded like my son', 'nephew', 'friend needs money urgently', 'emergency money', 'beta pakda gaya', 'बेटा', 'बेटे की आवाज़', 'रिश्तेदार', 'కొడుకు', 'koduku', 'బంధువు', 'ಮಗ', 'maga', 'ಸಂಬಂಧಿ', 'uncle in hospital', 'hospital money'],
+    kw: ['son in trouble', 'daughter in trouble', 'son arrested', 'relative accident', 'voice clone', 'sounded like my son', 'nephew', 'friend needs money urgently', 'emergency money', 'beta pakda gaya', 'बेटा', 'बेटे की आवाज़', 'रिश्तेदार', 'కొడుకు', 'koduku', 'బంధువు', 'ಮಗ', 'maga', 'ಸಂಬಂಧಿ', 'uncle in hospital', 'hospital money', 'police custody', 'son in custody', 'son caught', 'grandson', 'relative arrested', 'accident money', 'बेटा पुलिस', 'बेटा पकड़ा गया'],
     steps: ['callRelativeDirect', 'stopPaying', 'call1930', 'keepEvidence', 'familyCodeWord', 'chakshu'],
     questions: ['relativeReached', 'moneyLost'],
     channels: ['1930', 'portal', 'sancharsaathi'],
@@ -322,7 +323,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'wrong_transfer',
     title: ['"Sent you money by mistake, return it" scam', '"गलती से पैसे भेज दिए, लौटा दो" धोखा', '"పొరపాటున డబ్బు పంపాను, తిరిగి ఇవ్వండి" మోసం', '"ತಪ್ಪಿ ಹಣ ಕಳುಹಿಸಿದೆ, ಹಿಂದಿರುಗಿಸಿ" ವಂಚನೆ'],
-    kw: ['sent by mistake', 'wrong transfer', 'by mistake', 'return money', 'send back', 'galti se', 'galti se bhej diya', 'गलती से', 'पैसे वापस', 'పొరపాటున', 'porapatuna', 'తిరిగి పంపండి', 'ತಪ್ಪಿ', 'tappi kalisidini', 'ಹಿಂದಿರುಗಿಸಿ', 'fake credit sms', 'credited message fake'],
+    kw: ['sent by mistake', 'wrong transfer', 'sent you by mistake', 'return money', 'send back', 'galti se bheje', 'galti se bhej diya', 'गलती से भेजे', 'गलती से भेज दिए', 'पैसे वापस करो', 'పొరపాటున పంపాను', 'porapatuna pampanu', 'తిరిగి పంపండి', 'ತಪ್ಪಿ ಕಳುಹಿಸಿದೆ', 'tappi kalisidini', 'ಹಿಂದಿರುಗಿಸಿ', 'fake credit sms', 'credited message fake'],
     steps: ['wrongTransferCheck', 'stopPaying', 'declineCollect', 'verifyOfficial', 'chakshu'],
     questions: ['moneyLost', 'pasteMessage'],
     channels: ['1930', 'sancharsaathi'],
@@ -332,7 +333,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'aeps_fraud',
     title: ['Aadhaar (AePS) withdrawal I did not do', 'आधार (AePS) से निकासी जो मैंने नहीं की', 'నేను చేయని ఆధార్ (AePS) విత్‌డ్రా', 'ನಾನು ಮಾಡದ ಆಧಾರ್ (AePS) ಹಣ ತೆಗೆಯುವಿಕೆ'],
-    kw: ['aeps', 'aadhaar', 'aadhar', 'aadhaar enabled', 'fingerprint', 'biometric', 'thumb', 'micro atm', 'csp', 'आधार', 'अंगूठा', 'फ़िंगरप्रिंट', 'ఆధార్', 'వేలిముద్ర', 'ಆಧಾರ್', 'ಬೆರಳಚ್ಚು', 'aadhaar se paise', 'without otp withdrawal'],
+    kw: ['aeps', 'aadhaar', 'aadhar', 'aadhaar enabled', 'fingerprint', 'biometric', 'thumb', 'micro atm', 'csp', 'आधार', 'अंगूठा', 'फ़िंगरप्रिंट', 'ఆధార్', 'వేలిముద్ర', 'ಆಧಾರ್', 'ಬೆರಳಚ್ಚು', 'aadhaar se paise', 'without otp withdrawal', 'aadhaar was used to withdraw', 'aadhaar used to withdraw', 'withdrawn using aadhaar', 'aadhaar withdrawal', 'aeps withdrawal', 'aadhaar se nikale'],
     steps: ['aadhaarLock', 'call1930', 'bankComplaintAeps', 'keepEvidence', 'portal', 'rbiOmbudsman'],
     questions: ['moneyLost', 'whichBank', 'when'],
     channels: ['1930', 'portal', 'rbi'],
@@ -362,7 +363,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'booking_scam',
     title: ['Fake hotel / travel / temple booking', 'नकली होटल / यात्रा / मंदिर बुकिंग', 'నకిలీ హోటల్ / ప్రయాణం / గుడి బుకింగ్', 'ನಕಲಿ ಹೋಟೆಲ್ / ಪ್ರಯಾಣ / ದೇವಸ್ಥಾನ ಬುಕಿಂಗ್'],
-    kw: ['booking', 'hotel booking', 'train ticket', 'flight ticket', 'irctc', 'tatkal', 'temple', 'darshan', 'kedarnath', 'helicopter booking', 'bus ticket', 'tour package', 'बुकिंग', 'टिकट', 'दर्शन', 'బుకింగ్', 'టికెట్', 'దర్శనం', 'ಬುಕಿಂಗ್', 'ಟಿಕೆಟ್', 'ದರ್ಶನ', 'tirumala', 'tirupati darshan'],
+    kw: ['booking', 'hotel booking', 'train ticket', 'flight ticket', 'irctc', 'tatkal', 'temple', 'darshan', 'kedarnath', 'helicopter booking', 'bus ticket booking', 'tour package', 'बुकिंग', 'टिकट', 'दर्शन', 'బుకింగ్', 'టికెట్', 'దర్శనం', 'ಬುಕಿಂಗ್', 'ಟಿಕೆಟ್', 'ದರ್ಶನ', 'tirumala', 'tirupati darshan'],
     steps: ['savePaymentProof', 'call1930', 'chargeback', 'portal', 'officialBooking'],
     questions: ['paidHow', 'whereSeen', 'moneyLost'],
     channels: ['1930', 'portal'],
@@ -512,7 +513,7 @@ export const PLAYBOOKS: Playbook[] = [
   {
     id: 'pin_asked_safe',
     title: ['Someone asked for my OTP / PIN (not shared)', 'किसी ने OTP / PIN माँगा (बताया नहीं)', 'ఎవరో OTP / PIN అడిగారు (చెప్పలేదు)', 'ಯಾರೋ OTP / PIN ಕೇಳಿದರು (ಹೇಳಲಿಲ್ಲ)'],
-    kw: ['asked for otp', 'asking otp', 'asked my pin', 'did not share', "didn't share", 'not shared', 'otp maang raha', 'otp maanga', 'नहीं बताया', 'ओटीपी माँगा', 'otp adigaru', 'cheppaledu', 'చెప్పలేదు', 'otp kelidru', 'helilla', 'ಹೇಳಲಿಲ್ಲ', 'is it fraud', 'is this a scam'],
+    kw: ['asked for otp', 'asking otp', 'asked my pin', "didn't share otp", 'never shared', 'otp maang raha', 'otp maanga', 'नहीं बताया', 'ओटीपी माँगा', 'otp adigaru', 'cheppaledu', 'చెప్పలేదు', 'otp kelidru', 'helilla', 'ಹೇಳಲಿಲ್ಲ', 'is it fraud', 'is this a scam'],
     steps: ['endCall', 'noOtp', 'chakshu', 'verifyOfficial'],
     questions: ['whoClaimed', 'moneyLost'],
     channels: ['sancharsaathi'],
@@ -567,5 +568,8 @@ export const PLAYBOOKS: Playbook[] = [
     urgency: 3,
   },
 ];
+
+// keywords in the seven extra languages (see kwExtra.ts)
+for (const p of PLAYBOOKS) p.kw.push(...(EXTRA_KW[p.id] ?? []));
 
 export const PLAYBOOK_BY_ID = new Map(PLAYBOOKS.map((p) => [p.id, p]));
