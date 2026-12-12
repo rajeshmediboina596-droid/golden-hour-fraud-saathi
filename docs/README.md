@@ -8,6 +8,8 @@
 | [`demo/demo-script.md`](demo/demo-script.md) | Timed script for the 3-minute demo video, with a backup plan. |
 | [`demo/demo-walkthrough.webm`](demo/demo-walkthrough.webm) | Silent recording of the sample flow (B-roll). |
 | [`video/`](video) | The narrated how-to video: captions, thumbnail, and how it is produced and uploaded ([`video/README.md`](video/README.md)). |
+| [`TECH_SUMMARY.md`](TECH_SUMMARY.md) | Plain-English technical summary: stack and versions, folder map, AI and voice providers, offline fallback, the 55 playbooks, languages (verified / beta), test counts, limits. |
+| [`EVAL_QA.md`](EVAL_QA.md) | Likely mentor and jury questions with answers limited to what is implemented. |
 | [`definition-of-done.md`](definition-of-done.md) | The hackathon checklist, item by item, with the evidence for each. |
 | [`screenshots/`](screenshots) | Images used by the README, the deck and the document. Regenerate with `npm run screenshots`. |
 

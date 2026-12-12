@@ -241,6 +241,7 @@ What the tests cover:
 | | |
 |---|---|
 | [`docs/pitch/pitch-deck.md`](docs/pitch/pitch-deck.md) · [PDF deck](docs/pitch/pitch-deck.pdf) · [project document](docs/pitch/project-document.pdf) | Problem, users, competition and moat, dependencies, launch plan, risks, impact |
+| [`docs/TECH_SUMMARY.md`](docs/TECH_SUMMARY.md) · [`docs/EVAL_QA.md`](docs/EVAL_QA.md) | Plain-English technical summary; likely jury questions with honest answers |
 | [`docs/demo/demo-script.md`](docs/demo/demo-script.md) | Timed 3-minute demo script |
 | [`docs/definition-of-done.md`](docs/definition-of-done.md) | Hackathon checklist with evidence |
 | [`docs/video/README.md`](docs/video/README.md) | How the narrated how-to video is made |
