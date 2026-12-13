@@ -7,21 +7,25 @@ Submissions open at 2:00 PM and close at 3:00 PM, through the Google Form shared
 | Field | Value |
 |---|---|
 | 1. GitHub link | https://github.com/rajeshmediboina596-droid/golden-hour-fraud-saathi |
-| 2. PowerPoint | [`docs/pitch/saathi-finale.pptx`](pitch/saathi-finale.pptx) (11 slides, speaker notes on every slide) |
+| 2. PowerPoint | [`docs/pitch/saathi-finale.pptx`](pitch/saathi-finale.pptx) (6 slides for the 3-minute slot, speaker notes on every slide) |
 | 3. Live app (optional) | https://golden-hour-fraud-saathi.vercel.app |
 
 ## How the deck maps to the four scored areas (25% each)
 
-| Area | Slides |
-|---|---|
-| Problem and market opportunity | 2 the user, 3 how often and the market size (with the honest note that there is no user study yet), 4 what Saathi does |
-| Competitive edge and adoption potential | 5 how victims cope today and the competitors, 6 why switch, why voice, why hard to copy, 7 realistic adoption and metrics |
-| Technical depth and relevance | 8 what we built on top of the APIs, with test counts, 9 the main task by voice end to end, in their language or Hinglish |
-| Risks and challenges | 10 each risk with its fallback, and what we don't know yet |
+| Slide | Title | Area |
+|---|---|---|
+| 1 | Saathi | Title, live and code links |
+| 2 | Minutes to report, and panic wipes the details | Problem and market: the user, the pain, the numbers, the honest note that there is no user study yet |
+| 3 | Speak once, by voice: the 1930 call is ready | Product and voice end to end, with the call companion |
+| 4 | Why victims would switch, and why it is hard to copy | Competitive edge and adoption: today's options and competitors, the moat, a realistic adoption estimate |
+| 5 | What we built ourselves, beyond the APIs | Technical depth, with test counts |
+| 6 | Risks, our fallbacks, and what we don't know | Risks and challenges; ends on the one-line message and hands over to the live demo |
 
-Slide 11 closes with the one-line message and hands over to the live demo.
+## The 3-minute slot
 
-## Round 1: 4 minutes with a mentor (2 to 3 minutes demo, then Q&A)
+About 1 minute of slides (roughly 10 seconds each; the speaker notes are two or three short sentences), then about 2 minutes of live demo: step 1 and step 2 below.
+
+## Live demo run sheet
 
 Open the live app on a phone in Chrome, microphone allowed, volume on, language set to हिन्दी.
 
@@ -40,10 +44,6 @@ The three questions the rules say mentors may ask, with short answers (more in [
 - **Which parts did you build yourselves?** The extraction engine (amount, UTR, UPI ID, phone, bank, time, fraud type, in 11 languages and romanised speech), the 55 offline safety playbooks, the one-question-at-a-time flow, the complaint, script and bank-letter generators, the call coach and companion, and OTP and card masking. The APIs only turn speech into text and back, plus optional Sarvam chat and translation.
 - **What happens if the voice or AI service fails?** The app needs no API key. With no Sarvam key or credits it uses browser speech and our offline engine; with no speech at all, typing does the whole flow, offline after the first visit.
 - **Who is your user?** A UPI user, often 50 or older, more at ease in their own language than English, minutes after losing money to a fake bank call; and the son or daughter helping them.
-
-## Round 2: 6 minutes on stage, including Q&A
-
-Present the PPT, then the live demo (a recorded video does not count). A workable split: slides 1 to 10 in about 2 minutes (the notes are one or two lines each), live demo in about 2 minutes (step 1 and 2 above), then questions.
 
 ## Checked on 13 Dec 2026
 
