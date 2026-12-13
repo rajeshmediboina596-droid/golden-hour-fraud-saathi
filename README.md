@@ -34,7 +34,7 @@ India's national cybercrime portal recorded about **24 lakh financial-fraud comp
 1. Open the **[live app](https://golden-hour-fraud-saathi.vercel.app)**. Pick a language (11 available).
 2. **Talk to the assistant.** Tap the mic (Chrome or Edge) or type: *"my phone was stolen and someone did UPI transactions"*, *"నా వాట్సాప్ హ్యాక్ అయింది"*, *"loan app wale gaali de rahe hain"*, *"hello"*, *"what is UTR?"*. Every problem gets its own answer, in your language, never the same reply twice.
 3. **Run the complaint flow.** Say *"Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye"*, or tap **Try a sample** (any language). Saathi asks only what is missing, one question at a time, reads the debit SMS you paste, and shows the result screen: complaint, 1930 script, bank letter, golden-hour timer, **Call 1930** button.
-4. On the result screen open **Call 1930 with Saathi listening** (the call companion) and the **send kit** further down.
+4. On the result screen open **Ask Saathi by voice** (ask "What is my UTR?" or "What should I do now?" and hear the answer) and the **send kit** further down.
 5. Type an OTP such as `OTP 482913`: it is masked immediately and never appears in any output.
 6. Turn on airplane mode after the first visit: typing, the assistant, the complaint, the script and the letter still work.
 

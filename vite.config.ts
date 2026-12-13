@@ -17,7 +17,8 @@ function inlineCss(): Plugin {
         const tag = new RegExp(`<link rel="stylesheet"[^>]*href="/${name.split('.').join('\\.')}"[^>]*>`);
         if (!tag.test(source)) continue;
         source = source.replace(tag, () => `<style>${String(chunk.source)}</style>`);
-        delete bundle[name];
+        // keep the file: a lazy chunk's dynamic import (the call screen loading the assistant) still lists it as a
+        // dependency to preload, and a missing file made that import fail. Same rules, so loading it changes nothing.
       }
       // preload the Latin fonts the first screen uses (Inter body, Plus Jakarta Sans 700 / 800 headings): they arrive
       // with the HTML instead of swapping in later and re-laying-out the page
@@ -84,6 +85,5 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    target: 'es2020',
-  },
+    target: 'es2020',  },
 });

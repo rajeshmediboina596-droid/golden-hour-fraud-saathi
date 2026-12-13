@@ -120,28 +120,50 @@ test('call guide opens from the home screen and from the chat, with details the 
   await expect(dialog.getByTestId('companion-value').first()).toHaveText('₹24,999', { timeout: 10_000 });
 });
 
-test('practice call: Saathi plays the officer, hears the answer, moves on, and ends on the OTP trap', async ({ page }) => {
-  await withOfficer(page, []);
-  await toResult(page);
-  await page.getByTestId('open-companion').click();
+/** a voice that "finishes" at once and records what Saathi said */
+async function withVoice(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices = () => [];
+      window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+        w.__said.push(u.text);
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 50);
+      };
+    }
+  });
+}
+const said = (page: Page) => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' | '));
+
+test('ask Saathi: no practice demo; a new detail is remembered, then a general question is answered aloud', async ({ page }) => {
+  await withOfficer(page, ['my bank is Canara Bank', 'which bank', 'what should I do now']);
+  await withVoice(page);
+  await page.goto('/?demo=1&mute=1');
+  await page.getByTestId('lang-select').selectOption('en');
+  await page.getByTestId('top-call-guide').click();
   const dialog = page.getByTestId('call-companion');
-  await dialog.getByTestId('companion-practice').click();
-  const box = dialog.getByTestId('companion-practice-box');
-  await expect(box.getByTestId('companion-officer-line')).toContainText('कितने पैसे कटे');
-  const answer = dialog.getByTestId('companion-answer').first();
-  await expect(answer).toHaveAttribute('data-topic', 'amount');
-  await expect(answer.getByTestId('companion-value')).toHaveText('₹24,999');
-  // the person answers aloud: the fake mic hears it, and the officer asks the next question
-  await page.evaluate(() => (window as unknown as { __officer: string[] }).__officer.push('chaubees hazaar nau sau ninyanve'));
-  await expect(dialog.getByTestId('companion-answer').first()).toHaveAttribute('data-topic', 'time', { timeout: 20_000 });
-  // "Next question" skips ahead: bank, UTR, fraudster, fraud type, then the OTP trap
-  for (let i = 0; i < 5; i++) await box.getByTestId('companion-next').click();
-  await expect(dialog.getByTestId('companion-warning')).toBeVisible();
-  await expect(dialog.getByTestId('companion-value')).toHaveCount(0);
-  await box.getByTestId('companion-next').click();
-  await expect(box.getByTestId('companion-officer-line')).toContainText('1930');
-  await box.getByTestId('companion-stop-practice').click();
-  await expect(dialog.getByTestId('companion-practice')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Ask Saathi' })).toBeVisible();
+  await expect(dialog.getByText(/practice/i)).toHaveCount(0);
+  // "my bank is Canara Bank": noted and confirmed aloud
+  await expect(dialog.getByTestId('companion-noted')).toBeVisible();
+  await expect(dialog.getByTestId('companion-value').first()).toContainText('Canara');
+  // "which bank": answered from what was just said
+  // "what should I do now": the offline assistant answers, on screen and aloud
+  await expect(dialog.getByTestId('companion-reply')).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => said(page)).toMatch(/Noted\. Bank: Canara/);
+  await expect.poll(() => said(page)).toMatch(/Bank: Canara[^|]*\|[^|]*Bank: Canara/);
+  await expect(page.getByTestId('companion-status')).toHaveAttribute('data-mic', 'on');
+});
+
+test('ask Saathi: a detail it does not have yet asks to be told, not to send an SMS', async ({ page }) => {
+  await withOfficer(page, ['UTR number kya hai']);
+  await withVoice(page);
+  await page.goto('/?demo=1&mute=1');
+  await page.getByTestId('lang-select').selectOption('en');
+  await page.getByTestId('top-call-guide').click();
+  await expect(page.getByTestId('companion-missing')).toContainText('Tell me');
+  await expect.poll(() => said(page)).toMatch(/I don't have this yet/);
 });
 
 test('call companion: answers the officer out loud, then listens again', async ({ page }) => {
