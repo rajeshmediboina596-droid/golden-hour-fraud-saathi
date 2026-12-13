@@ -199,35 +199,37 @@ Mask any 6-digit-OTP-like or 16-digit card-like numbers. Build a fixture file `t
 
 ## 8. UI / UX and design system (professional look is a requirement)
 
-Tone: **calm, trustworthy, official but warm**. Think a modern government-grade fintech app, not a hacker toy. Urgency is communicated through clear guidance, not alarm colours everywhere.
+Tone: **calm, minimal, trustworthy**: one clear action per screen. Think a modern government-grade fintech app, not a hacker toy. Urgency is communicated through clear guidance, not alarm colours everywhere. (13 Dec: rust/charcoal replaced by slate + one blue; see `docs/regression/report.md`.)
 
 ### Palette
 | Token | Hex | Use |
 |---|---|---|
-| `ink-900` | `#18191A` | charcoal: header, hero, headings; dark-theme page background |
-| `brand-600` | `#87482D` | rust: primary actions, mic button, links, focus (7:1 on white) |
-| `brand-50` | `#FBF3EE` | soft rust-tinted surfaces (trust banner, step badges) |
+| `ink-900` | `#0F172A` | slate 900: header, headings; dark-theme page background |
+| `brand-600` | `#1D4ED8` | the one brand blue: primary actions, mic button, links, focus (6.7:1 on white) |
+| `brand-50` | `#EFF6FF` | soft blue surfaces (selected chip, live transcript) |
 | `green-600` | `#16A34A` | success, "collected" ticks |
-| `amber-500` | `#F59E0B` | "needs attention", skipped fields |
-| `red-600` | `#DC2626` | only for "Call 1930" urgency and errors |
-| page | `#F3F2EF` | warm neutral app background (greys are Tailwind `stone`, mapped to `slate`) |
-| `slate-700` (stone) | `#44403C` | body text |
+| `amber-500` | `#F59E0B` | real warnings only (offline, mic error, skipped fields) |
+| `red-600` | `#DC2626` | only for "Call 1930" and errors |
+| page | `#F8FAFC` | slate 50 app background (greys are real Tailwind `slate`) |
+| `slate-700` | `#334155` | body text |
 | `white` | `#FFFFFF` | cards |
+
+No gradients, glow or decorative animation. The only motion is a gentle pulse on the mic while it listens (`motion-safe`), plus loading spinners and typing dots.
 
 ### Typography
 Manrope (headings, emphasis) + Inter (body) for Latin, self-hosted Latin-only static files.
 Indic glyphs fall through to Ek Type's Anek (body) and Baloo 2 / Tammudu 2 / Tamma 2 (headings), loaded per script.
-Works offline in Docker. Base size 18px, large line height. Headings semibold, balanced.
+Works offline in Docker. One type scale in px (`tailwind.config.js`): 14 (captions), 16, 18 (body), 20, 24, 28, 32, 40, 48; no arbitrary `text-[Npx]`. Root font 16px so rem spacing sits on a 4/8px grid. Headings semibold, balanced.
 
 ### Components and feel
-- **Mic button:** 120px circle, rust gradient (`brand-400` → `brand-600`), soft pulsing ring while listening, live waveform bars driven by `AudioContext` analyser or a CSS animation fallback. States: idle, listening, processing, error.
+- **Mic button:** 120px flat blue circle; while listening a stop icon and one gentle pulse ring (still blue, never red). States: idle, listening, processing, error.
 - **Chat-style assistant bubbles** (assistant left, user right), with a speaker icon to replay.
 - **Checklist card** with animated tick as each field is captured (green check, amber dash for skipped).
-- **Result screen:** card layout, clear hierarchy, sticky bottom action bar with "Call 1930" (red) and "Copy complaint" (rust).
+- **Result screen:** card layout, clear hierarchy, order: Call 1930, say-this script, complaint (then where to file it), bank letter, acknowledgement number, send kit; sticky bottom action bar with "Call 1930" (red) and "Copy complaint" (blue). "Progress N/3" above the step dots.
 - Rounded-2xl cards, soft shadows, 44px+ touch targets, high contrast (WCAG AA).
 - Small shield icon + "Saathi" wordmark. Subtle step indicator (Speak, Confirm, Report).
-- Smooth but light animations (Framer Motion optional; respect `prefers-reduced-motion`).
-- Fully responsive website, the same sections on every device (designed at 360px first): sticky charcoal header (logo, page links on xl / menu below, sound, text size, language select, Call 1930), the trust strip, then the page. Home = hero (problem headline + golden-hour band left, voice card right on lg; headline, voice card, band on phones), stats, how it works, what you get, 11-language wall, safety, FAQ, footer. Content pages: /problem, /why-voice, /who-its-for, /demo, /demo-video. Below-the-fold sections use content-visibility (`.defer-render` in src/index.css). Tool screens (chat, complaint, result) are a centred 720px column.
+- Motion only where it answers a user action (the listening mic); respect `prefers-reduced-motion`.
+- Fully responsive website, the same sections on every device (designed at 360px first): sticky charcoal header (logo, page links on xl / menu below, sound, text size, language select, Call 1930), the trust strip, then the page. Home does one thing: headline, then one card (language row, mic, three quick problem chips), then quiet links (Try a sample, Call 1930 now, How it works); below it only the privacy note and the footer. /how-it-works (drawn by App.tsx) holds the golden-hour band, stats, how it works, what you get, the 11-language wall, safety and FAQ. Content pages: /problem, /why-voice, /who-its-for, /demo, /demo-video. Below-the-fold sections use content-visibility (`.defer-render` in src/index.css). Tool screens (chat, complaint, result) are a centred 720px column.
 - Dark mode: implemented. Follows the phone by default; labelled Phone / Dark / Light choice on the home screen, persisted, applied before first paint. Shared surface/text/border classes are remapped in one `.dark` layer in `src/index.css`.
 - Loading, empty, and error states for everything. Kind error copy (e.g. mic blocked: "We couldn't use your microphone. You can type instead.").
 - All UI strings in 11 languages: en/hi/te/kn in `i18n.ts`, the other seven in `src/locales/<code>.ts` (generated by `scripts/i18n/translate.mjs`, see its README); language switch loads the chunk, then switches, and is persisted. Language names render in system fonts (`.lang-name`) so the page does not download every script's webfont.
