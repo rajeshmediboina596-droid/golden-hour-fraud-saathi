@@ -101,3 +101,21 @@ test('send kit: portal fields in order with the UTR, a ready bank email, no OTP 
   expect(mail).toMatch(/^mailto:\?subject=/);
   expect(decodeURIComponent(mail!)).toContain('The Branch Manager');
 });
+
+test('call guide opens from the home screen and from the chat, with details the chat already heard', async ({ page }) => {
+  await withOfficer(page, ['amount kitna tha', 'kitne paise kate the']);
+  await page.goto('/?demo=1&mute=1');
+  // home: no story yet, the guide still opens and offers the call
+  await page.getByTestId('home-call-guide').click();
+  const dialog = page.getByTestId('call-companion');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId('companion-call')).toHaveAttribute('href', 'tel:1930');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  // chat: the story is told, then the guide shows the amount from it
+  await page.evaluate((t) => (window as unknown as { __saathi: { ask: (s: string) => void } }).__saathi.ask(t), 'Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye.');
+  await expect(page.getByTestId('assist-reply').first()).toBeVisible();
+  await page.getByTestId('assist-call-guide').click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId('companion-value').first()).toHaveText('₹24,999', { timeout: 10_000 });
+});

@@ -124,7 +124,7 @@ It shows how long ago the money was taken ("about 12 minutes ago: call 1930 now"
 ## Engineering quality
 
 **Q: How is it tested?**
-700 unit and server tests (97.3% line coverage in `src/lib`) and 134 browser tests, all passing on 13 Dec; typecheck and lint clean. Browser tests include every language on a 320 px phone at large text, a fake speech recognizer driving the real voice pipeline, offline after first visit, mic denied, the call companion and the send kit.
+700 unit and server tests (97.3% line coverage in `src/lib`) and 135 browser tests, all passing on 13 Dec; typecheck and lint clean. Browser tests include every language on a 320 px phone at large text, a fake speech recognizer driving the real voice pipeline, offline after first visit, mic denied, the call companion and the send kit.
 
 **Q: What did you check on the live site?**
 On 12 Dec: 30 off-script inputs (English, Hindi, Telugu, Kannada, typos, nonsense, greetings, emotional messages, mixed problems, OTP and card numbers) gave 30 distinct replies with secrets masked; eight misreads were found and fixed and re-checked live. Offline fallback, mic denied, call/copy/portal buttons and acknowledgement persistence were verified. Lighthouse mobile on the live site: accessibility 100, best practices 100, SEO 100, performance 93–97 (three runs).
