@@ -122,7 +122,9 @@ export function FieldChecklist({ lang, fields, skipped, asking, lastFilled }: Pr
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                     have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-ink-900' : 'border-2 border-dashed border-slate-300'
-                  } ${lastFilled.includes(f) ? 'motion-safe:animate-pop' : ''}`}
+                  }`}
+                  // the field just captured (no animation: a calm UI only moves the mic while listening)
+                  data-new={lastFilled.includes(f) || undefined}
                   aria-hidden
                 >
                   {have ? <CheckIcon size={12} /> : skip ? <DashIcon size={12} /> : null}

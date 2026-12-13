@@ -85,7 +85,7 @@ export function CallCoach({ lang, lines, onClose }: Props) {
       aria-modal="true"
       aria-labelledby="coach-title"
       data-testid="call-coach"
-      className="fixed inset-0 z-50 flex flex-col bg-ink-900 text-white motion-safe:animate-rise"
+      className="fixed inset-0 z-50 flex flex-col bg-ink-900 text-white"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
         <div className="flex items-center gap-3">

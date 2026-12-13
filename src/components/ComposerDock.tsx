@@ -156,10 +156,10 @@ export function ComposerDock(props: Props) {
   );
 
   const liveTranscript = partial && micState === 'listening' && (
-    <div className="flex items-start gap-2 rounded-2xl border border-danger-600/20 bg-danger-50 px-3 py-2" aria-live="polite" data-testid="partial">
+    <div className="flex items-start gap-2 rounded-2xl border border-brand-100 bg-brand-50 px-3 py-2" aria-live="polite" data-testid="partial">
       <Bars />
       <p className="min-w-0 flex-1 text-sm text-ink-900">
-        <span className="font-semibold text-danger-700">{t(lang, 'mic.heard')}: </span>
+        <span className="font-semibold text-brand-700">{t(lang, 'mic.heard')}: </span>
         {partial}
       </p>
     </div>
@@ -274,7 +274,7 @@ export function ComposerDock(props: Props) {
           {micUsable && <MicButton state={micState} onClick={props.onMic} size="md" disabled={demo} label={micLabel} caption={micCaption} />}
         </div>
         {micUsable && (
-          <p className={`col-span-3 row-start-2 text-center text-sm font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
+          <p className={`col-span-3 row-start-2 text-center text-sm font-semibold ${micState === 'listening' ? 'text-brand-700' : 'text-slate-700'}`} aria-hidden>
             {micCaption}
           </p>
         )}

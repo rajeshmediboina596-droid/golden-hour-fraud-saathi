@@ -13,7 +13,7 @@ interface Props {
   tone?: 'light' | 'dark';
 }
 
-/** The primary control everywhere: blue circle that breathes when idle, turns red with live bars while listening. */
+/** The primary control everywhere: a flat blue circle; while listening it shows a stop icon and a gentle pulse. */
 export function MicButton({ state, onClick, label, caption, size = 'lg', disabled, tone = 'light' }: Props) {
   const dark = tone === 'dark';
   const lg = size === 'lg';
@@ -21,24 +21,12 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
   const icon = lg ? 46 : 30;
   const listening = state === 'listening';
   const processing = state === 'processing';
-  const idle = state === 'idle' && !disabled;
 
   return (
     <div className={`flex flex-col items-center ${lg ? 'gap-6' : 'gap-3'}`}>
       <div className="relative flex items-center justify-center">
-        {/* idle: a soft halo that invites a tap */}
-        {idle && (
-          <span
-            className={`pointer-events-none absolute rounded-full motion-safe:animate-breathe ${dark ? 'bg-white/15' : 'bg-brand-100'} ${lg ? '-inset-4' : '-inset-2'}`}
-            aria-hidden
-          />
-        )}
-        {listening && (
-          <>
-            <span className="pointer-events-none absolute inset-0 rounded-full bg-danger-600/30 motion-safe:animate-pulsering" aria-hidden />
-            <span className="pointer-events-none absolute inset-0 rounded-full bg-danger-600/20 motion-safe:animate-pulsering [animation-delay:0.8s]" aria-hidden />
-          </>
-        )}
+        {/* the only motion on the page: a gentle pulse while the mic is listening (none with reduced motion) */}
+        {listening && <span className="pointer-events-none absolute inset-0 rounded-full bg-brand-500/25 motion-safe:animate-pulsering" aria-hidden />}
         <button
           type="button"
           onClick={onClick}
@@ -47,14 +35,12 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
           aria-pressed={listening}
           data-testid="mic-button"
           data-state={state}
-          className={`relative ${dim} rounded-full text-white shadow-lift ring-4 ring-white transition duration-200 focus-visible:outline-none focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`relative ${dim} rounded-full text-white transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
             listening
-              ? 'scale-105 bg-gradient-to-br from-danger-600 to-danger-700'
+              ? 'bg-brand-700'
               : state === 'error'
-                ? 'bg-gradient-to-br from-slate-500 to-slate-700'
-                : dark
-                  ? 'bg-gradient-to-br from-brand-400 via-brand-500 to-brand-600 hover:scale-[1.03] active:scale-95'
-                  : 'bg-gradient-to-br from-brand-500 to-brand-700 hover:scale-[1.03] active:scale-95'
+                ? 'bg-slate-600 hover:bg-slate-700 active:scale-95'
+                : 'bg-brand-600 hover:bg-brand-700 active:scale-95'
           }`}
         >
           <span className="flex h-full w-full items-center justify-center">
@@ -71,7 +57,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
       {lg ? (
         <div className="flex min-h-[28px] items-center gap-2">
           {listening && <Bars />}
-          <span className={`text-base font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-ink-900'}`}>{caption}</span>
+          <span className={`text-base font-semibold ${listening ? (dark ? 'text-brand-100' : 'text-brand-700') : dark ? 'text-white' : 'text-ink-900'}`}>{caption}</span>
         </div>
       ) : (
         <span className="sr-only">{caption}</span>
@@ -82,13 +68,10 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
 
 export function Bars({ tone = 'danger' }: { tone?: 'danger' | 'white' }) {
   return (
+    // a still level marker (no animation): the mic's pulse already shows that it is listening
     <span className="flex h-5 items-end gap-[3px]" data-testid="waveform" aria-hidden>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <span
-          key={i}
-          className={`w-[4px] origin-bottom rounded-full motion-safe:animate-bar ${tone === 'danger' ? 'bg-danger-600' : 'bg-white'}`}
-          style={{ height: '100%', animationDelay: `${i * 0.12}s` }}
-        />
+      {[40, 70, 100, 70, 40].map((h, i) => (
+        <span key={i} className={`w-[4px] rounded-full ${tone === 'danger' ? 'bg-brand-600' : 'bg-white'}`} style={{ height: `${h}%` }} />
       ))}
     </span>
   );

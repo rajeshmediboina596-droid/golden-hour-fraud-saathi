@@ -28,7 +28,7 @@ function PageHero({ lang, kicker, title, lead, children }: { lang: Lang; kicker:
   return (
     <section className="bg-ink-900 text-white" aria-labelledby="page-title">
       <div className={`${wrap} py-10 sm:py-14 lg:py-16`}>
-        <p className="text-sm font-semibold text-amber-200">{kicker}</p>
+        <p className="text-sm font-semibold text-slate-300">{kicker}</p>
         <h1 id="page-title" className="mt-2 max-w-[22ch] text-balance font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
           {title}
         </h1>
@@ -315,7 +315,7 @@ function DemoPage({ lang }: { lang: Lang }) {
               Watch how to use it
             </h2>
             <p className="mt-2 text-base leading-relaxed text-slate-300">A two-minute walkthrough with captions: speak, prepare the complaint, call 1930.</p>
-            <a {...link('/demo-video')} className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-amber-200 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <a {...link('/demo-video')} className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-white underline underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Chapters and details
             </a>
           </div>

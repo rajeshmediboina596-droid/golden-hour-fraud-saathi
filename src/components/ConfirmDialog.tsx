@@ -94,7 +94,7 @@ export function ConfirmDialog({
       className="confirm-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-[rgba(15,23,42,0.55)] p-0 text-slate-700 backdrop:bg-transparent open:flex"
     >
       <div className="flex w-full items-end justify-center sm:items-center sm:px-4">
-        <div className="w-full sm:max-w-md rounded-t-3xl border border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(15,23,42,0.18)] motion-safe:animate-rise sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-6 sm:shadow-[0_24px_60px_rgba(15,23,42,0.25)]">
+        <div className="w-full sm:max-w-md rounded-t-3xl border border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(15,23,42,0.18)] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-6 sm:shadow-[0_24px_60px_rgba(15,23,42,0.25)]">
           {/* grab handle: says "sheet" on phones */}
           <div
             className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden"
