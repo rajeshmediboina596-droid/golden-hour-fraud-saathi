@@ -5,9 +5,11 @@ import type { StrKey } from './i18n';
  * A tiny router for the website's pages (no dependency): real paths with the History API.
  * Express already answers every path with index.html; vercel.json does the same on Vercel.
  */
-export type Route = '/' | '/problem' | '/why-voice' | '/who-its-for' | '/demo' | '/demo-video';
+export type Route = '/' | '/how-it-works' | '/problem' | '/why-voice' | '/who-its-for' | '/demo' | '/demo-video';
 
 export const PAGES: Array<[Exclude<Route, '/'>, StrKey]> = [
+  // everything the home page used to show below the mic: golden hour, stats, steps, features, languages, safety, FAQ
+  ['/how-it-works', 'nav.how'],
   ['/problem', 'page.problem'],
   ['/why-voice', 'page.whyVoice'],
   ['/who-its-for', 'page.who'],

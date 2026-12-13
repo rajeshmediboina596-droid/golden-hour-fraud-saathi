@@ -16,7 +16,10 @@ const wrap = 'mx-auto w-full max-w-[1280px] px-4 lg:px-8';
 const h2 = 'text-balance font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-ink-900 sm:text-3xl';
 const body = 'text-base leading-relaxed text-slate-700';
 
-const TITLES: Record<Exclude<Route, '/'>, string> = {
+/** the English content pages (/how-it-works is drawn by App: its language wall switches the app language) */
+export type ContentRoute = Exclude<Route, '/' | '/how-it-works'>;
+
+const TITLES: Record<ContentRoute, string> = {
   '/problem': 'The problem',
   '/why-voice': 'Why voice',
   '/who-its-for': 'Who it’s for',
@@ -436,7 +439,7 @@ function DemoVideoPage({ lang }: { lang: Lang }) {
   );
 }
 
-const PAGE_COMPONENTS: Record<Exclude<Route, '/'>, (p: { lang: Lang }) => JSX.Element> = {
+const PAGE_COMPONENTS: Record<ContentRoute, (p: { lang: Lang }) => JSX.Element> = {
   '/problem': ProblemPage,
   '/why-voice': WhyVoicePage,
   '/who-its-for': WhoPage,
@@ -444,7 +447,7 @@ const PAGE_COMPONENTS: Record<Exclude<Route, '/'>, (p: { lang: Lang }) => JSX.El
   '/demo-video': DemoVideoPage,
 };
 
-export function ContentPage({ route, lang }: { route: Exclude<Route, '/'>; lang: Lang }) {
+export function ContentPage({ route, lang }: { route: ContentRoute; lang: Lang }) {
   useEffect(() => {
     document.title = `${TITLES[route]} · Saathi`;
     return () => {

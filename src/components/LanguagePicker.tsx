@@ -30,7 +30,7 @@ interface Props {
 /**
  * Eleven languages, each written in its own script.
  * - compact: a native <select> for the header (the phone's own picker, always fits)
- * - chips: one swipeable row on phones, wrapping on wider screens; the current one scrolls into view
+ * - chips: one compact swipeable row at every width; the current one scrolls into view
  */
 export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'light' }: Props) {
   const dark = tone === 'dark';
@@ -83,7 +83,7 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
       ref={row}
       role="radiogroup"
       aria-label={t(lang, 'lang.label')}
-      className="scroll-x -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-1 md:min-h-[150px] md:flex-wrap md:content-start md:justify-center md:overflow-visible"
+      className="scroll-x mx-auto flex w-fit max-w-full snap-x gap-2 overflow-x-auto px-1 pb-1"
     >
       {(allChips ? LANGS : [lang]).map((l) => {
         const active = l === lang;
@@ -100,10 +100,10 @@ export function LanguagePicker({ lang, onChange, variant = 'chips', tone = 'ligh
               active
                 ? dark
                   ? 'border-white bg-white text-ink-900 focus-visible:ring-white/40'
-                  : 'border-ink-900 bg-ink-900 text-white focus-visible:ring-brand-100'
+                  : 'border-brand-600 bg-brand-50 text-brand-700 focus-visible:ring-brand-100'
                 : dark
                   ? 'border-white/20 text-white/90 hover:border-white/50 hover:text-white focus-visible:ring-white/40'
-                  : 'border-slate-300 bg-white text-ink-900 hover:border-brand-600 focus-visible:ring-brand-100'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:text-ink-900 focus-visible:ring-brand-100'
             }`}
           >
             {LANG_NAMES[l]}

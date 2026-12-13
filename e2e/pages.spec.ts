@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const PAGES = [
+  ['/how-it-works', 'How it works'],
   ['/problem', 'The problem'],
   ['/why-voice', 'Why voice'],
   ['/who-its-for', 'Who it’s for'],

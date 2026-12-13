@@ -83,32 +83,44 @@ for (const lang of ['en', 'hi', 'te', 'kn'] as const) {
   });
 }
 
-test('the same website on phone and laptop: every section on both, laid out wider on the laptop', async ({ page }) => {
-  const ids = ['hero', 'stats', 'how', 'features', 'languages', 'safety', 'faq', 'site-footer'];
+test('the same website on phone and laptop: a one-task home, every section on /how-it-works, wider on the laptop', async ({ page }) => {
+  // the home page does one thing (listen); everything else moved to its own page, reached from the home card
+  const pages: Array<[string, string[]]> = [
+    ['/', ['hero', 'home-more', 'site-footer']],
+    ['/how-it-works', ['page-how-it-works', 'stats', 'how', 'features', 'languages', 'safety', 'faq', 'site-footer']],
+  ];
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 860 });
-    await page.goto('/?mute=1');
-    for (const id of ids) await expect(page.getByTestId(id), `${id} at ${width}`).toBeAttached();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    for (const [path, ids] of pages) {
+      await page.goto(`${path}?mute=1`);
+      for (const id of ids) await expect(page.getByTestId(id), `${id} on ${path} at ${width}`).toBeAttached();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    }
   }
+  await page.goto('/?mute=1');
+  await expect(page.getByTestId('stats')).toHaveCount(0);
   // laptop: headline left, voice card right
   const title = (await page.locator('#hero-title').boundingBox())!;
   const mic = (await page.getByTestId('mic-button').boundingBox())!;
   expect(mic.x).toBeGreaterThan(title.x + title.width / 2);
   await expect(page.getByTestId('header-call-1930')).toBeVisible();
   await expect(page.getByTestId('menu-toggle')).toBeHidden();
+  // "How it works" on the home card opens the page in place
+  await page.getByTestId('home-more').click();
+  await expect(page).toHaveURL(/\/how-it-works$/);
+  await expect(page.getByTestId('page-how-it-works')).toBeVisible();
 });
 
 test('language wall switches the whole site, including Tamil loaded on demand', async ({ page }) => {
   // set English once (an init script would reset it again on reload)
-  await page.goto('/?mute=1');
+  await page.goto('/how-it-works?mute=1');
   await page.evaluate(() => localStorage.setItem('saathi.lang', 'en'));
   await page.reload();
   await page.getByTestId('langwall-ta').click();
-  await expect(page.locator('#hero-title')).toContainText(/[஀-௿]/);
+  await expect(page.locator('#hiw-title')).toContainText(/[஀-௿]/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
   await expect(page.getByTestId('langwall-ta')).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
+  await page.goto('/?mute=1');
   await expect(page.locator('#hero-title')).toContainText(/[஀-௿]/);
 });
 

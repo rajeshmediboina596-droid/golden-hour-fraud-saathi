@@ -85,8 +85,8 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
             <ShieldIcon size={22} />
           </span>
           <span className="hidden min-[420px]:block">
+            {/* name only: the tagline made room for the "How it works" link in the desktop bar */}
             <span className="block font-display text-lg font-bold leading-none tracking-[-0.01em]">Saathi</span>
-            <span className="mt-0.5 hidden text-xs leading-tight text-brand-100 xl:block">{t(lang, 'app.tagline')}</span>
           </span>
         </a>
 
