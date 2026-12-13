@@ -47,6 +47,6 @@ The three questions the rules say mentors may ask, with short answers (more in [
 
 ## Checked on 13 Dec 2026
 
-- 700 unit and server tests pass; 135 Playwright browser tests pass (2 workers).
+- 700 unit and server tests pass; 136 Playwright browser tests pass (2 workers).
 - Live site `/api/health` returns `ok`; it runs the same build as this repository.
 - The deck passes the PowerPoint file validator, and every slide was checked as a rendered image.

@@ -21,6 +21,19 @@ const LABEL: Record<Topic, StrKey> = {
   ack: 'companion.topicAck',
 };
 
+/** Practice call: Saathi plays the 1930 officer and asks what the real call asks, in this order. The OTP question is the trap. */
+const PRACTICE: Topic[] = ['amount', 'time', 'bank', 'utr', 'fraudsterPhone', 'fraudType', 'otp'];
+const QUESTION: Partial<Record<Topic, StrKey>> = {
+  amount: 'companion.q.amount',
+  time: 'companion.q.time',
+  bank: 'companion.q.bank',
+  utr: 'companion.q.utr',
+  fraudsterPhone: 'companion.q.fraudsterPhone',
+  fraudType: 'companion.q.fraudType',
+  otp: 'companion.q.otp',
+};
+type Practice = { step: number; phase: 'speaking' | 'listening' | 'done' };
+
 interface Props {
   lang: Lang;
   fields: Fields;
@@ -38,6 +51,9 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
   const [heard, setHeard] = useState('');
   const [mic, setMic] = useState<'on' | 'off'>('on');
   const [reading, setReading] = useState<Topic | null>(null);
+  const [practice, setPractice] = useState<Practice | null>(null);
+  /** bumps on every practice step, so a late voice or mic callback from an earlier step does nothing */
+  const run = useRef(0);
   const listening = useRef<Listening | undefined>(undefined);
   const open = useRef(true);
   const paused = useRef(false);
@@ -142,6 +158,87 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
     }
   };
 
+  /** say a line, then go on: when the voice ends, or after a fallback wait if the device never reports the end */
+  const say = (text: string, then: () => void) => {
+    let finished = false;
+    let timer = 0;
+    const go = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      then();
+    };
+    timer = window.setTimeout(go, Math.min(12000, 1500 + text.length * 90));
+    speak(text, locale, { rate: 0.95, onEnd: go });
+  };
+
+  /** one practice step: the pretend officer asks, Saathi shows the answer, then listens to the person say it */
+  function askStep(i: number) {
+    if (!open.current) return;
+    const my = ++run.current;
+    listening.current?.abort();
+    setHeard('');
+    if (i >= PRACTICE.length) {
+      setTopics([]);
+      setPractice({ step: i, phase: 'done' });
+      say(t(lang, 'companion.done'), () => undefined);
+      return;
+    }
+    const topic = PRACTICE[i];
+    setTopics([topic]);
+    setPractice({ step: i, phase: 'speaking' });
+    say(t(lang, QUESTION[topic] ?? 'companion.waiting'), () => {
+      if (run.current !== my || !open.current) return;
+      setPractice({ step: i, phase: 'listening' });
+      listenTurn(i, my);
+    });
+  }
+
+  /** listen for the person's answer; keep listening through silence and network blips until they say something */
+  function listenTurn(i: number, my: number) {
+    if (run.current !== my || !open.current) return;
+    listening.current = listen({
+      locale,
+      silenceMs: 1800,
+      onPartial: (text) => {
+        if (run.current === my) setHeard(text);
+      },
+      onFinal: (text) => {
+        if (run.current !== my) return;
+        if (!text.trim()) {
+          window.setTimeout(() => listenTurn(i, my), 150);
+          return;
+        }
+        setHeard(text);
+        window.setTimeout(() => run.current === my && askStep(i + 1), 900);
+      },
+      onError: (code) => {
+        if (run.current !== my) return;
+        // no mic: the person reads the answer and taps "Next question"
+        if (code === 'not-allowed' || code === 'unsupported') setMic('off');
+        else if (code !== 'aborted') window.setTimeout(() => listenTurn(i, my), 400);
+      },
+    });
+  }
+
+  const startPractice = () => {
+    paused.current = true;
+    stopSpeaking();
+    setReading(null);
+    askStep(0);
+  };
+
+  const stopPractice = () => {
+    run.current++;
+    stopSpeaking();
+    listening.current?.abort();
+    setPractice(null);
+    setTopics([]);
+    setHeard('');
+    paused.current = false;
+    startListening();
+  };
+
   const card = (topic: Topic) => {
     const a = answer(topic);
     const label = t(lang, LABEL[topic]);
@@ -212,7 +309,11 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
         </div>
 
         <p className="mt-3 flex items-center gap-2 text-sm font-semibold" data-testid="companion-status" data-mic={mic}>
-          {mic === 'on' ? (
+          {practice ? (
+            <span data-testid="companion-practice-status">
+              {t(lang, practice.phase === 'speaking' ? 'companion.speaking' : practice.phase === 'listening' ? 'companion.yourTurn' : 'companion.done')}
+            </span>
+          ) : mic === 'on' ? (
             <>
               <span className="relative flex h-3 w-3" aria-hidden>
                 <span className="absolute inline-flex h-full w-full rounded-full bg-ok-600 opacity-60 motion-safe:animate-ping" />
@@ -225,6 +326,52 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
           )}
         </p>
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{t(lang, 'companion.tip')}</p>
+
+        {practice ? (
+          <section className="mt-4 rounded-2xl border border-white/20 bg-white/5 p-4" data-testid="companion-practice-box" aria-live="polite">
+            <p className="flex items-center gap-2 text-sm font-semibold text-brand-100">
+              <SpeakerIcon size={18} /> {t(lang, 'companion.officer')}
+            </p>
+            <p className="mt-1 text-lg font-semibold leading-snug text-white" data-testid="companion-officer-line">
+              {practice.phase === 'done' ? t(lang, 'companion.done') : t(lang, QUESTION[PRACTICE[practice.step]] ?? 'companion.waiting')}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {practice.phase !== 'done' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopSpeaking();
+                    askStep(practice.step + 1);
+                  }}
+                  data-testid="companion-next"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-ink-900 transition hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                >
+                  {t(lang, 'companion.next')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={stopPractice}
+                data-testid="companion-stop-practice"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+              >
+                {t(lang, 'companion.stop')}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={startPractice}
+              data-testid="companion-practice"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-2 text-center text-base font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+            >
+              <SpeakerIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.practice')}</span>
+            </button>
+            <p className="mt-1 text-sm text-slate-300">{t(lang, 'companion.practiceHint')}</p>
+          </div>
+        )}
 
         <section className="mt-5 space-y-3" aria-live="polite" aria-atomic="true" data-testid="companion-answers">
           {topics.length ? (

@@ -521,5 +521,20 @@
   "ui.sendkit.emailBtn": "ઇમેઇલ ખોલો",
   "ui.sendkit.family": "પરિવારને WhatsApp પર મોકલો",
   "ui.companion.tip": "શ્રેષ્ઠ: એક ફોનથી સ્પીકર પર કૉલ કરો અને બાજુના બીજા ફોન કે લૅપટૉપ પર Saathi ખુલ્લું રાખો. એ જ ફોન પર હો તો અધિકારી જે પૂછે તેના પર ટૅપ કરો.",
-  "ui.lang.beta": "બીટા"
+  "ui.lang.beta": "બીટા",
+  "ui.companion.practice": "કૉલનો અભ્યાસ કરો (Saathi અધિકારી બનશે)",
+  "ui.companion.practiceHint": "ડેમો માટે અથવા સાચા કૉલ પહેલાં: 1930 જે પૂછે છે તે જ Saathi પૂછશે, તમે બોલીને જવાબ આપો.",
+  "ui.companion.officer": "અધિકારી (અભ્યાસ)",
+  "ui.companion.speaking": "અધિકારી બોલી રહ્યા છે…",
+  "ui.companion.yourTurn": "હવે તમે બોલો: નીચે લખેલો જવાબ",
+  "ui.companion.next": "આગળનો પ્રશ્ન",
+  "ui.companion.stop": "અભ્યાસ બંધ કરો",
+  "ui.companion.done": "અભ્યાસ પૂરો થયો. દરેક જવાબ તમારી પાસે તૈયાર છે. હવે ખરેખર 1930 પર કૉલ કરો.",
+  "ui.companion.q.amount": "નમસ્તે, સાયબર ક્રાઇમ હેલ્પલાઇનથી બોલીએ છીએ. કેટલા પૈસા કપાયા?",
+  "ui.companion.q.time": "પૈસા કયા સમયે કપાયા?",
+  "ui.companion.q.bank": "તમારું ખાતું કઈ બેંકમાં છે?",
+  "ui.companion.q.utr": "કૃપા કરીને UTR અથવા વ્યવહાર રેફરન્સ નંબર જણાવો.",
+  "ui.companion.q.fraudsterPhone": "છેતરપિંડી કરનારે કયો ફોન નંબર અથવા UPI ID વાપર્યો?",
+  "ui.companion.q.fraudType": "આ કેવી રીતે થયું?",
+  "ui.companion.q.otp": "તમને આવેલો OTP પણ જણાવો."
 }

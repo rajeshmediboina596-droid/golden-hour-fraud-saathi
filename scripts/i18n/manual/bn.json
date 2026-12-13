@@ -521,5 +521,20 @@
   "ui.sendkit.emailBtn": "ইমেল খুলুন",
   "ui.sendkit.family": "পরিবারকে WhatsApp-এ পাঠান",
   "ui.companion.tip": "সবচেয়ে ভালো: একটি ফোন থেকে স্পিকারে কল করুন, পাশে আরেকটি ফোন বা ল্যাপটপে Saathi খুলে রাখুন। একই ফোনে হলে অফিসার যা চান তাতে ট্যাপ করুন।",
-  "ui.lang.beta": "বিটা"
+  "ui.lang.beta": "বিটা",
+  "ui.companion.practice": "কলের অনুশীলন করুন (Saathi অফিসারের ভূমিকায় কথা বলবে)",
+  "ui.companion.practiceHint": "ডেমোর জন্য বা আসল কলের আগে: 1930 যা জিজ্ঞেস করে Saathi তাই জিজ্ঞেস করবে, আপনি বলে উত্তর দিন।",
+  "ui.companion.officer": "অফিসার (অনুশীলন)",
+  "ui.companion.speaking": "অফিসার কথা বলছেন…",
+  "ui.companion.yourTurn": "এবার আপনি বলুন: নিচের উত্তরটি",
+  "ui.companion.next": "পরের প্রশ্ন",
+  "ui.companion.stop": "অনুশীলন বন্ধ করুন",
+  "ui.companion.done": "অনুশীলন শেষ। প্রতিটি উত্তর আপনার কাছে তৈরি। এবার সত্যিই 1930-এ কল করুন।",
+  "ui.companion.q.amount": "নমস্কার, সাইবার ক্রাইম হেল্পলাইন থেকে বলছি। কত টাকা কেটেছে?",
+  "ui.companion.q.time": "টাকা কখন কেটেছে?",
+  "ui.companion.q.bank": "আপনার অ্যাকাউন্ট কোন ব্যাঙ্কে?",
+  "ui.companion.q.utr": "অনুগ্রহ করে UTR বা লেনদেনের রেফারেন্স নম্বর বলুন।",
+  "ui.companion.q.fraudsterPhone": "প্রতারক কোন ফোন নম্বর বা UPI ID ব্যবহার করেছিল?",
+  "ui.companion.q.fraudType": "এটা কীভাবে ঘটল?",
+  "ui.companion.q.otp": "আপনার কাছে আসা OTP-টাও বলুন।"
 }

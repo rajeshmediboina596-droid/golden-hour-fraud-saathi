@@ -119,3 +119,27 @@ test('call guide opens from the home screen and from the chat, with details the 
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('companion-value').first()).toHaveText('₹24,999', { timeout: 10_000 });
 });
+
+test('practice call: Saathi plays the officer, hears the answer, moves on, and ends on the OTP trap', async ({ page }) => {
+  await withOfficer(page, []);
+  await toResult(page);
+  await page.getByTestId('open-companion').click();
+  const dialog = page.getByTestId('call-companion');
+  await dialog.getByTestId('companion-practice').click();
+  const box = dialog.getByTestId('companion-practice-box');
+  await expect(box.getByTestId('companion-officer-line')).toContainText('कितने पैसे कटे');
+  const answer = dialog.getByTestId('companion-answer').first();
+  await expect(answer).toHaveAttribute('data-topic', 'amount');
+  await expect(answer.getByTestId('companion-value')).toHaveText('₹24,999');
+  // the person answers aloud: the fake mic hears it, and the officer asks the next question
+  await page.evaluate(() => (window as unknown as { __officer: string[] }).__officer.push('chaubees hazaar nau sau ninyanve'));
+  await expect(dialog.getByTestId('companion-answer').first()).toHaveAttribute('data-topic', 'time', { timeout: 20_000 });
+  // "Next question" skips ahead: bank, UTR, fraudster, fraud type, then the OTP trap
+  for (let i = 0; i < 5; i++) await box.getByTestId('companion-next').click();
+  await expect(dialog.getByTestId('companion-warning')).toBeVisible();
+  await expect(dialog.getByTestId('companion-value')).toHaveCount(0);
+  await box.getByTestId('companion-next').click();
+  await expect(box.getByTestId('companion-officer-line')).toContainText('1930');
+  await box.getByTestId('companion-stop-practice').click();
+  await expect(dialog.getByTestId('companion-practice')).toBeVisible();
+});
