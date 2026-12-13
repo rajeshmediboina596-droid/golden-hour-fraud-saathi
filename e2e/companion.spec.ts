@@ -143,3 +143,23 @@ test('practice call: Saathi plays the officer, hears the answer, moves on, and e
   await box.getByTestId('companion-stop-practice').click();
   await expect(dialog.getByTestId('companion-practice')).toBeVisible();
 });
+
+test('call companion: answers the officer out loud, then listens again', async ({ page }) => {
+  await withOfficer(page, ['Please tell me the UTR number']);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __said: string[] };
+    w.__said = [];
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices = () => [];
+      window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+        w.__said.push(u.text);
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 50);
+      };
+    }
+  });
+  await toResult(page, 'en');
+  await page.getByTestId('open-companion').click();
+  await expect(page.getByTestId('companion-answer').first()).toHaveAttribute('data-topic', 'utr');
+  await page.waitForFunction(() => (window as unknown as { __said: string[] }).__said.some((s) => s.includes('UTR')), undefined, { timeout: 10_000 });
+  await expect(page.getByTestId('companion-status')).toHaveAttribute('data-mic', 'on');
+});

@@ -54,6 +54,8 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
   const [practice, setPractice] = useState<Practice | null>(null);
   /** bumps on every practice step, so a late voice or mic callback from an earlier step does nothing */
   const run = useRef(0);
+  /** speaks the answer to what the officer just asked (set below, read inside the listen loop) */
+  const reply = useRef<((topic: Topic) => boolean) | undefined>(undefined);
   const listening = useRef<Listening | undefined>(undefined);
   const open = useRef(true);
   const paused = useRef(false);
@@ -82,6 +84,9 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
       onPartial: onHeard,
       onFinal: (text) => {
         onHeard(text);
+        // answer out loud; the mic resumes when Saathi has finished speaking
+        const found = detectTopics(latestQuestion(text));
+        if (found.length && reply.current?.(found[0])) return;
         window.setTimeout(startListening, 150);
       },
       onError: (code) => {
@@ -170,6 +175,28 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
     };
     timer = window.setTimeout(go, Math.min(12000, 1500 + text.length * 90));
     speak(text, locale, { rate: 0.95, onEnd: go });
+  };
+
+  /** the last answer spoken, so Saathi does not answer its own voice if the mic picks it up */
+  const lastReply = useRef<{ topic: Topic; at: number } | null>(null);
+  reply.current = (topic) => {
+    const prev = lastReply.current;
+    if (prev && prev.topic === topic && Date.now() - prev.at < 4000) return false;
+    const a = answer(topic);
+    const text =
+      a.kind === 'value'
+        ? `${t(lang, LABEL[topic])}: ${a.speak}`
+        : t(lang, a.kind === 'warning' ? 'companion.otp' : a.kind === 'yourself' ? 'companion.personal' : a.kind === 'note' ? 'companion.ack' : 'companion.missing');
+    paused.current = true;
+    listening.current?.abort();
+    setReading(topic);
+    say(text, () => {
+      lastReply.current = { topic, at: Date.now() };
+      setReading(null);
+      paused.current = false;
+      startListening();
+    });
+    return true;
   };
 
   /** one practice step: the pretend officer asks, Saathi shows the answer, then listens to the person say it */
