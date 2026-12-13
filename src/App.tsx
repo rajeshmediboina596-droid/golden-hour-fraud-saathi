@@ -622,6 +622,18 @@ export default function App() {
       {/* everything below the header grows with the text-size control */}
       <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} scale={scale} />
+        {/* the call guide, on every screen: listens to the 1930 officer (or a second phone in a demo) and answers aloud */}
+        <div className="border-b border-slate-200 bg-white px-4 py-2">
+          <button
+            type="button"
+            data-testid="top-call-guide"
+            onClick={() => void openGuide()}
+            className="mx-auto flex min-h-[48px] w-full max-w-[720px] items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 py-2 text-center text-base font-semibold text-white shadow-card transition-colors ring-1 ring-white/20 hover:bg-ink-800 active:bg-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400"
+          >
+            <MicIcon size={20} className="shrink-0" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
+          </button>
+        </div>
         {/* the home page is a full-width website; the chat, complaint and result screens are one readable column */}
         {route === '/how-it-works' ? (
           // everything that used to sit below the mic on the home page, on its own page
@@ -689,15 +701,7 @@ export default function App() {
         <main id="main" tabIndex={-1} className={isHome ? 'flex flex-1 flex-col focus:outline-none' : 'flex flex-1 flex-col px-4 py-4 focus:outline-none'}>
           {inAssist && !assistHome ? (
             <div className="flex flex-1 flex-col gap-4" data-testid="assist-chat">
-              <div className="-mb-2 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  data-testid="assist-call-guide"
-                  onClick={() => void openGuide()}
-                  className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 rounded-full border border-danger-600/30 bg-white px-3 py-1 text-left text-sm font-semibold text-danger-700 shadow-card hover:bg-danger-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-600"
-                >
-                  <MicIcon size={16} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
-                </button>
+              <div className="-mb-2 flex justify-end">
                 <button
                   type="button"
                   data-testid="assist-restart"
@@ -790,10 +794,6 @@ export default function App() {
                       <PhoneIcon size={16} />
                       {t(lang, 'home.callNow')}
                     </a>
-                    <button type="button" data-testid="home-call-guide" onClick={() => void openGuide()} className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-2 text-left rounded-xl px-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-slate-100 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100">
-                      <MicIcon size={16} className="shrink-0" />
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
-                    </button>
                     <a
                       {...link('/how-it-works')}
                       data-testid="home-more"
