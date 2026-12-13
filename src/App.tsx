@@ -39,8 +39,16 @@ const AUTO_SAMPLE = params.get('sample') as Lang | null;
 /** ?tool=complaint opens the structured complaint builder directly (tests, deep links) */
 const TOOL_COMPLAINT = params.get('tool') === 'complaint';
 
-/** The offline assistant (engine + 50+ playbooks in four languages) loads after first paint. */
-const loadEngine = () => import('./lib/assist');
+/**
+ * The offline assistant (engine + 50+ playbooks in four languages) loads after first paint.
+ * Loading can fail: a network blip, or the server was rebuilt while this tab stayed open, so the old
+ * chunk name is gone. Try once more; if that fails too, the turn reloads the page (see engineFailed).
+ */
+const importEngine = () => import('./lib/assist');
+const loadEngine = () => importEngine().catch(() => new Promise<void>((r) => window.setTimeout(r, 700)).then(importEngine));
+/** sessionStorage: when the page last reloaded itself to fetch the engine, and the words to send again after it */
+const ENGINE_RELOAD_AT = 'saathi.engineReloadAt';
+const ENGINE_PENDING = 'saathi.enginePending';
 /** First signs someone is using the page: load the engine then. */
 const WAKE_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'focusin'] as const;
 /** The result screen (complaint, call script, bank letter) is not needed for first paint either. */
@@ -189,8 +197,8 @@ export default function App() {
   // is instant without the page paying for it before then; the service worker caches it for offline use anyway
   useEffect(() => {
     const go = () => {
-      void loadEngine();
-      void loadResult();
+      loadEngine().catch(() => undefined); // a turn retries it and reports the failure
+      loadResult().catch(() => undefined);
       for (const e of WAKE_EVENTS) window.removeEventListener(e, go, true);
     };
     if (FAST) {
@@ -293,19 +301,63 @@ export default function App() {
       setStreamText('');
       setAssistPhase('idle');
     };
+    /**
+     * The engine could not load, so no answer can come and the typing bubble would wait forever.
+     * Reload once to get the current build and send the same words again (the chat itself is saved);
+     * if that already happened a minute ago, give the words back in the text box instead.
+     */
+    const engineFailed = () => {
+      if (assistToken.current !== token) return;
+      let last = 0;
+      try {
+        last = Number(sessionStorage.getItem(ENGINE_RELOAD_AT)) || 0;
+        if (Date.now() - last > 60_000) {
+          sessionStorage.setItem(ENGINE_RELOAD_AT, String(Date.now()));
+          sessionStorage.setItem(ENGINE_PENDING, text);
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // no sessionStorage: fall through and hand the words back
+      }
+      setPendingUser('');
+      setStreamText('');
+      setAssistPhase('idle');
+      setDraft(text);
+      setTypingOpen(true);
+      setMicError('network');
+    };
     const { on, available } = aiRef.current;
     if (on && available) {
       const before = assistRef.current;
-      void loadEngine().then(({ classify, recordAiTurn, respond }) => {
-        const cls = classify(text);
-        const context = cls.playbooks.length ? `likely: ${cls.playbooks.map((p) => p.title[0]).join('; ')}${cls.danger ? '; possible danger' : ''}` : undefined;
-        return streamAssist(buildAssistRequest(before, text, l, context), (soFar) => {
-          if (assistToken.current === token) setStreamText(soFar);
-        }).then((reply) => finish(reply ? recordAiTurn(before, text, reply, l) : respond(before, text, l)));
-      });
+      loadEngine()
+        .then(({ classify, recordAiTurn, respond }) => {
+          const cls = classify(text);
+          const context = cls.playbooks.length ? `likely: ${cls.playbooks.map((p) => p.title[0]).join('; ')}${cls.danger ? '; possible danger' : ''}` : undefined;
+          return streamAssist(buildAssistRequest(before, text, l, context), (soFar) => {
+            if (assistToken.current === token) setStreamText(soFar);
+          }).then((reply) => finish(reply ? recordAiTurn(before, text, reply, l) : respond(before, text, l)));
+        })
+        .catch(engineFailed);
       return;
     }
-    void Promise.all([loadEngine(), new Promise((r) => window.setTimeout(r, FAST ? 0 : 350))]).then(([{ respond }]) => finish(respond(assistRef.current, text, l)));
+    Promise.all([loadEngine(), new Promise((r) => window.setTimeout(r, FAST ? 0 : 350))])
+      .then(([{ respond }]) => finish(respond(assistRef.current, text, l)))
+      .catch(engineFailed);
+  }, []);
+
+  // after a reload to fetch the engine (see engineFailed), send the words that were waiting
+  useEffect(() => {
+    let text: string | null = null;
+    try {
+      text = sessionStorage.getItem(ENGINE_PENDING);
+      sessionStorage.removeItem(ENGINE_PENDING);
+    } catch {
+      return;
+    }
+    if (text && mode === 'assist') submitAssist(text);
+    // run once, on load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const resetAssist = () => {
