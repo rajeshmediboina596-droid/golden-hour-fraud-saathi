@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { AssistReply, AssistState } from '../lib/assist/state';
 import { answerFor, detectTopics, latestQuestion, TILE_TOPICS, type Answer, type Topic } from '../lib/companion';
+import { extract, maskSensitive } from '../lib/extract';
 import { fraudLabel, localizeTime, t, type StrKey } from '../lib/i18n';
 import { listen, speak, stopSpeaking, type Listening } from '../lib/speech';
 import { SPEECH_LOCALE, type Fields, type Lang } from '../lib/types';
+import { spokenText } from './AssistBubble';
 import { AlertIcon, CloseIcon, LockIcon, MicIcon, PhoneIcon, SpeakerIcon } from './Icons';
 
 const LABEL: Record<Topic, StrKey> = {
@@ -21,18 +24,18 @@ const LABEL: Record<Topic, StrKey> = {
   ack: 'companion.topicAck',
 };
 
-/** Practice call: Saathi plays the 1930 officer and asks what the real call asks, in this order. The OTP question is the trap. */
-const PRACTICE: Topic[] = ['amount', 'time', 'bank', 'utr', 'fraudsterPhone', 'fraudType', 'otp'];
-const QUESTION: Partial<Record<Topic, StrKey>> = {
-  amount: 'companion.q.amount',
-  time: 'companion.q.time',
-  bank: 'companion.q.bank',
-  utr: 'companion.q.utr',
-  fraudsterPhone: 'companion.q.fraudsterPhone',
-  fraudType: 'companion.q.fraudType',
-  otp: 'companion.q.otp',
-};
-type Practice = { step: number; phase: 'speaking' | 'listening' | 'done' };
+/** A detail the person just told Saathi, and the topic that shows it. */
+const LEARNED: [keyof Fields, Topic][] = [
+  ['amount', 'amount'],
+  ['bank', 'bank'],
+  ['time', 'time'],
+  ['utr', 'utr'],
+  ['fraudsterPhone', 'fraudsterPhone'],
+  ['fraudsterUpi', 'fraudsterUpi'],
+  ['accountLast4', 'account'],
+  ['payeeName', 'payee'],
+  ['fraudType', 'fraudType'],
+];
 
 interface Props {
   lang: Lang;
@@ -41,21 +44,29 @@ interface Props {
 }
 
 /**
- * Full-screen companion for the 1930 call. It listens to the officer (the call on speaker),
- * works out what is being asked, and shows that answer large. The person still speaks for
- * themselves. If the mic cannot be used (same phone as the call, permission, browser), the
- * same answers are one tap away.
+ * "Ask Saathi": a full-screen voice assistant. The person speaks; Saathi answers aloud and listens again.
+ * - a question about their own details ("What is my UTR?") gets the value from the complaint, large;
+ * - a new detail ("It was SBI, 5,000 rupees") is remembered for this session and confirmed;
+ * - anything else ("What should I do now?") is answered by the offline assistant;
+ * - an OTP / PIN / password is never given: a warning is.
+ * If the mic cannot be used, the same answers are one tap away.
  */
 export function CallCompanion({ lang, fields, onClose }: Props) {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [heard, setHeard] = useState('');
   const [mic, setMic] = useState<'on' | 'off'>('on');
   const [reading, setReading] = useState<Topic | null>(null);
-  const [practice, setPractice] = useState<Practice | null>(null);
-  /** bumps on every practice step, so a late voice or mic callback from an earlier step does nothing */
-  const run = useRef(0);
-  /** speaks the answer to what the officer just asked (set below, read inside the listen loop) */
-  const reply = useRef<((topic: Topic) => boolean) | undefined>(undefined);
+  /** what the complaint holds, plus anything said here */
+  const [known, setKnown] = useState<Fields>(fields);
+  const knownRef = useRef(known);
+  knownRef.current = known;
+  /** details just learned from what the person said (shown as "Noted") */
+  const [noted, setNoted] = useState(false);
+  /** the offline assistant's answer to a general question */
+  const [guide, setGuide] = useState<AssistReply | null>(null);
+  const chat = useRef<AssistState | null>(null);
+  /** handles one finished utterance (set below, read inside the listen loop) */
+  const handle = useRef<((text: string) => void) | undefined>(undefined);
   const listening = useRef<Listening | undefined>(undefined);
   const open = useRef(true);
   const paused = useRef(false);
@@ -64,30 +75,20 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
   const locale = SPEECH_LOCALE[lang];
 
   const answer = useCallback(
-    (topic: Topic): Answer => answerFor(topic, fields, { fraudLabel: (ft) => fraudLabel(lang, ft), timeLabel: (l) => localizeTime(l, lang) }),
-    [fields, lang],
+    (topic: Topic): Answer => answerFor(topic, known, { fraudLabel: (ft) => fraudLabel(lang, ft), timeLabel: (l) => localizeTime(l, lang) }),
+    [known, lang],
   );
 
-  const onHeard = useCallback((text: string) => {
-    const q = latestQuestion(text);
-    setHeard(q);
-    const found = detectTopics(q);
-    if (found.length) setTopics(found);
-  }, []);
-
-  /** keep listening for as long as the companion is open: each turn ends after a short pause */
+  /** keep listening for as long as the screen is open: each turn ends after a short pause */
   const startListening = useCallback(() => {
     if (!open.current || paused.current) return;
     listening.current = listen({
       locale,
       silenceMs: 1800,
-      onPartial: onHeard,
+      onPartial: (text) => setHeard(latestQuestion(maskSensitive(text).text, 24)),
       onFinal: (text) => {
-        onHeard(text);
-        // answer out loud; the mic resumes when Saathi has finished speaking
-        const found = detectTopics(latestQuestion(text));
-        if (found.length && reply.current?.(found[0])) return;
-        window.setTimeout(startListening, 150);
+        if (text.trim()) handle.current?.(text);
+        else window.setTimeout(startListening, 150);
       },
       onError: (code) => {
         if (code === 'not-allowed' || code === 'unsupported') {
@@ -98,7 +99,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
         window.setTimeout(startListening, 400);
       },
     });
-  }, [locale, onHeard]);
+  }, [locale]);
 
   useEffect(() => {
     open.current = true;
@@ -136,33 +137,6 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  /** read one answer aloud; the mic pauses meanwhile so Saathi does not hear itself */
-  const readOut = (topic: Topic, a: Answer) => {
-    if (reading === topic) {
-      stopSpeaking();
-      setReading(null);
-      paused.current = false;
-      startListening();
-      return;
-    }
-    paused.current = true;
-    listening.current?.abort();
-    setReading(topic);
-    const ok = speak(`${t(lang, LABEL[topic])}: ${a.speak}`, locale, {
-      rate: 0.85,
-      onEnd: () => {
-        setReading(null);
-        paused.current = false;
-        startListening();
-      },
-    });
-    if (!ok) {
-      setReading(null);
-      paused.current = false;
-      startListening();
-    }
-  };
-
   /** say a line, then go on: when the voice ends, or after a fallback wait if the device never reports the end */
   const say = (text: string, then: () => void) => {
     let finished = false;
@@ -173,97 +147,102 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
       window.clearTimeout(timer);
       then();
     };
-    timer = window.setTimeout(go, Math.min(12000, 1500 + text.length * 90));
-    speak(text, locale, { rate: 0.95, onEnd: go });
+    timer = window.setTimeout(go, Math.min(30000, 1500 + text.length * 90));
+    if (!speak(text, locale, { rate: 0.95, onEnd: go })) go();
   };
 
-  /** the last answer spoken, so Saathi does not answer its own voice if the mic picks it up */
-  const lastReply = useRef<{ topic: Topic; at: number } | null>(null);
-  reply.current = (topic) => {
-    const prev = lastReply.current;
-    if (prev && prev.topic === topic && Date.now() - prev.at < 4000) return false;
-    const a = answer(topic);
-    const text =
-      a.kind === 'value'
-        ? `${t(lang, LABEL[topic])}: ${a.speak}`
-        : t(lang, a.kind === 'warning' ? 'companion.otp' : a.kind === 'yourself' ? 'companion.personal' : a.kind === 'note' ? 'companion.ack' : 'companion.missing');
+  /** answer aloud, then listen again; the mic pauses meanwhile so Saathi does not hear itself */
+  const sayThenListen = (text: string, topic: Topic | null = null) => {
     paused.current = true;
     listening.current?.abort();
     setReading(topic);
     say(text, () => {
-      lastReply.current = { topic, at: Date.now() };
       setReading(null);
       paused.current = false;
       startListening();
     });
-    return true;
   };
 
-  /** one practice step: the pretend officer asks, Saathi shows the answer, then listens to the person say it */
-  function askStep(i: number) {
-    if (!open.current) return;
-    const my = ++run.current;
-    listening.current?.abort();
-    setHeard('');
-    if (i >= PRACTICE.length) {
-      setTopics([]);
-      setPractice({ step: i, phase: 'done' });
-      say(t(lang, 'companion.done'), () => undefined);
+  const opts = { fraudLabel: (ft: NonNullable<Fields['fraudType']>) => fraudLabel(lang, ft), timeLabel: (l: string) => localizeTime(l, lang) };
+  const lineFor = (topic: Topic, f: Fields): string => {
+    const a = answerFor(topic, f, opts);
+    if (a.kind === 'value') return `${t(lang, LABEL[topic])}: ${a.speak}`;
+    return t(lang, a.kind === 'warning' ? 'companion.otp' : a.kind === 'yourself' ? 'companion.personal' : a.kind === 'note' ? 'companion.ack' : 'companion.missing');
+  };
+
+  /** the last answer spoken, so Saathi does not answer its own voice if the mic picks it up */
+  const lastReply = useRef<{ topic: Topic; at: number } | null>(null);
+  const show = (next: { topics?: Topic[]; noted?: boolean; guide?: AssistReply | null }) => {
+    setTopics(next.topics ?? []);
+    setNoted(next.noted ?? false);
+    setGuide(next.guide ?? null);
+  };
+
+  handle.current = (raw) => {
+    setHeard(latestQuestion(maskSensitive(raw).text, 24));
+    const found = detectTopics(latestQuestion(raw));
+    // safety first: an OTP / PIN / password is never given, whatever else was said
+    if (found[0] === 'otp') {
+      show({ topics: ['otp'] });
+      sayThenListen(t(lang, 'companion.otp'), 'otp');
       return;
     }
-    const topic = PRACTICE[i];
-    setTopics([topic]);
-    setPractice({ step: i, phase: 'speaking' });
-    say(t(lang, QUESTION[topic] ?? 'companion.waiting'), () => {
-      if (run.current !== my || !open.current) return;
-      setPractice({ step: i, phase: 'listening' });
-      listenTurn(i, my);
-    });
-  }
-
-  /** listen for the person's answer; keep listening through silence and network blips until they say something */
-  function listenTurn(i: number, my: number) {
-    if (run.current !== my || !open.current) return;
-    listening.current = listen({
-      locale,
-      silenceMs: 1800,
-      onPartial: (text) => {
-        if (run.current === my) setHeard(text);
-      },
-      onFinal: (text) => {
-        if (run.current !== my) return;
-        if (!text.trim()) {
-          window.setTimeout(() => listenTurn(i, my), 150);
-          return;
-        }
-        setHeard(text);
-        window.setTimeout(() => run.current === my && askStep(i + 1), 900);
-      },
-      onError: (code) => {
-        if (run.current !== my) return;
-        // no mic: the person reads the answer and taps "Next question"
-        if (code === 'not-allowed' || code === 'unsupported') setMic('off');
-        else if (code !== 'aborted') window.setTimeout(() => listenTurn(i, my), 400);
-      },
-    });
-  }
-
-  const startPractice = () => {
+    // a new detail ("it was SBI", "5,000 rupees"): remember it and say so
+    const got = extract(raw).fields;
+    const learned = LEARNED.filter(([k]) => got[k] !== undefined && JSON.stringify(got[k]) !== JSON.stringify(knownRef.current[k]));
+    if (learned.length) {
+      const next: Fields = { ...knownRef.current };
+      for (const [k] of learned) (next as Record<string, unknown>)[k] = got[k];
+      knownRef.current = next;
+      setKnown(next);
+      const learnedTopics = learned.map(([, topic]) => topic);
+      show({ topics: learnedTopics, noted: true });
+      sayThenListen(`${t(lang, 'companion.noted')}. ${learnedTopics.map((topic) => lineFor(topic, next)).join('. ')}`, learnedTopics[0]);
+      return;
+    }
+    // a question about their own details
+    if (found.length) {
+      const prev = lastReply.current;
+      if (prev && prev.topic === found[0] && Date.now() - prev.at < 4000) {
+        window.setTimeout(startListening, 150); // our own voice, heard back
+        return;
+      }
+      lastReply.current = { topic: found[0], at: Date.now() };
+      show({ topics: found });
+      sayThenListen(lineFor(found[0], knownRef.current), found[0]);
+      return;
+    }
+    // anything else: what to do, is this a scam, ... the offline assistant answers
     paused.current = true;
-    stopSpeaking();
-    setReading(null);
-    askStep(0);
+    import('../lib/assist')
+      .then(({ respond, initialAssist }) => {
+        if (!open.current) return;
+        const next = respond(chat.current ?? initialAssist(), raw, lang);
+        chat.current = next;
+        const r = [...next.messages].reverse().find((m) => m.role === 'assistant')?.reply;
+        if (!r) throw new Error('no reply');
+        show({ guide: r });
+        sayThenListen(spokenText(r));
+      })
+      .catch(() => {
+        paused.current = false;
+        window.setTimeout(startListening, 400);
+      });
   };
 
-  const stopPractice = () => {
-    run.current++;
-    stopSpeaking();
-    listening.current?.abort();
-    setPractice(null);
-    setTopics([]);
-    setHeard('');
-    paused.current = false;
-    startListening();
+  /** a tile, or "Read it out" on a card */
+  const pick = (topic: Topic) => {
+    show({ topics: [topic] });
+  };
+  const readOut = (topic: Topic) => {
+    if (reading === topic) {
+      stopSpeaking();
+      setReading(null);
+      paused.current = false;
+      startListening();
+      return;
+    }
+    sayThenListen(lineFor(topic, knownRef.current), topic);
   };
 
   const card = (topic: Topic) => {
@@ -293,7 +272,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
             </p>
             <button
               type="button"
-              onClick={() => readOut(topic, a)}
+              onClick={() => readOut(topic)}
               aria-pressed={reading === topic}
               className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
             >
@@ -336,11 +315,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
         </div>
 
         <p className="mt-3 flex items-center gap-2 text-sm font-semibold" data-testid="companion-status" data-mic={mic}>
-          {practice ? (
-            <span data-testid="companion-practice-status">
-              {t(lang, practice.phase === 'speaking' ? 'companion.speaking' : practice.phase === 'listening' ? 'companion.yourTurn' : 'companion.done')}
-            </span>
-          ) : mic === 'on' ? (
+          {mic === 'on' ? (
             <>
               <span className="relative flex h-3 w-3" aria-hidden>
                 <span className="absolute inline-flex h-full w-full rounded-full bg-ok-600 opacity-60 motion-safe:animate-ping" />
@@ -354,56 +329,34 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
         </p>
         <p className="mt-1 text-sm leading-relaxed text-slate-300">{t(lang, 'companion.tip')}</p>
 
-        {practice ? (
-          <section className="mt-4 rounded-2xl border border-white/20 bg-white/5 p-4" data-testid="companion-practice-box" aria-live="polite">
-            <p className="flex items-center gap-2 text-sm font-semibold text-brand-100">
-              <SpeakerIcon size={18} /> {t(lang, 'companion.officer')}
-            </p>
-            <p className="mt-1 text-lg font-semibold leading-snug text-white" data-testid="companion-officer-line">
-              {practice.phase === 'done' ? t(lang, 'companion.done') : t(lang, QUESTION[PRACTICE[practice.step]] ?? 'companion.waiting')}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {practice.phase !== 'done' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopSpeaking();
-                    askStep(practice.step + 1);
-                  }}
-                  data-testid="companion-next"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-ink-900 transition hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-                >
-                  {t(lang, 'companion.next')}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={stopPractice}
-                data-testid="companion-stop-practice"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-              >
-                {t(lang, 'companion.stop')}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={startPractice}
-              data-testid="companion-practice"
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-2 text-center text-base font-semibold text-white transition hover:bg-white/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
-            >
-              <SpeakerIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.practice')}</span>
-            </button>
-            <p className="mt-1 text-sm text-slate-300">{t(lang, 'companion.practiceHint')}</p>
-          </div>
+        {heard && (
+          <p className="mt-4 text-base text-slate-200 [overflow-wrap:anywhere]" data-testid="companion-heard">
+            <span className="text-sm font-semibold text-slate-400">{t(lang, 'companion.heard')}:</span> “{heard}”
+          </p>
         )}
 
-        <section className="mt-5 space-y-3" aria-live="polite" aria-atomic="true" data-testid="companion-answers">
-          {topics.length ? (
+        <section className="mt-4 space-y-3" aria-live="polite" aria-atomic="true" data-testid="companion-answers">
+          {guide ? (
+            <div className="rounded-2xl bg-white p-4 text-ink-900 shadow-card" data-testid="companion-reply">
+              {guide.intro.map((line, i) => (
+                <p key={i} className="text-base leading-relaxed text-slate-700">
+                  {line}
+                </p>
+              ))}
+              {guide.steps.length > 0 && (
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-base leading-relaxed text-ink-900">
+                  {guide.steps.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ol>
+              )}
+              {guide.question && <p className="mt-2 text-base font-semibold text-ink-900">{guide.question}</p>}
+            </div>
+          ) : topics.length ? (
             <>
-              <p className="text-sm font-semibold uppercase tracking-wide text-brand-100">{t(lang, 'companion.asked')}</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand-100" data-testid={noted ? 'companion-noted' : undefined}>
+                {t(lang, noted ? 'companion.noted' : 'companion.asked')}
+              </p>
               {topics.map(card)}
             </>
           ) : (
@@ -411,19 +364,13 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
           )}
         </section>
 
-        {heard && (
-          <p className="mt-3 truncate text-sm text-slate-400" data-testid="companion-heard">
-            {t(lang, 'companion.heard')}: “{heard}”
-          </p>
-        )}
-
         <p className="mt-6 text-sm font-semibold text-brand-100">{t(lang, 'companion.tap')}</p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="companion-tiles">
           {TILE_TOPICS.map((topic) => (
             <button
               key={topic}
               type="button"
-              onClick={() => setTopics([topic])}
+              onClick={() => pick(topic)}
               aria-pressed={topics[0] === topic}
               data-testid={`companion-tile-${topic}`}
               className={`min-h-[52px] rounded-xl px-3 py-2 text-left text-sm font-semibold leading-tight transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${

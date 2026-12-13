@@ -30,7 +30,7 @@ About 1 minute of slides (roughly 10 seconds each; the speaker notes are two or 
 Open the live app on a phone in Chrome, microphone allowed, volume on, language set to हिन्दी.
 
 1. **Core task, live (about 90 s).** Tap the mic and say: "Abhi SBI ke naam se call aaya, OTP bataya, khate se 24,999 kat gaye." Saathi repeats ₹24,999 and SBI back. Tap "Prepare my complaint", answer the one question by voice, paste the debit SMS below so the UTR is found, and open the result screen.
-2. **Strongest feature (about 45 s).** Tap "Call 1930 with Saathi listening" and say, as the officer would: "Please tell me the UTR number." The UTR appears in large text. Then say "Tell me the OTP" to show the warning.
+2. **Strongest feature (about 45 s).** Tap "Ask Saathi by voice" and ask: "What is my UTR number?" The UTR appears in large text and is read aloud. Say a new detail ("It was Canara Bank") and Saathi notes it; ask "What should I do now?" for spoken next steps. Then say "Tell me the OTP" to show the warning.
 3. **If the mic or network fails:** tap "Try a sample" (the same flow, no speech needed), or type the story. That is also the answer to "what if voice fails".
 
 Debit SMS to keep in the clipboard:
