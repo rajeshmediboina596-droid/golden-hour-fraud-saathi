@@ -3,7 +3,7 @@ import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, ArrowIcon, BackIcon, PhoneIcon, RestartIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, ArrowIcon, BackIcon, MicIcon, PhoneIcon, RestartIcon, SpeakerIcon } from './components/Icons';
 import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
@@ -46,6 +46,8 @@ const WAKE_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'focusin'] as const
 /** The result screen (complaint, call script, bank letter) is not needed for first paint either. */
 const loadResult = () => import('./components/ResultScreen');
 const ResultScreen = lazy(() => loadResult().then((m) => ({ default: m.ResultScreen })));
+/** The call guide (listens to the 1930 officer, shows each answer) opens from home and chat too, not only the result screen. */
+const CallCompanion = lazy(() => import('./components/CallCompanion').then((m) => ({ default: m.CallCompanion })));
 
 /** Three common problems as one-tap starts on the home screen (labels already translated in all 11 languages). */
 const QUICK_PROBLEMS: FraudType[] = ['fake_bank_call', 'otp_shared', 'phishing_link'];
@@ -317,6 +319,17 @@ export default function App() {
   };
 
   /** "Prepare my complaint": hand the person's own words to the structured complaint builder. */
+  /** fields for the call guide: the complaint so far, else whatever the chat already told us */
+  const [guide, setGuide] = useState<Fields | null>(null);
+  const openGuide = async () => {
+    if (Object.keys(flow.fields).length > 0 || assist.messages.length === 0) {
+      setGuide({ ...flow.fields });
+      return;
+    }
+    const { extract } = await import('./lib/extract');
+    setGuide(extract(storyForComplaint(assist)).fields);
+  };
+
   const openComplaint = (seed?: string) => {
     stopSpeaking();
     demoToken.current++;
@@ -676,7 +689,15 @@ export default function App() {
         <main id="main" tabIndex={-1} className={isHome ? 'flex flex-1 flex-col focus:outline-none' : 'flex flex-1 flex-col px-4 py-4 focus:outline-none'}>
           {inAssist && !assistHome ? (
             <div className="flex flex-1 flex-col gap-4" data-testid="assist-chat">
-              <div className="-mb-2 flex justify-end">
+              <div className="-mb-2 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="assist-call-guide"
+                  onClick={() => void openGuide()}
+                  className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 rounded-full border border-danger-600/30 bg-white px-3 py-1 text-left text-sm font-semibold text-danger-700 shadow-card hover:bg-danger-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-600"
+                >
+                  <MicIcon size={16} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
+                </button>
                 <button
                   type="button"
                   data-testid="assist-restart"
@@ -769,6 +790,10 @@ export default function App() {
                       <PhoneIcon size={16} />
                       {t(lang, 'home.callNow')}
                     </a>
+                    <button type="button" data-testid="home-call-guide" onClick={() => void openGuide()} className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-2 text-left rounded-xl px-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-slate-100 active:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100">
+                      <MicIcon size={16} className="shrink-0" />
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
+                    </button>
                     <a
                       {...link('/how-it-works')}
                       data-testid="home-more"
@@ -844,6 +869,11 @@ export default function App() {
           else if (which === 'complaint') reset();
         }}
       />
+      {guide && (
+        <Suspense fallback={null}>
+          <CallCompanion lang={lang} fields={guide} onClose={() => setGuide(null)} />
+        </Suspense>
+      )}
     </div>
   );
 }
