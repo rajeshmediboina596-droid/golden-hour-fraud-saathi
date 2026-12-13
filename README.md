@@ -240,7 +240,7 @@ What the tests cover:
 
 | | |
 |---|---|
-| [`docs/pitch/saathi-finale.pptx`](docs/pitch/saathi-finale.pptx) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Finale PowerPoint (11 slides on the jury's four criteria, with speaker notes); the submission links, demo run sheet and answers to the mentors' questions |
+| [`docs/pitch/saathi-finale.pptx`](docs/pitch/saathi-finale.pptx) · [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Finale PowerPoint (6 slides for the 3-minute slot, on the jury's four criteria, with speaker notes); the submission links, demo run sheet and answers to the mentors' questions |
 | [`docs/pitch/pitch-deck.md`](docs/pitch/pitch-deck.md) · [PDF deck](docs/pitch/pitch-deck.pdf) · [project document](docs/pitch/project-document.pdf) | Problem, users, competition and moat, dependencies, launch plan, risks, impact |
 | [`docs/TECH_SUMMARY.md`](docs/TECH_SUMMARY.md) · [`docs/EVAL_QA.md`](docs/EVAL_QA.md) | Plain-English technical summary; likely jury questions with honest answers |
 | [`docs/demo/demo-script.md`](docs/demo/demo-script.md) | Timed 3-minute demo script |
