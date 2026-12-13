@@ -49,7 +49,7 @@ export function HowSection({ lang }: { lang: Lang }) {
           <span className="absolute bottom-6 left-[22px] top-6 w-0.5 bg-slate-300 sm:bottom-auto sm:left-6 sm:right-6 sm:top-[22px] sm:h-0.5 sm:w-auto" aria-hidden />
           {steps.map(([title, desc, Icon], i) => (
             <li key={title} className="relative flex gap-4 sm:flex-col">
-              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-base font-bold text-white ring-4 ring-slate-50" aria-hidden>
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-base font-bold text-white ring-4 ring-mist-50" aria-hidden>
                 {i + 1}
               </span>
               <span className="min-w-0">
@@ -103,7 +103,7 @@ export function FeaturesSection({ lang }: { lang: Lang }) {
 /** Every language written in its own script, large: the page's second memorable moment. Tap to switch. */
 export function LanguagesSection({ lang, onLang }: { lang: Lang; onLang: (l: Lang) => void }) {
   return (
-    <section id="languages" aria-labelledby="langs-title" className="defer-render scroll-mt-20 bg-ink-900 py-12 text-white sm:py-16" data-testid="languages">
+    <section id="languages" aria-labelledby="langs-title" className="ink-glow defer-render scroll-mt-20 py-12 text-white sm:py-16" data-testid="languages">
       <div className={wrap}>
         <h2 id="langs-title" className="text-balance font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-white sm:text-3xl">
           {t(lang, 'langs.title')}

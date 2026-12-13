@@ -44,13 +44,17 @@ export function Hero({ lang, scale, tool, actions }: HeroProps) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="border-b border-slate-200"
+      className="hero-wash border-b border-brand-100"
       style={scale !== 1 ? { zoom: 1 / scale } : undefined}
       data-testid="hero"
     >
       {/* minmax(0, …) lets long Tamil / Malayalam words and the chip row shrink instead of widening the page */}
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 px-4 pb-8 pt-4 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,448px)] lg:px-8 lg:py-16">
         <div className="min-w-0">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 shadow-card ring-1 ring-brand-100">
+            <span className="h-2 w-2 rounded-full bg-ok-400" aria-hidden />
+            {t(lang, 'home.badge')}
+          </p>
           <h1
             id="hero-title"
             className="text-balance font-display text-xl font-bold leading-tight tracking-[-0.015em] text-ink-900 [overflow-wrap:anywhere] min-[400px]:text-2xl sm:text-3xl lg:text-4xl"

@@ -91,7 +91,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
   return (
     <div className="space-y-4" data-testid="result-screen">
       {/* 1. done: what is ready, how long ago the money went, the key numbers */}
-      <div className="rounded-2xl bg-ink-900 p-4 text-white sm:p-6">
+      <div className="ink-glow rounded-2xl p-4 text-white shadow-lift sm:p-6">
         <p className="flex items-center gap-2 text-sm font-semibold text-slate-300">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ok-600 text-white" aria-hidden>
             <CheckIcon size={16} />

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer utilities {
-  /* Emphasis uses the display family: Manrope for Latin, Baloo / Anek for Indic
+  /* Emphasis uses the display family: Plus Jakarta Sans for Latin, Baloo / Anek for Indic
      (Anek ships one regular weight here, so bold Indic text must not be a faux-bold Anek) */
   .font-semibold,
   .font-bold {
@@ -47,7 +47,7 @@
     overflow-wrap: anywhere;
   }
   body {
-    @apply bg-slate-50 font-sans text-base text-slate-700 antialiased;
+    @apply bg-mist-50 font-sans text-base text-slate-700 antialiased;
     /* clip (not hidden): cuts off anything wider than the screen without making body a scroll box */
     overflow-x: clip;
     line-height: 1.6;
@@ -74,13 +74,13 @@
   }
   /* browser surfaces carry the palette too */
   ::selection {
-    background: rgb(29 78 216 / 0.2);
+    background: rgb(79 70 229 / 0.2);
   }
   input, textarea {
-    caret-color: #1d4ed8;
+    caret-color: #4f46e5;
   }
   :root {
-    accent-color: #1d4ed8;
+    accent-color: #4f46e5;
     color-scheme: light;
   }
   b, strong {
@@ -104,71 +104,77 @@
  * surface / text / border tokens in one place so both themes stay consistent.
  * The hero, header and coloured buttons are already dark and stay as they are.
  * ------------------------------------------------------------------------- */
-/* slate palette: #0F172A page, raised surfaces a step lighter, cool off-white text, light blue for links */
+/* deep-indigo palette: #13122B page, raised surfaces a step lighter, soft lavender text, light indigo links, teal for done */
 .dark {
   color-scheme: dark;
-  accent-color: #93c5fd;
+  accent-color: #a5b4fc;
 }
 .dark body {
-  background-color: #0f172a;
-  color: #cbd5e1;
+  background-color: #13122b;
+  color: #cfcde6;
 }
 .dark ::selection {
-  background: rgb(147 197 253 / 0.3);
+  background: rgb(165 180 252 / 0.3);
 }
 .dark input,
 .dark textarea {
-  caret-color: #93c5fd;
+  caret-color: #a5b4fc;
 }
 .dark .app-shell {
-  background: #0f172a;
+  background: #13122b;
 }
 /* surfaces */
+.dark .bg-mist-50 { background-color: #13122b; }
+.dark .bg-mist-100 { background-color: #1d1b3a; }
+.dark .bg-brand-100 { background-color: rgb(99 102 241 / 0.28); }
+.dark .bg-ok-100 { background-color: rgb(20 184 166 / 0.2); }
+.dark .border-brand-200 { border-color: #3730a3; }
+.dark .ring-mist-50 { --tw-ring-color: #13122b; }
 .dark .bg-white,
-.dark .hover\:bg-white:hover { background-color: #1e293b; }
-.dark .bg-white\/95 { background-color: rgb(30 41 59 / 0.95); }
-.dark .bg-slate-50 { background-color: #172033; }
+.dark .hover\:bg-white:hover { background-color: #1d1b3a; }
+.dark .bg-white\/95 { background-color: rgb(29 27 58 / 0.95); }
+.dark .bg-slate-50 { background-color: #181733; }
 .dark .bg-slate-100,
-.dark .hover\:bg-slate-100:hover { background-color: #273449; }
+.dark .hover\:bg-slate-100:hover { background-color: #25234a; }
 .dark .bg-brand-50,
-.dark .hover\:bg-brand-50:hover { background-color: rgb(37 99 235 / 0.18); }
-.dark .bg-ok-50 { background-color: rgb(22 163 74 / 0.14); }
-.dark .bg-ok-50\/60 { background-color: rgb(22 163 74 / 0.1); }
+.dark .hover\:bg-brand-50:hover { background-color: rgb(99 102 241 / 0.2); }
+.dark .bg-ok-50 { background-color: rgb(20 184 166 / 0.14); }
+.dark .bg-ok-50\/60 { background-color: rgb(20 184 166 / 0.1); }
 .dark .bg-warn-50 { background-color: rgb(245 158 11 / 0.12); }
 .dark .bg-danger-50 { background-color: rgb(220 38 38 / 0.14); }
 .dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
-.dark .from-brand-50 { --tw-gradient-from: rgb(37 99 235 / 0.14) var(--tw-gradient-from-position); --tw-gradient-to: rgb(37 99 235 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.dark .to-white { --tw-gradient-to: #1e293b var(--tw-gradient-to-position); }
-.dark .from-white { --tw-gradient-from: #1e293b var(--tw-gradient-from-position); --tw-gradient-to: rgb(30 41 59 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.dark .to-brand-50 { --tw-gradient-to: rgb(37 99 235 / 0.14) var(--tw-gradient-to-position); }
+.dark .from-brand-50 { --tw-gradient-from: rgb(99 102 241 / 0.14) var(--tw-gradient-from-position); --tw-gradient-to: rgb(37 99 235 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .to-white { --tw-gradient-to: #1d1b3a var(--tw-gradient-to-position); }
+.dark .from-white { --tw-gradient-from: #1d1b3a var(--tw-gradient-from-position); --tw-gradient-to: rgb(29 27 58 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .to-brand-50 { --tw-gradient-to: rgb(99 102 241 / 0.14) var(--tw-gradient-to-position); }
 /* text */
 .dark .text-ink-900,
-.dark .hover\:text-ink-900:hover { color: #f1f5f9; }
-.dark .text-slate-700 { color: #cbd5e1; }
-.dark .text-slate-600 { color: #a9b6c8; }
+.dark .hover\:text-ink-900:hover { color: #eeedfb; }
+.dark .text-slate-700 { color: #cfcde6; }
+.dark .text-slate-600 { color: #b1afcb; }
 .dark .text-slate-500,
-.dark .placeholder\:text-slate-500::placeholder { color: #94a3b8; }
-.dark .text-brand-700 { color: #93c5fd; }
-.dark .text-ok-700 { color: #5ee08f; }
+.dark .placeholder\:text-slate-500::placeholder { color: #9593b3; }
+.dark .text-brand-700 { color: #a5b4fc; }
+.dark .text-ok-700 { color: #5eead4; }
 .dark .text-warn-700 { color: #fbbf4d; }
 .dark .text-danger-700 { color: #ff9b9b; }
 .dark .text-amber-800 { color: #fcd068; }
 /* lines */
-.dark .border-slate-100 { border-color: #273449; }
-.dark .border-slate-200 { border-color: #334155; }
-.dark .border-slate-300 { border-color: #475569; }
-.dark .border-brand-100 { border-color: #1e3a8a; }
-.dark .border-brand-600 { border-color: #60a5fa; }
-.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #273449; }
+.dark .border-slate-100 { border-color: #25234a; }
+.dark .border-slate-200 { border-color: #33315e; }
+.dark .border-slate-300 { border-color: #42406f; }
+.dark .border-brand-100 { border-color: #3730a3; }
+.dark .border-brand-600 { border-color: #818cf8; }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #25234a; }
 .dark .ring-brand-100,
 .dark .focus\:ring-brand-100:focus,
-.dark .focus-visible\:ring-brand-100:focus-visible { --tw-ring-color: rgb(96 165 250 / 0.45); }
-.dark .ring-slate-300 { --tw-ring-color: #475569; }
+.dark .focus-visible\:ring-brand-100:focus-visible { --tw-ring-color: rgb(129 140 248 / 0.45); }
+.dark .ring-slate-300 { --tw-ring-color: #42406f; }
 .dark .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / 0.35); }
 .dark .shadow-card { --tw-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 6px 20px rgb(0 0 0 / 0.35); }
-.dark .disabled\:bg-slate-300:disabled { background-color: #475569; }
+.dark .disabled\:bg-slate-300:disabled { background-color: #42406f; }
 /* the header sits on the same charcoal as the page: a hairline keeps it distinct */
-.dark header { box-shadow: 0 1px 0 #273449; }
+.dark header { box-shadow: 0 1px 0 #25234a; }
 
 /* scrollbars: `color-scheme` above gives native light / dark scrollbars without forcing classic ones */
 
@@ -208,4 +214,24 @@ html:not([lang='en']) [data-l='en'] {
 /* The in-app confirm sheet (ConfirmDialog): the page behind it must not scroll. */
 html:has(dialog[open]) {
   overflow: hidden;
+}
+
+/* deep-indigo panels (result header, language wall) with two soft light pools */
+.ink-glow {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgb(45 212 191 / 0.22), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgb(99 102 241 / 0.4), transparent 65%),
+    #1e1b4b;
+}
+
+/* Soft-modern hero wash: two faint colour pools (indigo, teal) behind the voice card. Static, no motion. */
+.hero-wash {
+  background:
+    radial-gradient(60% 70% at 85% 0%, rgb(99 102 241 / 0.16), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(20 184 166 / 0.12), transparent 70%);
+}
+.dark .hero-wash {
+  background:
+    radial-gradient(60% 70% at 85% 0%, rgb(99 102 241 / 0.22), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgb(20 184 166 / 0.12), transparent 70%);
 }

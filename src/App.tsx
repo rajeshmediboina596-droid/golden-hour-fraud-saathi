@@ -568,7 +568,7 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell flex min-h-screen flex-col bg-slate-50">
+    <div className="app-shell flex min-h-screen flex-col bg-mist-50">
       <a
         href="#main"
         className="sr-only z-50 rounded-xl bg-white px-4 py-3 font-semibold text-ink-900 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:ring-4 focus:ring-brand-100"
@@ -729,7 +729,7 @@ export default function App() {
                 lang={lang}
                 scale={scale}
                 tool={
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-card sm:p-6">
+                  <div className="rounded-3xl border border-brand-100 bg-white p-4 text-center shadow-lift sm:p-6">
                     <h2 className="font-display text-xl font-bold leading-tight text-ink-900">{t(lang, 'home.title')}</h2>
                     <div className="mt-4">
                       <LanguagePicker lang={lang} onChange={setLang} tone="light" />
@@ -749,7 +749,7 @@ export default function App() {
                             data-testid={`quick-${f}`}
                             disabled={demo !== null || micState === 'processing'}
                             onClick={() => (inAssist ? submitAssist : submit)(fraudLabel(lang, f))}
-                            className="min-h-[44px] max-w-full rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-ink-900 transition-colors [overflow-wrap:anywhere] hover:border-brand-600 hover:bg-brand-50 active:bg-brand-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+                            className="min-h-[44px] max-w-full rounded-full border border-brand-100 bg-brand-50 px-4 text-sm font-semibold text-brand-700 transition-[background-color,border-color,transform] duration-150 ease-out [overflow-wrap:anywhere] hover:-translate-y-0.5 hover:border-brand-200 hover:bg-brand-100 active:translate-y-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
                           >
                             {fraudLabel(lang, f)}
                           </button>

@@ -7,19 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        // calm neutral base: Tailwind slate for every grey (text, borders, surfaces)
+        // soft modern: cool neutral greys (slate), deep-indigo ink, one indigo brand, teal for "done"
         slate: colors.slate,
-        // ink: header and headings (slate 900 / 800 / 700)
-        ink: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
-        // one brand blue: primary actions, links, focus (#1D4ED8 is 6.7:1 on white, #1E40AF 8.7:1)
-        brand: { 50: '#EFF6FF', 100: '#DBEAFE', 400: '#60A5FA', 500: '#2563EB', 600: '#1D4ED8', 700: '#1E40AF' },
-        ok: { 50: '#F0FDF4', 600: '#16A34A', 700: '#15803D' },
+        // ink: header, hero card, headings (indigo 950 / 900 / 800)
+        ink: { 900: '#1E1B4B', 800: '#272463', 700: '#312E81' },
+        // brand indigo: primary actions, links, focus (#4F46E5 is 6.3:1 on white, #4338CA 7.9:1)
+        brand: { 50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE', 400: '#818CF8', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA' },
+        // teal: success, collected ticks, the listening pulse (#0F766E is 5.5:1 on white)
+        ok: { 50: '#F0FDFA', 100: '#CCFBF1', 400: '#2DD4BF', 600: '#0F766E', 700: '#115E59' },
+        // the page: a very light lavender grey
+        mist: { 50: '#F6F6FB', 100: '#EEEEF7' },
         warn: { 50: '#FFFBEB', 500: '#F59E0B', 700: '#B45309' },
         danger: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
       },
       fontFamily: {
-        // Latin: Manrope (headings) + Inter (body). Indic glyphs fall through to Baloo / Anek per script.
-        display: ['Manrope', '"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Tamil"', '"Anek Malayalam"', '"Anek Bangla"', '"Anek Gujarati"', '"Anek Gurmukhi"', '"Anek Odia"', '"Inter Variable"', 'system-ui', 'sans-serif'],
+        // Latin: Plus Jakarta Sans (headings) + Inter (body). Indic glyphs fall through to Baloo / Anek per script.
+        display: ['"Plus Jakarta Sans"', '"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Tamil"', '"Anek Malayalam"', '"Anek Bangla"', '"Anek Gujarati"', '"Anek Gurmukhi"', '"Anek Odia"', '"Inter Variable"', 'system-ui', 'sans-serif'],
         sans: [
           '"Inter Variable"',
           '"Inter Fallback"',
@@ -42,6 +45,8 @@ export default {
       },
       // one type scale, in px so it does not depend on the root size: 14 (captions only), 16 (smallest body),
       // 18 (body), 20, 24, 28, 32, 40, 48
+      // softer shapes: controls 14px, cards 24px, large panels 28px
+      borderRadius: { xl: '14px', '2xl': '24px', '3xl': '28px' },
       fontSize: {
         xs: ['14px', '1.45'],
         sm: ['16px', '1.5'],
@@ -54,9 +59,11 @@ export default {
         '5xl': ['48px', '1.05'],
       },
       boxShadow: {
-        // one quiet elevation for cards; no coloured glow
-        card: '0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04)',
-        lift: '0 1px 2px rgba(15,23,42,0.08)',
+        // soft, layered elevation tinted with the ink colour
+        card: '0 1px 2px rgba(30,27,75,0.04), 0 8px 24px -12px rgba(30,27,75,0.14)',
+        lift: '0 2px 4px rgba(30,27,75,0.06), 0 16px 40px -16px rgba(30,27,75,0.22)',
+        // the mic: a soft indigo glow under the primary action
+        glow: '0 12px 32px -8px rgba(79,70,229,0.55)',
       },
       keyframes: {
         fill: {

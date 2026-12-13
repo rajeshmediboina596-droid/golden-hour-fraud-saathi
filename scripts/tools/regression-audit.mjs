@@ -186,6 +186,15 @@ for (const lang of LANGS) {
   await toResult(r.page);
   o.result = await overflow(r.page);
   await r.ctx.close();
+  // the page that holds what used to sit below the home mic (added 13 Dec; skipped on builds without it)
+  const h = await open({ width: 320, height: 640, lang, query: 'how-it-works?mute=1' });
+  if (await h.page.getByTestId('page-how-it-works').count()) {
+    await h.page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await h.page.waitForTimeout(300);
+    o.howItWorks = await overflow(h.page);
+    if (lang === 'en') results.smallTargets.howItWorks = await smallTargets(h.page);
+  }
+  await h.ctx.close();
   results.overflow[lang] = o;
   console.log('overflow', lang, JSON.stringify(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, `${v.pageOverflow}/${v.clippedCount}`]))));
 }
@@ -251,4 +260,4 @@ results.offscriptSummary = {
 await browser.close();
 fs.writeFileSync(`${out}/audit.json`, JSON.stringify(results, null, 2));
 const maxOverflow = Math.max(...Object.values(results.overflow).flatMap((o) => Object.values(o).map((v) => Math.max(v.pageOverflow, v.clippedCount))));
-console.log(JSON.stringify({ offscript: results.offscriptSummary, maxOverflowOrClipped: maxOverflow, smallTargets: { home: results.smallTargets.home.length, result: results.smallTargets.result.length }, tel1930: results.tel1930, consoleErrors: consoleErrors.length }, null, 1));
+console.log(JSON.stringify({ offscript: results.offscriptSummary, maxOverflowOrClipped: maxOverflow, smallTargets: Object.fromEntries(Object.entries(results.smallTargets).map(([k, v]) => [k, v.length])), tel1930: results.tel1930, consoleErrors: consoleErrors.length }, null, 1));

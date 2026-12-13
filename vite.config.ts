@@ -19,9 +19,9 @@ function inlineCss(): Plugin {
         source = source.replace(tag, () => `<style>${String(chunk.source)}</style>`);
         delete bundle[name];
       }
-      // preload the Latin fonts the first screen uses (Inter body, Manrope 700 / 800 headings): they arrive
+      // preload the Latin fonts the first screen uses (Inter body, Plus Jakarta Sans 700 / 800 headings): they arrive
       // with the HTML instead of swapping in later and re-laying-out the page
-      const fonts = Object.keys(bundle).filter((n) => /\/(?:inter-latin-400-normal|manrope-latin-(?:700|800)-normal)-[\w-]+\.woff2$/.test(n));
+      const fonts = Object.keys(bundle).filter((n) => /\/(?:inter-latin-400-normal|plus-jakarta-sans-latin-(?:700|800)-normal)-[\w-]+\.woff2$/.test(n));
       const links = fonts.map((n) => `<link rel="preload" href="/${n}" as="font" type="font/woff2" crossorigin>`).join('');
       // and the chosen language's own script fonts (heading + reading text), picked before first paint so a
       // Hindi / Tamil / ... headline doesn't repaint late (that repaint was the slow LCP); English needs none
