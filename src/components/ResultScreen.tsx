@@ -96,17 +96,17 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-ok-600 ring-4 ring-ok-600/25 motion-safe:animate-pop" aria-hidden>
             <CheckIcon size={24} />
           </div>
-          <h1 ref={headingRef} tabIndex={-1} className="text-[26px] font-semibold leading-tight text-white focus:outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold leading-tight text-white focus:outline-none">
             {t(lang, 'result.title')}
           </h1>
-          <p className="mt-1 text-[16px] text-brand-100">{t(lang, 'result.subtitle')}</p>
+          <p className="mt-1 text-sm text-brand-100">{t(lang, 'result.subtitle')}</p>
           <GoldenTimer lang={lang} time={flow.fields.time} />
           {glance.length > 0 && (
             <dl className="mt-4 grid grid-cols-2 gap-2" aria-label={t(lang, 'result.glance')} data-testid="glance">
               {glance.map(([label, value]) => (
                 <div key={label} className={`min-w-0 rounded-xl bg-white/10 px-3 py-2 ${label === 'UTR' ? 'col-span-2' : ''}`}>
-                  <dt className="truncate text-[13px] text-brand-100">{label}</dt>
-                  <dd className="nums break-all text-[17px] font-semibold text-white" title={value}>
+                  <dt className="truncate text-xs text-brand-100">{label}</dt>
+                  <dd className="nums break-all text-base font-semibold text-white" title={value}>
                     {value}
                   </dd>
                 </div>
@@ -116,15 +116,15 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         </div>
       </div>
 
-      <p role="note" className="flex items-start gap-2 rounded-2xl border border-warn-500/60 bg-warn-50 p-3 text-[15px] font-semibold text-ink-900" data-testid="official-note">
+      <p role="note" className="flex items-start gap-2 rounded-2xl border border-warn-500/60 bg-warn-50 p-3 text-sm font-semibold text-ink-900" data-testid="official-note">
         <AlertIcon size={20} className="mt-0.5 shrink-0 text-warn-700" />
         {t(lang, 'result.official')}
       </p>
 
       <ol className="grid gap-3">
         <li className="min-w-0 rounded-2xl border border-danger-600/30 bg-white p-4 shadow-card">
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-danger-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-600 text-[13px] text-white">1</span>{t(lang, 'result.step1')}</p>
-          <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step1Hint')}</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-danger-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger-600 text-xs text-white">1</span>{t(lang, 'result.step1')}</p>
+          <p className="mb-3 mt-1 text-sm text-slate-700">{t(lang, 'result.step1Hint')}</p>
           <a
             href="tel:1930"
             data-testid="call-1930"
@@ -137,22 +137,22 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
             type="button"
             onClick={() => setCompanion(true)}
             data-testid="open-companion"
-            className="mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border-2 border-danger-600 bg-white px-4 text-center text-[16px] font-bold leading-tight text-danger-700 transition hover:bg-danger-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
+            className="mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border-2 border-danger-600 bg-white px-4 text-center text-sm font-bold leading-tight text-danger-700 transition hover:bg-danger-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
           >
             <MicIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'companion.open')}</span>
           </button>
-          <p className="mt-1.5 text-[14px] text-slate-700">{t(lang, 'companion.openHint')}</p>
+          <p className="mt-1.5 text-sm text-slate-700">{t(lang, 'companion.openHint')}</p>
         </li>
         <li className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-brand-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[13px] text-white">2</span>{t(lang, 'result.step2')}</p>
-          <p className="mb-3 mt-1 text-[15px] text-slate-700">{t(lang, 'result.step2Hint')}</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-brand-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs text-white">2</span>{t(lang, 'result.step2')}</p>
+          <p className="mb-3 mt-1 text-sm text-slate-700">{t(lang, 'result.step2Hint')}</p>
           <div className="flex flex-wrap gap-2">
             <a
               href={PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="open-portal"
-              className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl border border-brand-600 px-4 py-2 text-[15px] font-semibold text-brand-700 transition-colors hover:bg-brand-50 active:scale-[0.98] [overflow-wrap:anywhere]"
+              className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-xl border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 active:scale-[0.98] [overflow-wrap:anywhere]"
             >
               {t(lang, 'btn.openPortal')} <ExternalIcon size={16} />
             </a>
@@ -163,13 +163,13 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       </ol>
 
       <nav aria-label={t(lang, 'result.jump')} className="-mx-4">
-        <p className="px-4 pb-1.5 text-[14px] font-semibold text-slate-700">{t(lang, 'result.jump')}</p>
+        <p className="px-4 pb-1.5 text-sm font-semibold text-slate-700">{t(lang, 'result.jump')}</p>
         <div className="scroll-x flex gap-2 overflow-x-auto px-4 pb-1">
           {nav.map(([id, key]) => (
             <a
               key={id}
               href={`#${id}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-[15px] font-semibold text-ink-900 shadow-sm hover:border-brand-600 hover:bg-brand-50"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 shadow-sm hover:border-brand-600 hover:bg-brand-50"
             >
               {t(lang, key)}
             </a>
@@ -197,7 +197,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-[15px] font-semibold text-brand-700 hover:bg-brand-50"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
         >
           <BackIcon size={18} /> {t(lang, 'btn.back')}
         </button>
@@ -205,7 +205,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           type="button"
           onClick={onReset}
           data-testid="start-over"
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-ink-900 hover:bg-slate-50"
+          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 hover:bg-slate-50"
         >
           {t(lang, 'btn.startOver')}
         </button>
@@ -216,7 +216,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
       <div className="sticky bottom-0 z-20 -mx-4 -mb-4 md:bottom-4 md:mx-0 md:mb-0">
         {/* short labels + min-w-0 so long Telugu / Kannada words (and 1.5x text) never push the bar off-screen */}
         <div
-          className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:rounded-3xl md:border md:pb-3 md:shadow-[0_8px_30px_rgba(24,25,26,0.12)]"
+          className="grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:rounded-3xl md:border md:pb-3 md:shadow-[0_8px_30px_rgba(15,23,42,0.12)]"
           data-testid="sticky-bar"
           // the two big buttons stay at 1x when the text-size control is raised, so they never cover a fifth of the screen
           style={scale && scale !== 1 ? { zoom: 1 / scale } : undefined}
@@ -224,7 +224,7 @@ export const ResultScreen = forwardRef<HTMLHeadingElement, Props>(function Resul
           <a
             href="tel:1930"
             data-testid="sticky-call"
-            className="flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-danger-600 px-2 text-center text-[15px] font-bold leading-tight text-white hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
+            className="flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-xl bg-danger-600 px-2 text-center text-sm font-bold leading-tight text-white hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
           >
             <PhoneIcon size={20} className="shrink-0" /> <span className="min-w-0 [overflow-wrap:anywhere]">{t(lang, 'btn.call1930')}</span>
           </a>

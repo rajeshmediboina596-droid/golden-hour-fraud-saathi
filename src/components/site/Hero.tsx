@@ -10,7 +10,7 @@ import type { Lang } from '../../lib/types';
 export function GoldenBand({ lang }: { lang: Lang }) {
   return (
     <figure className="max-w-xl" aria-labelledby="gh-label" data-testid="golden-hour">
-      <figcaption id="gh-label" className="flex items-center gap-2 text-[15px] font-semibold text-amber-200">
+      <figcaption id="gh-label" className="flex items-center gap-2 text-sm font-semibold text-amber-200">
         <span className="relative flex h-2.5 w-2.5" aria-hidden>
           <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-70 motion-safe:animate-ping" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-400" />
@@ -24,10 +24,10 @@ export function GoldenBand({ lang }: { lang: Lang }) {
         </span>
         <span className="flex-[2] rounded-full bg-white/10" />
       </div>
-      <ol className="mt-3 grid gap-x-4 gap-y-1.5 text-[15px] leading-snug sm:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)_minmax(0,1.6fr)]">
-        <li className="text-stone-300">{t(lang, 'gh.0')}</li>
+      <ol className="mt-3 grid gap-x-4 gap-y-1.5 text-sm leading-snug sm:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)_minmax(0,1.6fr)]">
+        <li className="text-slate-300">{t(lang, 'gh.0')}</li>
         <li className="font-semibold text-amber-100">{t(lang, 'gh.1')}</li>
-        <li className="text-stone-400">{t(lang, 'gh.2')}</li>
+        <li className="text-slate-400">{t(lang, 'gh.2')}</li>
       </ol>
     </figure>
   );
@@ -61,17 +61,17 @@ export function Hero({ lang, scale, tool, actions }: HeroProps) {
         aria-hidden
       />
       {/* minmax(0, …) lets long Tamil / Malayalam words and the chip row shrink instead of widening the page */}
-      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-6 px-4 pb-10 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:px-8 lg:pb-20 lg:pt-16">
+      <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-6 px-4 pb-10 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:px-8 lg:pb-20 lg:pt-16">
         {/* phones: the two left-column parts join the grid (headline, voice card, band); desktop: one centred column */}
         <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-10">
           <div className="order-1 min-w-0">
             <h1
               id="hero-title"
-              className="text-balance font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em] text-white [overflow-wrap:anywhere] min-[400px]:text-[34px] sm:text-[44px] lg:text-[52px]"
+              className="text-balance font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.02em] text-white [overflow-wrap:anywhere] min-[400px]:text-3xl sm:text-4xl lg:text-5xl"
             >
               {t(lang, 'hero.title')}
             </h1>
-            <p className="mt-3 max-w-[54ch] text-pretty text-[17px] leading-relaxed text-stone-300 lg:mt-5 lg:text-[19px]">{t(lang, 'hero.body')}</p>
+            <p className="mt-3 max-w-[54ch] text-pretty text-base leading-relaxed text-slate-300 lg:mt-5 lg:text-lg">{t(lang, 'hero.body')}</p>
           </div>
           <div className="order-3 min-w-0">
             <GoldenBand lang={lang} />

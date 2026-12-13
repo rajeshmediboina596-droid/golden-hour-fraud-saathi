@@ -4,8 +4,8 @@ import { LANGS, type Lang } from '../../lib/types';
 import { BetaTag, isBetaLang } from '../LanguagePicker';
 import { BankIcon, CheckIcon, ClockIcon, DocIcon, LockIcon, MicIcon, PhoneIcon, ShareIcon, ShieldIcon, SparkIcon } from '../Icons';
 
-const wrap = 'mx-auto w-full max-w-6xl px-4 lg:px-8';
-const h2 = 'text-balance font-display text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink-900 sm:text-[34px]';
+const wrap = 'mx-auto w-full max-w-[1280px] px-4 lg:px-8';
+const h2 = 'text-balance font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-ink-900 sm:text-3xl';
 
 /** Three figures, set as type: how big the problem is and that fast reporting works. */
 export function StatsBand({ lang }: { lang: Lang }) {
@@ -20,12 +20,12 @@ export function StatsBand({ lang }: { lang: Lang }) {
         <dl className="grid gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-slate-200">
           {stats.map(([value, label, tone]) => (
             <div key={label} className="flex flex-col-reverse sm:px-6 sm:first:pl-0">
-              <dt className="mt-1 max-w-[30ch] text-[15px] leading-snug text-slate-700">{t(lang, label)}</dt>
-              <dd className={`nums font-display text-[34px] font-extrabold leading-none tracking-[-0.02em] sm:text-[40px] ${tone}`}>{value}</dd>
+              <dt className="mt-1 max-w-[30ch] text-sm leading-snug text-slate-700">{t(lang, label)}</dt>
+              <dd className={`nums font-display text-3xl font-extrabold leading-none tracking-[-0.02em] sm:text-4xl ${tone}`}>{value}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-[13px] leading-snug text-slate-700">{t(lang, 'stats.source')}</p>
+        <p className="mt-6 text-xs leading-snug text-slate-700">{t(lang, 'stats.source')}</p>
       </div>
     </section>
   );
@@ -49,16 +49,16 @@ export function HowSection({ lang }: { lang: Lang }) {
           <span className="absolute bottom-6 left-[22px] top-6 w-0.5 bg-slate-300 sm:bottom-auto sm:left-6 sm:right-6 sm:top-[22px] sm:h-0.5 sm:w-auto" aria-hidden />
           {steps.map(([title, desc, Icon], i) => (
             <li key={title} className="relative flex gap-4 sm:flex-col">
-              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-[18px] font-bold text-white ring-4 ring-[#F3F2EF]" aria-hidden>
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 font-display text-base font-bold text-white ring-4 ring-slate-50" aria-hidden>
                 {i + 1}
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-[19px] font-bold leading-tight text-ink-900 [overflow-wrap:anywhere]">
+                <span className="block font-display text-lg font-bold leading-tight text-ink-900 [overflow-wrap:anywhere]">
                   <Icon size={18} className="mr-2 inline-block align-[-2px] text-brand-600" />
                   <span className="sr-only">{i + 1}. </span>
                   {t(lang, title)}
                 </span>
-                <span className="mt-1 block text-[16px] leading-relaxed text-slate-700 [overflow-wrap:anywhere]">{t(lang, desc)}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">{t(lang, desc)}</span>
               </span>
             </li>
           ))}
@@ -83,14 +83,14 @@ export function FeaturesSection({ lang }: { lang: Lang }) {
         <h2 id="feat-title" className={h2}>
           {t(lang, 'feat.title')}
         </h2>
-        <p className="mt-2 max-w-[60ch] text-[17px] leading-relaxed text-slate-700">{t(lang, 'feat.lead')}</p>
+        <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-slate-700">{t(lang, 'feat.lead')}</p>
         <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(([title, desc, Icon]) => (
             <li key={title} className="flex gap-4 border-t border-slate-200 py-5">
               <Icon size={22} className="mt-0.5 shrink-0 text-brand-600" />
               <div className="min-w-0">
-                <h3 className="font-display text-[18px] font-bold leading-snug text-ink-900">{t(lang, title)}</h3>
-                <p className="mt-1 text-[16px] leading-relaxed text-slate-700">{t(lang, desc)}</p>
+                <h3 className="font-display text-base font-bold leading-snug text-ink-900">{t(lang, title)}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{t(lang, desc)}</p>
               </div>
             </li>
           ))}
@@ -105,10 +105,10 @@ export function LanguagesSection({ lang, onLang }: { lang: Lang; onLang: (l: Lan
   return (
     <section id="languages" aria-labelledby="langs-title" className="defer-render scroll-mt-20 bg-ink-900 py-12 text-white sm:py-16" data-testid="languages">
       <div className={wrap}>
-        <h2 id="langs-title" className="text-balance font-display text-[28px] font-bold leading-tight tracking-[-0.015em] text-white sm:text-[34px]">
+        <h2 id="langs-title" className="text-balance font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-white sm:text-3xl">
           {t(lang, 'langs.title')}
         </h2>
-        <p className="mt-2 max-w-[60ch] text-[17px] leading-relaxed text-stone-300">{t(lang, 'langs.body')}</p>
+        <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-slate-300">{t(lang, 'langs.body')}</p>
         <ul className="mt-8 flex flex-wrap gap-x-2 gap-y-2 sm:gap-x-3">
           {LANGS.map((l) => {
             const active = l === lang;
@@ -120,18 +120,18 @@ export function LanguagesSection({ lang, onLang }: { lang: Lang; onLang: (l: Lan
                   aria-pressed={active}
                   onClick={() => onLang(l)}
                   data-testid={`langwall-${l}`}
-                  className={`lang-name min-h-[52px] rounded-2xl px-3 text-[26px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-[36px] ${
-                    active ? 'bg-white text-ink-900' : 'text-stone-300 hover:bg-white/10 hover:text-white'
+                  className={`lang-name min-h-[52px] rounded-2xl px-3 text-2xl font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-4xl ${
+                    active ? 'bg-white text-ink-900' : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {LANG_NAMES[l]}
-                  {isBetaLang(l) && <BetaTag lang={lang} className="sm:text-[12px]" />}
+                  {isBetaLang(l) && <BetaTag lang={lang} className="sm:text-xs" />}
                 </button>
               </li>
             );
           })}
         </ul>
-        <p className="mt-8 flex max-w-[70ch] items-start gap-2 text-[14px] leading-relaxed text-stone-400">
+        <p className="mt-8 flex max-w-[70ch] items-start gap-2 text-sm leading-relaxed text-slate-400">
           <SparkIcon size={16} className="mt-0.5 shrink-0" />
           {t(lang, 'langs.note')}
         </p>
@@ -160,8 +160,8 @@ export function SafetySection({ lang, children }: { lang: Lang; children?: React
                 <Icon size={20} />
               </span>
               <div className="min-w-0">
-                <h3 className="font-display text-[18px] font-bold leading-snug text-ink-900">{t(lang, title)}</h3>
-                <p className="mt-1 text-[16px] leading-relaxed text-slate-700">{t(lang, desc)}</p>
+                <h3 className="font-display text-base font-bold leading-snug text-ink-900">{t(lang, title)}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{t(lang, desc)}</p>
               </div>
             </li>
           ))}
@@ -189,13 +189,13 @@ export function FaqSection({ lang }: { lang: Lang }) {
         <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200 lg:mt-0">
           {qa.map(([q, a]) => (
             <details key={q} className="group">
-              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-[18px] font-bold leading-snug text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-base font-bold leading-snug text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 [&::-webkit-details-marker]:hidden">
                 {t(lang, q)}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[20px] leading-none text-slate-700 transition-transform group-open:rotate-45" aria-hidden>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 text-lg leading-none text-slate-700 transition-transform group-open:rotate-45" aria-hidden>
                   +
                 </span>
               </summary>
-              <p className="pb-4 pr-12 text-[16px] leading-relaxed text-slate-700">{t(lang, a)}</p>
+              <p className="pb-4 pr-12 text-sm leading-relaxed text-slate-700">{t(lang, a)}</p>
             </details>
           ))}
         </div>

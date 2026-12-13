@@ -52,7 +52,7 @@ export function HowToVideo({ title = 'How to use Saathi' }: { title?: string }) 
         href={`https://www.youtube.com/watch?v=${id}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         data-testid="youtube-link"
       >
         Watch on YouTube <ExternalIcon size={15} />

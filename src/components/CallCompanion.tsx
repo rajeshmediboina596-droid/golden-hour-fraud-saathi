@@ -149,35 +149,35 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
       return (
         <div key={topic} role="alert" className="flex items-start gap-3 rounded-2xl bg-danger-600 p-4 text-white" data-testid="companion-warning">
           <LockIcon size={26} className="mt-0.5 shrink-0" />
-          <p className="text-[19px] font-semibold leading-snug">{t(lang, 'companion.otp')}</p>
+          <p className="text-lg font-semibold leading-snug">{t(lang, 'companion.otp')}</p>
         </div>
       );
     if (a.kind === 'yourself' || a.kind === 'note')
       return (
         <div key={topic} className="rounded-2xl bg-white/10 p-4" data-testid={`companion-${a.kind}`}>
-          <p className="text-[15px] font-semibold text-brand-100">{label}</p>
-          <p className="mt-1 text-[19px] font-semibold leading-snug text-white">{t(lang, a.kind === 'yourself' ? 'companion.personal' : 'companion.ack')}</p>
+          <p className="text-sm font-semibold text-brand-100">{label}</p>
+          <p className="mt-1 text-lg font-semibold leading-snug text-white">{t(lang, a.kind === 'yourself' ? 'companion.personal' : 'companion.ack')}</p>
         </div>
       );
     return (
       <div key={topic} className="rounded-2xl bg-white p-4 text-ink-900 shadow-card" data-testid="companion-answer" data-topic={topic}>
-        <p className="text-[15px] font-semibold text-slate-700">{label}</p>
+        <p className="text-sm font-semibold text-slate-700">{label}</p>
         {a.kind === 'value' ? (
           <>
-            <p className="nums mt-1 break-words text-[34px] font-bold leading-tight tracking-wide text-ink-900 sm:text-[42px]" data-testid="companion-value">
+            <p className="nums mt-1 break-words text-3xl font-bold leading-tight tracking-wide text-ink-900 sm:text-4xl" data-testid="companion-value">
               {a.value}
             </p>
             <button
               type="button"
               onClick={() => readOut(topic, a)}
               aria-pressed={reading === topic}
-              className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-600 px-4 text-[16px] font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
+              className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
             >
               <SpeakerIcon size={20} /> {t(lang, 'companion.read')}
             </button>
           </>
         ) : (
-          <p className="mt-1 flex items-start gap-2 text-[18px] font-semibold text-warn-700" data-testid="companion-missing">
+          <p className="mt-1 flex items-start gap-2 text-base font-semibold text-warn-700" data-testid="companion-missing">
             <AlertIcon size={20} className="mt-1 shrink-0" /> {t(lang, 'companion.missing')}
           </p>
         )}
@@ -196,7 +196,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
     >
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
         <div className="flex items-center gap-3">
-          <h2 id="companion-title" className="min-w-0 flex-1 text-[19px] font-semibold text-brand-100">
+          <h2 id="companion-title" className="min-w-0 flex-1 text-lg font-semibold text-brand-100">
             {t(lang, 'companion.title')}
           </h2>
           <button
@@ -211,7 +211,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
           </button>
         </div>
 
-        <p className="mt-3 flex items-center gap-2 text-[16px] font-semibold" data-testid="companion-status" data-mic={mic}>
+        <p className="mt-3 flex items-center gap-2 text-sm font-semibold" data-testid="companion-status" data-mic={mic}>
           {mic === 'on' ? (
             <>
               <span className="relative flex h-3 w-3" aria-hidden>
@@ -224,26 +224,26 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
             <span className="text-warn-500">{t(lang, 'companion.noMic')}</span>
           )}
         </p>
-        <p className="mt-1 text-[14px] leading-relaxed text-stone-300">{t(lang, 'companion.tip')}</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-300">{t(lang, 'companion.tip')}</p>
 
         <section className="mt-5 space-y-3" aria-live="polite" aria-atomic="true" data-testid="companion-answers">
           {topics.length ? (
             <>
-              <p className="text-[15px] font-semibold uppercase tracking-wide text-brand-100">{t(lang, 'companion.asked')}</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand-100">{t(lang, 'companion.asked')}</p>
               {topics.map(card)}
             </>
           ) : (
-            <p className="rounded-2xl border border-dashed border-white/25 p-5 text-[18px] text-stone-200">{t(lang, 'companion.waiting')}</p>
+            <p className="rounded-2xl border border-dashed border-white/25 p-5 text-base text-slate-200">{t(lang, 'companion.waiting')}</p>
           )}
         </section>
 
         {heard && (
-          <p className="mt-3 truncate text-[14px] text-stone-400" data-testid="companion-heard">
+          <p className="mt-3 truncate text-sm text-slate-400" data-testid="companion-heard">
             {t(lang, 'companion.heard')}: “{heard}”
           </p>
         )}
 
-        <p className="mt-6 text-[15px] font-semibold text-brand-100">{t(lang, 'companion.tap')}</p>
+        <p className="mt-6 text-sm font-semibold text-brand-100">{t(lang, 'companion.tap')}</p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="companion-tiles">
           {TILE_TOPICS.map((topic) => (
             <button
@@ -252,7 +252,7 @@ export function CallCompanion({ lang, fields, onClose }: Props) {
               onClick={() => setTopics([topic])}
               aria-pressed={topics[0] === topic}
               data-testid={`companion-tile-${topic}`}
-              className={`min-h-[52px] rounded-xl px-3 py-2 text-left text-[15px] font-semibold leading-tight transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
+              className={`min-h-[52px] rounded-xl px-3 py-2 text-left text-sm font-semibold leading-tight transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
                 topics[0] === topic ? 'bg-brand-600 text-white' : 'bg-white/10 text-white hover:bg-white/20'
               }`}
             >

@@ -71,7 +71,7 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
       {lg ? (
         <div className="flex min-h-[28px] items-center gap-2">
           {listening && <Bars />}
-          <span className={`text-[17px] font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-ink-900'}`}>{caption}</span>
+          <span className={`text-base font-semibold ${listening ? (dark ? 'text-red-200' : 'text-danger-700') : dark ? 'text-white' : 'text-ink-900'}`}>{caption}</span>
         </div>
       ) : (
         <span className="sr-only">{caption}</span>

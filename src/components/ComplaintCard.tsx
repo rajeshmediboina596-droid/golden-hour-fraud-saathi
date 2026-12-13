@@ -203,8 +203,8 @@ export function ComplaintCard({ lang, fields, complaint, onEdit, translate = fal
       </dl>
       {complaint.lines.some((l) => l.missing) && <p className="mt-2 text-sm text-warn-700">{t(lang, 'result.missingWarn')}</p>}
       <details className="mt-3 rounded-xl bg-slate-50 p-3">
-        <summary className="min-h-[44px] cursor-pointer py-2.5 text-[15px] font-semibold text-ink-900">{t(lang, 'result.complaintText')}</summary>
-        <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-[15px] leading-relaxed text-slate-700" data-testid="complaint-text">
+        <summary className="min-h-[44px] cursor-pointer py-2.5 text-sm font-semibold text-ink-900">{t(lang, 'result.complaintText')}</summary>
+        <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-slate-700" data-testid="complaint-text">
           {complaint.text}
         </pre>
       </details>

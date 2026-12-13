@@ -7,12 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // warm neutrals everywhere (stone, not the blue-tinted slate) so greys sit with charcoal + rust
-        slate: colors.stone,
-        // charcoal ink: header, hero, headings
-        ink: { 900: '#18191A', 800: '#232426', 700: '#303134' },
-        // rust: primary actions, links, focus (#87482D is 7:1 on white)
-        brand: { 50: '#FBF3EE', 100: '#F3DFD3', 400: '#C0754F', 500: '#A55A39', 600: '#87482D', 700: '#6B3822' },
+        // calm neutral base: Tailwind slate for every grey (text, borders, surfaces)
+        slate: colors.slate,
+        // ink: header and headings (slate 900 / 800 / 700)
+        ink: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
+        // one brand blue: primary actions, links, focus (#1D4ED8 is 6.7:1 on white, #1E40AF 8.7:1)
+        brand: { 50: '#EFF6FF', 100: '#DBEAFE', 400: '#60A5FA', 500: '#2563EB', 600: '#1D4ED8', 700: '#1E40AF' },
         ok: { 50: '#F0FDF4', 600: '#16A34A', 700: '#15803D' },
         warn: { 50: '#FFFBEB', 500: '#F59E0B', 700: '#B45309' },
         danger: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
@@ -40,10 +40,23 @@ export default {
           'sans-serif',
         ],
       },
-      fontSize: { base: ['18px', '1.6'] },
+      // one type scale, in px so it does not depend on the root size: 14 (captions only), 16 (smallest body),
+      // 18 (body), 20, 24, 28, 32, 40, 48
+      fontSize: {
+        xs: ['14px', '1.45'],
+        sm: ['16px', '1.5'],
+        base: ['18px', '1.6'],
+        lg: ['20px', '1.5'],
+        xl: ['24px', '1.3'],
+        '2xl': ['28px', '1.25'],
+        '3xl': ['32px', '1.15'],
+        '4xl': ['40px', '1.1'],
+        '5xl': ['48px', '1.05'],
+      },
       boxShadow: {
-        card: '0 1px 2px rgba(24,25,26,0.06), 0 4px 16px rgba(24,25,26,0.07)',
-        lift: '0 8px 30px rgba(135,72,45,0.28)',
+        // one quiet elevation for cards; no coloured glow
+        card: '0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04)',
+        lift: '0 1px 2px rgba(15,23,42,0.08)',
       },
       keyframes: {
         fill: {

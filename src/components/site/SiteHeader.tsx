@@ -79,14 +79,14 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900 text-white" data-testid="site-header">
-      <div ref={barRef} className="mx-auto flex h-16 w-full max-w-6xl items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
+      <div ref={barRef} className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
         <a ref={brandRef} {...link('/')} className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Saathi">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-inner" aria-hidden>
             <ShieldIcon size={22} />
           </span>
           <span className="hidden min-[420px]:block">
-            <span className="block font-display text-[20px] font-bold leading-none tracking-[-0.01em]">Saathi</span>
-            <span className="mt-0.5 hidden text-[12px] leading-tight text-brand-100 xl:block">{t(lang, 'app.tagline')}</span>
+            <span className="block font-display text-lg font-bold leading-none tracking-[-0.01em]">Saathi</span>
+            <span className="mt-0.5 hidden text-xs leading-tight text-brand-100 xl:block">{t(lang, 'app.tagline')}</span>
           </span>
         </a>
 
@@ -102,7 +102,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
                 key={id}
                 {...link(id)}
                 aria-current={route === id ? 'page' : undefined}
-                className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 text-[15px] font-semibold text-stone-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
+                className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
               >
                 {t(lang, key)}
               </a>
@@ -127,7 +127,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
           <a
             href="tel:1930"
             data-testid="header-call-1930"
-            className="ml-1 hidden min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-danger-600 px-4 text-[15px] font-bold text-white transition hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40 lg:inline-flex"
+            className="ml-1 hidden min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-danger-600 px-4 text-sm font-bold text-white transition hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40 lg:inline-flex"
           >
             <PhoneIcon size={18} /> {t(lang, 'btn.call1930')}
           </a>
@@ -149,14 +149,14 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
 
       {nav && open && (
         <nav id="site-menu" aria-label={t(lang, 'nav.menu')} className={`border-t border-white/10 bg-ink-900 ${crowded ? '' : 'xl:hidden'}`} data-testid="site-menu">
-          <ul className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
+          <ul className="mx-auto max-w-[1280px] px-3 py-2 sm:px-4">
             {([['/', 'page.home'], ...PAGES] as const).map(([id, key]) => (
               <li key={id}>
                 <a
                   {...link(id)}
                   aria-current={route === id ? 'page' : undefined}
                   onClickCapture={() => setOpen(false)}
-                  className="flex min-h-[52px] items-center rounded-xl px-3 text-[17px] font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-[current=page]:bg-white/10 aria-[current=page]:text-amber-200"
+                  className="flex min-h-[52px] items-center rounded-xl px-3 text-base font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white aria-[current=page]:bg-white/10 aria-[current=page]:text-amber-200"
                 >
                   {t(lang, key)}
                 </a>
@@ -165,7 +165,7 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
             <li className="py-2">
               <a
                 href="tel:1930"
-                className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-danger-600 px-4 text-[17px] font-bold text-white hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40"
+                className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-danger-600 px-4 text-base font-bold text-white hover:bg-danger-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40"
               >
                 <PhoneIcon size={20} /> {t(lang, 'btn.call1930')}
               </a>

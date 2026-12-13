@@ -37,7 +37,7 @@ export function ShareButton({ lang, text, testId = 'share-family' }: { lang: Lan
       type="button"
       onClick={() => void onClick()}
       data-testid={testId}
-      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-ink-900 transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
     >
       {done ? <CheckIcon size={18} className="shrink-0" /> : <ShareIcon size={18} className="shrink-0" />}
       <span aria-live="polite" className="min-w-0 [overflow-wrap:anywhere]">{done ? t(lang, 'share.done') : t(lang, 'share.btn')}</span>

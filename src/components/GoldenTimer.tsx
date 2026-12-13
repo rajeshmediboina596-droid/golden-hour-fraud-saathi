@@ -29,7 +29,7 @@ export function GoldenTimer({ lang, time }: { lang: Lang; time?: TimeInfo }) {
   const hot = inGoldenHour(g);
   return (
     <p
-      className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-[15px] font-semibold leading-snug ${
+      className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-sm font-semibold leading-snug ${
         hot ? 'border-amber-300/40 bg-amber-400/15 text-amber-100' : 'border-white/15 bg-white/10 text-brand-100'
       }`}
       data-testid="golden-timer"

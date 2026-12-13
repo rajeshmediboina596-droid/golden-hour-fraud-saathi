@@ -41,7 +41,7 @@ function Chip({ children, onClick, testId, block }: { children: ReactNode; onCli
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className={`min-h-[44px] shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-[16px] font-semibold text-ink-900 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+      className={`min-h-[44px] shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 shadow-sm transition hover:border-brand-600 hover:bg-brand-50 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
         block ? 'w-full text-left' : 'whitespace-nowrap'
       }`}
     >
@@ -114,7 +114,7 @@ export function ComposerDock(props: Props) {
         placeholder={t(lang, 'input.placeholder')}
         autoComplete="off"
         enterKeyHint="send"
-        className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-[17px] text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+        className="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-base text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
       />
       <button
         type="submit"
@@ -137,7 +137,7 @@ export function ComposerDock(props: Props) {
       aria-label={typingOpen ? t(lang, 'home.hideTyping') : t(lang, 'home.typeInstead')}
       className={
         home
-          ? `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[16px] font-semibold focus-visible:outline-none focus-visible:ring-2 ${dark ? 'text-white hover:bg-white/10 focus-visible:ring-white' : 'text-brand-700 hover:bg-brand-50 focus-visible:ring-brand-600'}`
+          ? `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 ${dark ? 'text-white hover:bg-white/10 focus-visible:ring-white' : 'text-brand-700 hover:bg-brand-50 focus-visible:ring-brand-600'}`
           : `flex h-12 w-12 items-center justify-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
               typingOpen ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-300 bg-white text-ink-900 hover:border-brand-600'
             }`
@@ -149,7 +149,7 @@ export function ComposerDock(props: Props) {
   );
 
   const errorNote = errKey && (
-    <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-[15px] text-ink-900">
+    <p role="alert" data-testid="mic-error" className="flex items-start gap-2 rounded-xl border border-warn-500/50 bg-warn-50 px-3 py-2 text-sm text-ink-900">
       <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
       {t(lang, errKey)}
     </p>
@@ -158,7 +158,7 @@ export function ComposerDock(props: Props) {
   const liveTranscript = partial && micState === 'listening' && (
     <div className="flex items-start gap-2 rounded-2xl border border-danger-600/20 bg-danger-50 px-3 py-2" aria-live="polite" data-testid="partial">
       <Bars />
-      <p className="min-w-0 flex-1 text-[16px] text-ink-900">
+      <p className="min-w-0 flex-1 text-sm text-ink-900">
         <span className="font-semibold text-danger-700">{t(lang, 'mic.heard')}: </span>
         {partial}
       </p>
@@ -184,7 +184,7 @@ export function ComposerDock(props: Props) {
   return (
     <div className="space-y-3" data-testid="composer">
       {!busy && (asking === 'bank' || asking === 'time' || asking === 'fraudType') && (
-        <p className="text-[14px] font-semibold text-slate-700">{t(lang, 'chip.tapOne')}</p>
+        <p className="text-sm font-semibold text-slate-700">{t(lang, 'chip.tapOne')}</p>
       )}
       {asking === 'bank' && !busy && (
         <ChipRow label={t(lang, 'fields.bank')}>
@@ -224,7 +224,7 @@ export function ComposerDock(props: Props) {
             setSms('');
           }}
         >
-          <label htmlFor="sms-input" className="mb-1.5 block text-[15px] font-semibold text-ink-900">
+          <label htmlFor="sms-input" className="mb-1.5 block text-sm font-semibold text-ink-900">
             {t(lang, 'sms.title')}
           </label>
           <textarea
@@ -234,16 +234,16 @@ export function ComposerDock(props: Props) {
             onChange={(e) => setSms(e.target.value)}
             placeholder={t(lang, 'sms.placeholder')}
             rows={2}
-            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-[16px] text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-sm text-ink-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100"
           />
           {/* wraps on small phones with large text, so long words never widen the page */}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span className="min-w-0 flex-1 basis-40 text-[13px] leading-snug text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'sms.privacy')}</span>
+            <span className="min-w-0 flex-1 basis-40 text-xs leading-snug text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'sms.privacy')}</span>
             <button
               type="submit"
               disabled={!sms.trim() || busy}
               data-testid="sms-submit"
-              className="ml-auto min-h-[44px] max-w-full shrink-0 rounded-xl bg-brand-600 px-4 text-[15px] [overflow-wrap:anywhere] font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
+              className="ml-auto min-h-[44px] max-w-full shrink-0 rounded-xl bg-brand-600 px-4 text-sm [overflow-wrap:anywhere] font-semibold text-white transition hover:bg-brand-700 disabled:bg-slate-300"
             >
               {t(lang, 'btn.findUtr')}
             </button>
@@ -256,7 +256,7 @@ export function ComposerDock(props: Props) {
           type="button"
           onClick={props.onPrepare}
           data-testid="prepare-button"
-          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-ok-600 px-4 text-[18px] font-semibold text-white shadow-card transition hover:bg-ok-700 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ok-600/30"
+          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-ok-600 px-4 text-base font-semibold text-white shadow-card transition hover:bg-ok-700 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ok-600/30"
         >
           <CheckIcon size={22} />
           {t(lang, 'btn.prepare')}
@@ -274,7 +274,7 @@ export function ComposerDock(props: Props) {
           {micUsable && <MicButton state={micState} onClick={props.onMic} size="md" disabled={demo} label={micLabel} caption={micCaption} />}
         </div>
         {micUsable && (
-          <p className={`col-span-3 row-start-2 text-center text-[14px] font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
+          <p className={`col-span-3 row-start-2 text-center text-sm font-semibold ${micState === 'listening' ? 'text-danger-700' : 'text-slate-700'}`} aria-hidden>
             {micCaption}
           </p>
         )}
@@ -284,7 +284,7 @@ export function ComposerDock(props: Props) {
               type="button"
               data-testid="skip-button"
               onClick={() => props.onSkip(t(lang, 'btn.skip'))}
-              className="min-h-[48px] max-w-full rounded-full border border-warn-500 bg-warn-50 px-5 text-[14px] font-semibold leading-tight text-ink-900 transition [overflow-wrap:anywhere] hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
+              className="min-h-[48px] max-w-full rounded-full border border-warn-500 bg-warn-50 px-5 text-sm font-semibold leading-tight text-ink-900 transition [overflow-wrap:anywhere] hover:bg-warn-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warn-500/30"
             >
               {t(lang, 'btn.skip')}
             </button>

@@ -31,7 +31,7 @@ function Avatar({ ai }: { ai?: boolean }) {
 export function UserBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-end motion-safe:animate-rise" data-testid="assist-user">
-      <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
+      <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-base leading-relaxed text-white shadow-sm">{text}</p>
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
       lang={r?.lang}
     >
       <Avatar ai={ai} />
-      <div className={`min-w-0 max-w-[90%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 text-[17px] leading-relaxed text-ink-900 shadow-sm ${r?.danger ? 'border-danger-600/40' : 'border-slate-200'}`}>
+      <div className={`min-w-0 max-w-[90%] rounded-2xl rounded-bl-md border bg-white px-4 py-3 text-base leading-relaxed text-ink-900 shadow-sm ${r?.danger ? 'border-danger-600/40' : 'border-slate-200'}`}>
         {!r || ai ? (
           <p className="whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="assist-text">
             {message.text}
@@ -67,7 +67,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
               <ol className="mt-1 space-y-1.5" data-testid="assist-steps">
                 {r.steps.map((s, i) => (
                   <li key={i} className="flex gap-2.5">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-700 ring-1 ring-brand-100">{i + 1}</span>
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 ring-1 ring-brand-100">{i + 1}</span>
                     <span className="min-w-0 [overflow-wrap:anywhere]">{s}</span>
                   </li>
                 ))}
@@ -78,11 +78,11 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
                 {r.question}
               </p>
             )}
-            {r.channels && <p className="pt-1 text-[14px] font-semibold text-slate-700">{r.channels}</p>}
+            {r.channels && <p className="pt-1 text-sm font-semibold text-slate-700">{r.channels}</p>}
           </div>
         )}
         {!streaming && (
-          <p className="mt-1.5 flex items-center gap-1 text-[12.5px] leading-snug text-slate-600" data-testid="assist-verify">
+          <p className="mt-1.5 flex items-center gap-1 text-xs leading-snug text-slate-600" data-testid="assist-verify">
             <AlertIcon size={13} className="shrink-0" />
             {ai ? `${t(lang, 'assist.aiWrote')}. ` : ''}
             {t(lang, 'assist.verify')}
@@ -95,7 +95,7 @@ export function AssistBubble({ message, lang, onReplay, onPrepare, showPrepare, 
                 type="button"
                 onClick={onPrepare}
                 data-testid="assist-prepare"
-                className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-left text-[15px] font-semibold text-white shadow-sm [overflow-wrap:anywhere] transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+                className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-left text-sm font-semibold text-white shadow-sm [overflow-wrap:anywhere] transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
               >
                 <DocIcon size={18} className="shrink-0" /> <span className="min-w-0">{t(lang, 'assist.prepare')}</span>
               </button>

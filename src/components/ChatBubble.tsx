@@ -25,7 +25,7 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
   if (message.role === 'user') {
     return (
       <div className="flex justify-end motion-safe:animate-rise" data-testid="bubble-user">
-        <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
+        <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-base leading-relaxed text-white shadow-sm">{text}</p>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export function TypingBubble({ lang }: { lang: Lang }) {
             <span key={i} className="h-2 w-2 rounded-full bg-brand-600 motion-safe:animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />
           ))}
         </span>
-        <span className="min-w-0 text-[15px] text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'chat.thinking')}</span>
+        <span className="min-w-0 text-sm text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'chat.thinking')}</span>
       </div>
     </div>
   );

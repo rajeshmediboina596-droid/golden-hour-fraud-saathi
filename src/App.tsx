@@ -555,7 +555,7 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell flex min-h-screen flex-col bg-[#F3F2EF]">
+    <div className="app-shell flex min-h-screen flex-col bg-slate-50">
       <a
         href="#main"
         className="sr-only z-50 rounded-xl bg-white px-4 py-3 font-semibold text-ink-900 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:ring-4 focus:ring-brand-100"
@@ -605,7 +605,7 @@ export default function App() {
         ) : (
         <div className={isHome ? 'flex flex-1 flex-col' : 'mx-auto flex w-full max-w-[720px] flex-1 flex-col'}>
         {!online && (
-          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-ink-900">
+          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-sm leading-snug text-ink-900">
             <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
             {t(lang, 'net.offline')}
           </p>
@@ -621,7 +621,7 @@ export default function App() {
                 stopSpeaking();
                 setMode('assist');
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <BackIcon size={16} /> {t(lang, 'assist.backToChat')}
             </button>
@@ -641,7 +641,7 @@ export default function App() {
                   type="button"
                   data-testid="assist-restart"
                   onClick={() => setAsking('assist')}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'assist.startOver')}
                 </button>
@@ -666,7 +666,7 @@ export default function App() {
                   ))}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           ) : flow.phase === 'result' ? (
             <Suspense fallback={<p className="py-10 text-center text-slate-700" role="status">…</p>}>
@@ -690,12 +690,12 @@ export default function App() {
                 scale={scale}
                 tool={
                   <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-4 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)] sm:p-6">
-                    <h2 className="font-display text-[24px] font-bold leading-tight tracking-[-0.01em] text-white sm:text-[26px]">{t(lang, 'home.title')}</h2>
+                    <h2 className="font-display text-xl font-bold leading-tight tracking-[-0.01em] text-white sm:text-2xl">{t(lang, 'home.title')}</h2>
                     <div className="mt-3">
                       <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
                     </div>
                     <div className="relative mt-4">{dock}</div>
-                    {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
+                    {micState === 'listening' && <p className="mt-2 text-sm font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
                     <div className="mt-5">
                       <TrustChips lang={lang} tone="dark" />
                     </div>
@@ -712,7 +712,7 @@ export default function App() {
                       <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
                         <PhoneIcon size={20} />
                       </span>
-                      <span className="text-left font-display text-[18px] font-bold leading-tight">{t(lang, 'home.callNow')}</span>
+                      <span className="text-left font-display text-base font-bold leading-tight">{t(lang, 'home.callNow')}</span>
                     </a>
                   </div>
                 }
@@ -724,7 +724,7 @@ export default function App() {
               {shown > 4 && (
               <SafetySection lang={lang}>
                 <div className="space-y-4">
-                  <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
+                  <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-sm leading-snug text-ink-900">
                     <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
                     {t(lang, 'home.urgent')}
                   </p>
@@ -742,7 +742,7 @@ export default function App() {
                   type="button"
                   data-testid="chat-restart"
                   onClick={confirmReset}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
                 </button>
@@ -768,7 +768,7 @@ export default function App() {
                 {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           )}
         </main>

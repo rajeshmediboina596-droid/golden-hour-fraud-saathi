@@ -53,7 +53,7 @@ export function ProgressStrip({ lang, fields, skipped, asking, onOpen }: Props) 
           );
         })}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-brand-100">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-brand-100">{label}</span>
     </button>
   );
 }

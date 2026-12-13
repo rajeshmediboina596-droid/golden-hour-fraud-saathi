@@ -12,9 +12,9 @@ import { BankIcon, CheckIcon, ClockIcon, DocIcon, LockIcon, MicIcon, PhoneIcon, 
  * say so in the visitor's language.
  */
 
-const wrap = 'mx-auto w-full max-w-6xl px-4 lg:px-8';
-const h2 = 'text-balance font-display text-[26px] font-bold leading-tight tracking-[-0.015em] text-ink-900 sm:text-[30px]';
-const body = 'text-[17px] leading-relaxed text-slate-700';
+const wrap = 'mx-auto w-full max-w-[1280px] px-4 lg:px-8';
+const h2 = 'text-balance font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-ink-900 sm:text-3xl';
+const body = 'text-base leading-relaxed text-slate-700';
 
 const TITLES: Record<Exclude<Route, '/'>, string> = {
   '/problem': 'The problem',
@@ -28,13 +28,13 @@ function PageHero({ lang, kicker, title, lead, children }: { lang: Lang; kicker:
   return (
     <section className="bg-ink-900 text-white" aria-labelledby="page-title">
       <div className={`${wrap} py-10 sm:py-14 lg:py-16`}>
-        <p className="text-[15px] font-semibold text-amber-200">{kicker}</p>
-        <h1 id="page-title" className="mt-2 max-w-[22ch] text-balance font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-[44px] lg:text-[52px]">
+        <p className="text-sm font-semibold text-amber-200">{kicker}</p>
+        <h1 id="page-title" className="mt-2 max-w-[22ch] text-balance font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
           {title}
         </h1>
-        <p className="mt-4 max-w-[62ch] text-pretty text-[18px] leading-relaxed text-stone-300">{lead}</p>
+        <p className="mt-4 max-w-[62ch] text-pretty text-base leading-relaxed text-slate-300">{lead}</p>
         {lang !== 'en' && (
-          <p lang={lang} className="mt-4 inline-flex rounded-full border border-white/15 px-3 py-1 text-[14px] text-stone-300" data-testid="en-only">
+          <p lang={lang} className="mt-4 inline-flex rounded-full border border-white/15 px-3 py-1 text-sm text-slate-300" data-testid="en-only">
             {t(lang, 'page.enOnly')}
           </p>
         )}
@@ -64,8 +64,8 @@ function Points({ items }: { items: Array<[string, string, typeof MicIcon?]> }) 
         <li key={title} className="flex gap-3">
           {Icon ? <Icon size={20} className="mt-1 shrink-0 text-brand-600" /> : <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" aria-hidden />}
           <div className="min-w-0">
-            <h3 className="font-display text-[18px] font-bold leading-snug text-ink-900">{title}</h3>
-            <p className="mt-1 text-[16px] leading-relaxed text-slate-700">{text}</p>
+            <h3 className="font-display text-base font-bold leading-snug text-ink-900">{title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-700">{text}</p>
           </div>
         </li>
       ))}
@@ -79,7 +79,7 @@ function NextSteps({ lang, current }: { lang: Lang; current: Route }) {
       <div className={`${wrap} flex flex-wrap items-center gap-3 py-8`}>
         <a
           {...link('/')}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-600 px-5 text-[16px] font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
         >
           <MicIcon size={18} /> {t(lang, 'home.title')}
         </a>
@@ -87,7 +87,7 @@ function NextSteps({ lang, current }: { lang: Lang; current: Route }) {
           <a
             key={p}
             {...link(p)}
-            className="inline-flex min-h-[48px] items-center rounded-xl border border-slate-300 px-4 text-[16px] font-semibold text-ink-900 hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+            className="inline-flex min-h-[48px] items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold text-ink-900 hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
           >
             {t(lang, key)}
           </a>
@@ -125,12 +125,12 @@ function ProblemPage({ lang }: { lang: Lang }) {
         <dl className="grid gap-4 sm:grid-cols-2">
           {stats.map(([v, l]) => (
             <div key={l} className="flex flex-col-reverse rounded-2xl border border-slate-200 p-5">
-              <dt className="mt-1 text-[15px] leading-snug text-slate-700">{l}</dt>
-              <dd className="nums font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] text-ink-900">{v}</dd>
+              <dt className="mt-1 text-sm leading-snug text-slate-700">{l}</dt>
+              <dd className="nums font-display text-3xl font-extrabold leading-none tracking-[-0.02em] text-ink-900">{v}</dd>
             </div>
           ))}
         </dl>
-        <p className="text-[13px] leading-snug text-slate-700">{t(lang, 'stats.source')}</p>
+        <p className="text-xs leading-snug text-slate-700">{t(lang, 'stats.source')}</p>
         <p className={body}>The second number is the hopeful one: fast reporting works. Saathi exists to make more reports fast and complete.</p>
       </Block>
       <Block id="call" title="What goes wrong on the call">
@@ -154,7 +154,7 @@ function ProblemPage({ lang }: { lang: Lang }) {
           Saathi does the structuring before the call. It listens to the story in the victim's own language, picks out the amount, bank, time, fraud type, the fraudster's number or UPI ID and the UTR, asks only
           for what is missing, and hands over a ready complaint, a script for the 1930 call and a letter for the bank.
         </p>
-        <p className="rounded-2xl border border-warn-500/40 bg-warn-50 p-4 text-[16px] font-semibold leading-relaxed text-ink-900">
+        <p className="rounded-2xl border border-warn-500/40 bg-warn-50 p-4 text-sm font-semibold leading-relaxed text-ink-900">
           Saathi does not replace 1930 or cybercrime.gov.in and cannot freeze money. It prepares the details so the official report succeeds the first time.
         </p>
       </Block>
@@ -311,11 +311,11 @@ function DemoPage({ lang }: { lang: Lang }) {
       <section aria-labelledby="watch-title" className="bg-ink-900 pb-12">
         <div className={`${wrap} grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-center lg:gap-12`}>
           <div>
-            <h2 id="watch-title" className="font-display text-[26px] font-bold leading-tight text-white sm:text-[30px]">
+            <h2 id="watch-title" className="font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
               Watch how to use it
             </h2>
-            <p className="mt-2 text-[17px] leading-relaxed text-stone-300">A two-minute walkthrough with captions: speak, prepare the complaint, call 1930.</p>
-            <a {...link('/demo-video')} className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-amber-200 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <p className="mt-2 text-base leading-relaxed text-slate-300">A two-minute walkthrough with captions: speak, prepare the complaint, call 1930.</p>
+            <a {...link('/demo-video')} className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-amber-200 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Chapters and details
             </a>
           </div>
@@ -332,11 +332,11 @@ function DemoPage({ lang }: { lang: Lang }) {
                 data-testid={`demo-sample-${l}`}
                 className="flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-card transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
               >
-                <span lang={l} className="lang-name text-[20px] font-semibold text-ink-900">
+                <span lang={l} className="lang-name text-lg font-semibold text-ink-900">
                   {LANG_NAMES[l]}
                   {isBetaLang(l) && <BetaTag lang="en" className="text-slate-600" />}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-700">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
                   <PlayIcon size={16} /> Run sample
                 </span>
               </a>
@@ -352,11 +352,11 @@ function DemoPage({ lang }: { lang: Lang }) {
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <h3 className="flex items-center gap-2 font-display text-[18px] font-bold leading-snug text-ink-900">
+                <h3 className="flex items-center gap-2 font-display text-base font-bold leading-snug text-ink-900">
                   <Icon size={18} className="shrink-0 text-brand-600" /> <span className="sr-only">{i + 1}. </span>
                   {title}
                 </h3>
-                <p className="mt-1 text-[16px] leading-relaxed text-slate-700">{text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{text}</p>
               </div>
             </li>
           ))}
@@ -364,7 +364,7 @@ function DemoPage({ lang }: { lang: Lang }) {
       </Block>
       <Block id="sample-sms" title="The sample bank SMS">
         <p className={body}>Copy this into Saathi when it asks for the debit SMS, or paste your own (an OTP inside it is hidden automatically).</p>
-        <pre className="overflow-x-auto whitespace-pre-wrap rounded-2xl bg-ink-900 p-4 text-[15px] leading-relaxed text-stone-200 [overflow-wrap:anywhere]">
+        <pre className="overflow-x-auto whitespace-pre-wrap rounded-2xl bg-ink-900 p-4 text-sm leading-relaxed text-slate-200 [overflow-wrap:anywhere]">
           Dear UPI user A/C X4821 debited by 24999.00 on date 27Nov26 trf to RAKESH SHARMA Refno 633112345678. If not u? call 1800111109. -SBI
         </pre>
       </Block>
@@ -413,7 +413,7 @@ function DemoVideoPage({ lang }: { lang: Lang }) {
       <section aria-label="Video" className="bg-ink-900 pb-12">
         <div className={wrap}>
           <HowToVideo />
-          <p className="mt-3 text-[14px] text-stone-400">
+          <p className="mt-3 text-sm text-slate-400">
             Recorded on the real site in offline mode (no AI keys). The microphone is simulated for the recording; everything else is the app as you will use it.
           </p>
         </div>
@@ -422,10 +422,10 @@ function DemoVideoPage({ lang }: { lang: Lang }) {
         <ol className="divide-y divide-slate-200 border-y border-slate-200">
           {chapters.map(([time, title, text]) => (
             <li key={time} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-3 py-4">
-              <span className="nums font-display text-[17px] font-bold text-brand-700">{time}</span>
+              <span className="nums font-display text-base font-bold text-brand-700">{time}</span>
               <div className="min-w-0">
-                <h3 className="font-display text-[18px] font-bold leading-snug text-ink-900">{title}</h3>
-                <p className="mt-1 text-[16px] leading-relaxed text-slate-700">{text}</p>
+                <h3 className="font-display text-base font-bold leading-snug text-ink-900">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{text}</p>
               </div>
             </li>
           ))}
