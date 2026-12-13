@@ -33,7 +33,7 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
           commit();
         }}
       >
-        <label htmlFor="ack-input" className="mb-1 block text-[15px] font-semibold text-slate-700">
+        <label htmlFor="ack-input" className="mb-1 block text-sm font-semibold text-slate-700">
           {t(lang, 'ack.label')}
         </label>
         <div className="flex flex-wrap gap-2">
@@ -56,10 +56,10 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
         </div>
         {ack && (
           <div className="mt-2 rounded-xl border border-ok-600/25 bg-ok-50 px-3 py-2" data-testid="ack-saved">
-            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-ok-700">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-ok-700">
               <CheckIcon size={16} className="shrink-0" /> {t(lang, 'ack.saved')}
             </p>
-            <p className="nums mt-0.5 break-all font-mono text-[18px] font-semibold text-ink-900">{ack}</p>
+            <p className="nums mt-0.5 break-all font-mono text-base font-semibold text-ink-900">{ack}</p>
           </div>
         )}
       </form>
@@ -79,7 +79,7 @@ export function AckTracker({ lang, onAckChange }: { lang: Lang; onAckChange: (ac
                 }}
                 className="mt-1 h-5 w-5 shrink-0 accent-green-600"
               />
-              <span className={`text-[15px] ${steps[i] ? 'text-slate-700 line-through' : 'text-ink-900'}`}>{t(lang, k)}</span>
+              <span className={`text-sm ${steps[i] ? 'text-slate-700 line-through' : 'text-ink-900'}`}>{t(lang, k)}</span>
             </label>
           </li>
         ))}

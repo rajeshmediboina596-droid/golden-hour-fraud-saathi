@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// Latin: Inter (body) + Manrope (headings), self-hosted, see fonts.css.
+// Latin: Inter (body) + Plus Jakarta Sans (headings), self-hosted, see fonts.css.
 // Indic: Ek Type's Anek (400, reading text) and Baloo 2 / Tammudu 2 / Tamma 2 (600, headings and emphasis).
 // Each file has a unicode-range, so a phone only downloads the script that is on screen.
 import './fonts.css';

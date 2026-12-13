@@ -10,17 +10,17 @@ interface Props {
   variant?: 'tile' | 'pill';
 }
 
-/** "Try a sample": shows judges and new users the whole flow without speaking. */
+/** "Try a sample": shows judges and new users the whole flow without speaking. A quiet secondary action. */
 export function SampleButton({ lang, onClick, running, onStop, variant = 'tile' }: Props) {
   if (variant === 'pill' || running) {
     return running ? (
       <button
         type="button"
         onClick={onStop}
-        className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-warn-500 bg-warn-50 px-4 text-[15px] font-semibold text-ink-900 ${variant === 'tile' ? 'min-h-[96px] rounded-3xl' : ''}`}
+        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-ink-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
         data-testid="sample-stop"
       >
-        <span className="h-2.5 w-2.5 rounded-full bg-warn-500 motion-safe:animate-pulse" aria-hidden />
+        <span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden />
         {t(lang, 'demo.running')}
         <StopIcon size={16} />
         <span className="sr-only">{t(lang, 'demo.stop')}</span>
@@ -31,16 +31,13 @@ export function SampleButton({ lang, onClick, running, onStop, variant = 'tile' 
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[96px] flex-col justify-between rounded-3xl border border-brand-100 bg-gradient-to-br from-white to-brand-50 p-4 text-left shadow-card transition hover:border-brand-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+      title={t(lang, 'home.sampleHint')}
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 active:bg-brand-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
       data-testid="sample-button"
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-600 text-white" aria-hidden>
-        <PlayIcon size={16} />
-      </span>
-      <span>
-        <span className="block font-display text-[18px] font-semibold leading-tight text-ink-900">{t(lang, 'home.sample')}</span>
-        <span className="block text-[13px] leading-snug text-slate-700">{t(lang, 'home.sampleHint')}</span>
-      </span>
+      <PlayIcon size={16} />
+      {t(lang, 'home.sample')}
+      <span className="sr-only">: {t(lang, 'home.sampleHint')}</span>
     </button>
   );
 }

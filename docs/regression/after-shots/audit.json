@@ -1,0 +1,531 @@
+{
+  "base": "http://localhost:8099",
+  "when": "2026-12-13T07:51:48.965Z",
+  "overflow": {
+    "en": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "hi": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "te": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "kn": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "ta": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "ml": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "mr": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "bn": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "gu": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "pa": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    },
+    "or": {
+      "home": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "assist": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "complaint": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "result": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      },
+      "howItWorks": {
+        "pageOverflow": 0,
+        "clipped": [],
+        "clippedCount": 0
+      }
+    }
+  },
+  "smallTargets": {
+    "home": [],
+    "result": [],
+    "howItWorks": []
+  },
+  "tel1930": {
+    "home": 3,
+    "result": 4
+  },
+  "offscript": [
+    {
+      "lang": "en",
+      "input": "hi",
+      "reply": "Hello, I'm Saathi. I help when money is taken, an OTP is shared, an account is hacked, a phone is lost, or someone threatens you online.\n\nIn one line, what happ",
+      "replyLength": 324,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "helo i need help pls",
+      "reply": "I'm here with you.\n\nYou said: “helo i need help pls”.\n\nThis looks like: Not sure what happened. Do this now:\n\n1\nDo not send any more money, even if they promise",
+      "replyLength": 655,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "asdf qwerty zzz",
+      "reply": "I'm here with you.\n\nYou said: “asdf qwerty zzz”.\n\nI help with fraud and online-safety problems, and I want to understand yours properly.\n\nMeanwhile, these are a",
+      "replyLength": 701,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "I am so scared, my husband will kill me, all our savings are gone",
+      "reply": "Your safety comes first: if anyone threatens you or is near you, call 112 now.\n\nDon't worry, we'll go step by step.\n\nYou said: “I am so scared, my husband will ",
+      "replyLength": 948,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "someone hacked my whatsapp and is asking my friends for money",
+      "reply": "I'm here with you.\n\nYou said: “someone hacked my whatsapp and is asking my friends for money”.\n\nNoted: WhatsApp.\n\nYou mentioned 2 problems: WhatsApp account hac",
+      "replyLength": 850,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "my phone was stolen in the bus and it has gpay",
+      "reply": "I'm here with you.\n\nYou said: “my phone was stolen in the bus and it has gpay”.\n\nNoted: Google Pay.\n\nThis looks like: Phone lost or stolen. Do this now:\n\n1\nFrom",
+      "replyLength": 754,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "the caller asked for otp 482913 and I gave it",
+      "reply": "I'm here with you.\n\nYou said: “the caller asked for otp •••••• and I gave it”.\n\nI hid a number that looked like an OTP or card number. Never share those with an",
+      "replyLength": 904,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "they took my card number 4111 1111 1111 1111 and cvv",
+      "reply": "I'm here with you.\n\nYou said: “they took my card number •••••• and cvv”.\n\nI hid a number that looked like an OTP or card number. Never share those with anyone.\n",
+      "replyLength": 764,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "loan app people are sending my morphed photos to my contacts",
+      "reply": "I'm here with you.\n\nYou said: “loan app people are sending my morphed photos to my contacts”.\n\nThis looks like: Loan-app harassment. Do this now:\n\n1\nDo not pay ",
+      "replyLength": 724,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "police officer on video call says I am under digital arrest",
+      "reply": "I'm here with you.\n\nYou said: “police officer on video call says I am under digital arrest”.\n\nThis looks like: Fake police / CBI / \"digital arrest\" call. Do thi",
+      "replyLength": 791,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "got a job offer on telegram, paid 5000 registration fee",
+      "reply": "I'm here with you.\n\nYou said: “got a job offer on telegram, paid 5000 registration fee”.\n\nNoted: ₹5,000, Telegram.\n\nThis looks like: Fake job offer. Do this now",
+      "replyLength": 767,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "my sim stopped working suddenly and then money went from bank",
+      "reply": "I'm here with you.\n\nYou said: “my sim stopped working suddenly and then money went from bank”.\n\nThis looks like: SIM swap / SIM suddenly stopped working. Do thi",
+      "replyLength": 782,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "whats the weather today",
+      "reply": "I'm here with you.\n\nYou said: “whats the weather today”.\n\nNoted: Today.\n\nThis looks like: WhatsApp account hacked. Do this now:\n\n1\nReinstall WhatsApp and verify",
+      "replyLength": 665,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "thank you",
+      "reply": "You're welcome. Tell me if anything else happens; I'm right here.\n\nOfficial help: 1930 (cyber fraud), cybercrime.gov.in\n\nVerify helpline numbers on official .go",
+      "replyLength": 171,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "someone is threatening to leak my private video unless i pay",
+      "reply": "Your safety comes first: if anyone threatens you or is near you, call 112 now.\n\nI'm here with you.\n\nYou said: “someone is threatening to leak my private video u",
+      "replyLength": 765,
+      "leaked": false
+    },
+    {
+      "lang": "hi",
+      "input": "mere khate se 10000 rupaye kat gaye, kya karu",
+      "reply": "I'm here with you.\n\nYou said: “mere khate se 10000 rupaye kat gaye, kya karu”.\n\nNoted: ₹10,000.\n\nThis looks like: Money taken through UPI. Do this now:\n\n1\nCall ",
+      "replyLength": 687,
+      "leaked": false
+    },
+    {
+      "lang": "hi",
+      "input": "मेरे खाते से पैसे कट गए, किसी ने बैंक वाला बनकर फोन किया",
+      "reply": "मैं आपके साथ हूँ।\n\nआपने बताया: “मेरे खाते से पैसे कट गए, किसी ने बैंक वाला बनकर फोन किया”।\n\nयह लगता है: UPI से पैसे निकल गए। अभी यह करें:\n\n1\nतुरंत 1930 (साइबर फ",
+      "replyLength": 663,
+      "leaked": false
+    },
+    {
+      "lang": "hi",
+      "input": "namaste",
+      "reply": "Hello, I'm Saathi. I help when money is taken, an OTP is shared, an account is hacked, a phone is lost, or someone threatens you online.\n\nIn one line, what happ",
+      "replyLength": 324,
+      "leaked": false
+    },
+    {
+      "lang": "hi",
+      "input": "मैंने एक लिंक पर क्लिक किया और ओटीपी आया",
+      "reply": "मैं आपके साथ हूँ।\n\nआपने बताया: “मैंने एक लिंक पर क्लिक किया और ओटीपी आया”।\n\nआपने 2 परेशानियाँ बताईं: संदिग्ध लिंक पर क्लिक कर दिया, ऑनलाइन शॉपिंग: पैसे दिए पर स",
+      "replyLength": 858,
+      "leaked": false
+    },
+    {
+      "lang": "hi",
+      "input": "bhai mera instagram hack ho gaya",
+      "reply": "I'm here with you.\n\nYou said: “bhai mera instagram hack ho gaya”.\n\nNoted: Instagram.\n\nThis looks like: Instagram / Facebook account hacked. Do this now:\n\n1\nUse ",
+      "replyLength": 678,
+      "leaked": false
+    },
+    {
+      "lang": "te",
+      "input": "నా ఖాతా నుండి డబ్బు పోయింది",
+      "reply": "నేను మీతో ఉన్నాను.\n\nమీరు చెప్పింది: “నా ఖాతా నుండి డబ్బు పోయింది”.\n\nఇది ఇలా ఉంది: UPI ద్వారా డబ్బు పోయింది. ఇప్పుడే ఇవి చేయండి:\n\n1\nవెంటనే 1930 (సైబర్ మోసం హెల్ప",
+      "replyLength": 685,
+      "leaked": false
+    },
+    {
+      "lang": "te",
+      "input": "naa phone poyindi, phonepe undi",
+      "reply": "I'm here with you.\n\nYou said: “naa phone poyindi, phonepe undi”.\n\nNoted: PhonePe.\n\nThis looks like: Phone lost or stolen. Do this now:\n\n1\nFrom another phone, ca",
+      "replyLength": 736,
+      "leaked": false
+    },
+    {
+      "lang": "te",
+      "input": "నమస్కారం",
+      "reply": "నమస్కారం, నేను Saathi. డబ్బు పోయినా, OTP చెప్పేసినా, అకౌంట్ హ్యాక్ అయినా, ఫోన్ పోయినా, ఆన్‌లైన్‌లో ఎవరైనా బెదిరించినా నేను సహాయం చేస్తాను.\n\nఒక్క మాటలో ఏం జరిగిం",
+      "replyLength": 315,
+      "leaked": false
+    },
+    {
+      "lang": "te",
+      "input": "ఎవరో బ్యాంక్ నుండి అని కాల్ చేసి OTP అడిగారు",
+      "reply": "నేను మీతో ఉన్నాను.\n\nమీరు చెప్పింది: “ఎవరో బ్యాంక్ నుండి అని కాల్ చేసి OTP అడిగారు”.\n\nమీరు 2 సమస్యలు చెప్పారు: బ్యాంక్ / KYC పేరుతో నకిలీ కాల్, ఎవరో OTP / PIN అడ",
+      "replyLength": 819,
+      "leaked": false
+    },
+    {
+      "lang": "kn",
+      "input": "ನನ್ನ ಖಾತೆಯಿಂದ ಹಣ ಹೋಗಿದೆ",
+      "reply": "ನಾನು ನಿಮ್ಮ ಜೊತೆಗಿದ್ದೇನೆ.\n\nನೀವು ಹೇಳಿದ್ದು: “ನನ್ನ ಖಾತೆಯಿಂದ ಹಣ ಹೋಗಿದೆ”.\n\nಇದು ಹೀಗಿದೆ: UPI ಮೂಲಕ ಹಣ ಹೋಯಿತು. ಈಗಲೇ ಇವು ಮಾಡಿ:\n\n1\nತಕ್ಷಣ 1930 (ಸೈಬರ್ ವಂಚನೆ ಸಹಾಯವಾಣಿ)ಗೆ ಕರೆ ಮ",
+      "replyLength": 664,
+      "leaked": false
+    },
+    {
+      "lang": "kn",
+      "input": "yaaro call madi otp kelidru, 5000 hogide",
+      "reply": "I'm here with you.\n\nYou said: “yaaro call madi otp kelidru, 5000 hogide”.\n\nNoted: ₹5,000.\n\nThis looks like: OTP or PIN shared with a stranger. Do this now:\n\n1\nC",
+      "replyLength": 674,
+      "leaked": false
+    },
+    {
+      "lang": "kn",
+      "input": "ನಮಸ್ಕಾರ",
+      "reply": "ನಮಸ್ಕಾರ, ನಾನು Saathi. ಹಣ ಹೋದರೆ, OTP ಹೇಳಿಬಿಟ್ಟರೆ, ಖಾತೆ ಹ್ಯಾಕ್ ಆದರೆ, ಫೋನ್ ಕಳೆದುಹೋದರೆ ಅಥವಾ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಯಾರಾದರೂ ಬೆದರಿಸಿದರೆ ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.\n\nಒಂದೇ ಸಾಲಿನಲ್ಲಿ ",
+      "replyLength": 312,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "qr code scan kiya aur paise chale gaye 2000",
+      "reply": "I'm here with you.\n\nYou said: “qr code scan kiya aur paise chale gaye 2000”.\n\nNoted: ₹2,000.\n\nThis looks like: QR code scam. Do this now:\n\n1\nDo not send any mor",
+      "replyLength": 693,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "i dont know what happened, my account balance is zero",
+      "reply": "I'm here with you.\n\nYou said: “i dont know what happened, my account balance is zero”.\n\nThis looks like: Not sure what happened. Do this now:\n\n1\nDo not send any",
+      "replyLength": 688,
+      "leaked": false
+    },
+    {
+      "lang": "en",
+      "input": "UPI fraud 24999 SBI, also my otp is 482913 and card 4111 1111 1111 1111",
+      "reply": "I'm here with you.\n\nYou said: “UPI fraud 24999 SBI, also my otp is •••••• and card ••••••”.\n\nNoted: ₹24,999, SBI.\n\nI hid a number that looked like an OTP or car",
+      "replyLength": 928,
+      "leaked": false
+    }
+  ],
+  "consoleErrors": [],
+  "offscriptSummary": {
+    "inputs": 30,
+    "answered": 30,
+    "distinct": 29,
+    "leaks": 0
+  }
+}

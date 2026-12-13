@@ -16,8 +16,8 @@ export function TextSizeToggle({ lang, scale, onChange }: { lang: Lang; scale: n
       title={t(lang, 'size.label')}
       className="relative flex h-11 w-11 items-end justify-center gap-px rounded-xl pb-2.5 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
     >
-      <span className="font-display text-[13px] font-semibold leading-none">A</span>
-      <span className="font-display text-[19px] font-semibold leading-none">A</span>
+      <span className="font-display text-xs font-semibold leading-none">A</span>
+      <span className="font-display text-lg font-semibold leading-none">A</span>
       <span className="absolute bottom-1.5 left-1/2 flex -translate-x-1/2 gap-0.5" aria-hidden>
         {TEXT_SCALES.map((s, j) => (
           <span key={s} className={`h-1 w-1 rounded-full ${j <= i ? 'bg-white' : 'bg-white/30'}`} />

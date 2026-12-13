@@ -7,19 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        // warm neutrals everywhere (stone, not the blue-tinted slate) so greys sit with charcoal + rust
-        slate: colors.stone,
-        // charcoal ink: header, hero, headings
-        ink: { 900: '#18191A', 800: '#232426', 700: '#303134' },
-        // rust: primary actions, links, focus (#87482D is 7:1 on white)
-        brand: { 50: '#FBF3EE', 100: '#F3DFD3', 400: '#C0754F', 500: '#A55A39', 600: '#87482D', 700: '#6B3822' },
-        ok: { 50: '#F0FDF4', 600: '#16A34A', 700: '#15803D' },
+        // black and white glass: neutral zinc greys, near-black ink, black primary actions, teal only for "done"
+        slate: colors.zinc,
+        // ink: header, panels, headings
+        ink: { 900: '#0A0A0A', 800: '#171717', 700: '#262626' },
+        // brand = black: primary actions, links, focus (#18181B is 17:1 on white)
+        brand: { 50: '#F4F4F5', 100: '#E4E4E7', 200: '#D4D4D8', 400: '#A1A1AA', 500: '#3F3F46', 600: '#18181B', 700: '#27272A' },
+        // teal: success, collected ticks, the listening pulse (#0F766E is 5.5:1 on white)
+        ok: { 50: '#F0FDFA', 100: '#CCFBF1', 400: '#2DD4BF', 600: '#0F766E', 700: '#115E59' },
+        // the page: near white
+        mist: { 50: '#FAFAFA', 100: '#F4F4F5' },
         warn: { 50: '#FFFBEB', 500: '#F59E0B', 700: '#B45309' },
         danger: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
       },
       fontFamily: {
-        // Latin: Manrope (headings) + Inter (body). Indic glyphs fall through to Baloo / Anek per script.
-        display: ['Manrope', '"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Tamil"', '"Anek Malayalam"', '"Anek Bangla"', '"Anek Gujarati"', '"Anek Gurmukhi"', '"Anek Odia"', '"Inter Variable"', 'system-ui', 'sans-serif'],
+        // Latin: Plus Jakarta Sans (headings) + Inter (body). Indic glyphs fall through to Baloo / Anek per script.
+        display: ['"Plus Jakarta Sans"', '"Baloo 2"', '"Baloo Tammudu 2"', '"Baloo Tamma 2"', '"Anek Tamil"', '"Anek Malayalam"', '"Anek Bangla"', '"Anek Gujarati"', '"Anek Gurmukhi"', '"Anek Odia"', '"Inter Variable"', 'system-ui', 'sans-serif'],
         sans: [
           '"Inter Variable"',
           '"Inter Fallback"',
@@ -40,10 +43,27 @@ export default {
           'sans-serif',
         ],
       },
-      fontSize: { base: ['18px', '1.6'] },
+      // one type scale, in px so it does not depend on the root size: 14 (captions only), 16 (smallest body),
+      // 18 (body), 20, 24, 28, 32, 40, 48
+      // softer shapes: controls 14px, cards 24px, large panels 28px
+      borderRadius: { xl: '14px', '2xl': '24px', '3xl': '28px' },
+      fontSize: {
+        xs: ['14px', '1.45'],
+        sm: ['16px', '1.5'],
+        base: ['18px', '1.6'],
+        lg: ['20px', '1.5'],
+        xl: ['24px', '1.3'],
+        '2xl': ['28px', '1.25'],
+        '3xl': ['32px', '1.15'],
+        '4xl': ['40px', '1.1'],
+        '5xl': ['48px', '1.05'],
+      },
       boxShadow: {
-        card: '0 1px 2px rgba(24,25,26,0.06), 0 4px 16px rgba(24,25,26,0.07)',
-        lift: '0 8px 30px rgba(135,72,45,0.28)',
+        // glass depth: a white rim on top, a soft neutral drop below
+        card: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px -14px rgba(0,0,0,0.18)',
+        lift: 'inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.05), 0 24px 48px -20px rgba(0,0,0,0.28)',
+        // the mic sphere's floor shadow
+        glow: '0 22px 40px -14px rgba(0,0,0,0.55)',
       },
       keyframes: {
         fill: {

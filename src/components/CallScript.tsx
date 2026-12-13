@@ -16,7 +16,7 @@ export function CallScript({ lang, lines }: { lang: Lang; lines: string[] }) {
         <PhoneIcon size={20} className="text-brand-700" />
         {t(lang, 'result.script')}
       </h2>
-      <p className="mb-3 text-[15px] text-slate-700">{t(lang, 'result.scriptHint')}</p>
+      <p className="mb-3 text-sm text-slate-700">{t(lang, 'result.scriptHint')}</p>
       <ol className="space-y-2" lang={lang}>
         {lines.map((l, i) => (
           <li key={i} className="flex gap-3 rounded-xl bg-white px-3 py-2 text-base text-ink-900 shadow-sm">
@@ -33,7 +33,7 @@ export function CallScript({ lang, lines }: { lang: Lang; lines: string[] }) {
           type="button"
           onClick={() => setCoach(true)}
           data-testid="open-coach"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white shadow-card transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-card transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
         >
           <PhoneIcon size={18} className="shrink-0" /> {t(lang, 'coach.open')}
         </button>

@@ -33,7 +33,7 @@ export function ProgressStrip({ lang, fields, skipped, asking, onOpen }: Props) 
       onClick={onOpen}
       data-testid="progress-strip"
       aria-label={`${t(lang, 'checklist.title')}: ${label}`}
-      className="flex w-full items-center gap-2 border-t border-white/10 px-4 py-1.5 text-left motion-safe:animate-rise focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+      className="flex w-full items-center gap-2 border-t border-white/10 px-4 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
     >
       <span className="flex gap-1" aria-hidden>
         {ASK_ORDER.map((f) => {
@@ -46,14 +46,14 @@ export function ProgressStrip({ lang, fields, skipped, asking, onOpen }: Props) 
               title={t(lang, `fields.${f}` as StrKey)}
               className={`flex h-6 w-6 items-center justify-center rounded-full ${
                 have ? 'bg-ok-600 text-white' : skip ? 'bg-warn-500 text-ink-900' : 'bg-white/10 text-brand-100'
-              } ${asking === f ? 'ring-2 ring-amber-300' : ''}`}
+              } ${asking === f ? 'ring-2 ring-white' : ''}`}
             >
               {have ? <CheckIcon size={12} /> : <Icon size={12} />}
             </span>
           );
         })}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-brand-100">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold text-brand-100">{label}</span>
     </button>
   );
 }

@@ -76,7 +76,7 @@ export function CallCoach({ lang, lines, onClose }: Props) {
   };
 
   const btn =
-    'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-5 text-[17px] font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4';
+    'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4';
 
   return createPortal(
     <div
@@ -85,11 +85,11 @@ export function CallCoach({ lang, lines, onClose }: Props) {
       aria-modal="true"
       aria-labelledby="coach-title"
       data-testid="call-coach"
-      className="fixed inset-0 z-50 flex flex-col bg-ink-900 text-white motion-safe:animate-rise"
+      className="fixed inset-0 z-50 flex flex-col bg-ink-900 text-white"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
         <div className="flex items-center gap-3">
-          <h2 id="coach-title" className="min-w-0 flex-1 text-[19px] font-semibold text-brand-100">
+          <h2 id="coach-title" className="min-w-0 flex-1 text-lg font-semibold text-brand-100">
             {t(lang, 'coach.title')}
           </h2>
           <button
@@ -103,7 +103,7 @@ export function CallCoach({ lang, lines, onClose }: Props) {
           </button>
         </div>
 
-        <p className="mt-4 text-[15px] font-semibold text-stone-300" data-testid="coach-progress">
+        <p className="mt-4 text-sm font-semibold text-slate-300" data-testid="coach-progress">
           {t(lang, 'coach.step', { n: i + 1, total: lines.length })}
         </p>
         <div className="mt-2 flex gap-1.5" aria-hidden>
@@ -113,7 +113,7 @@ export function CallCoach({ lang, lines, onClose }: Props) {
         </div>
 
         <div className="flex flex-1 items-center py-6">
-          <p lang={lang} aria-live="polite" data-testid="coach-line" className="nums w-full text-[30px] font-semibold leading-snug [overflow-wrap:anywhere] sm:text-[40px]">
+          <p lang={lang} aria-live="polite" data-testid="coach-line" className="nums w-full text-3xl font-semibold leading-snug [overflow-wrap:anywhere] sm:text-4xl">
             {lines[i]}
           </p>
         </div>

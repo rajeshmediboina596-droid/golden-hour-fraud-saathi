@@ -11,7 +11,7 @@ function systemDark(): boolean {
 export function applyTheme(theme: storage.Theme): void {
   const dark = theme === 'dark' || (theme === 'system' && systemDark());
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#18191A');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0A0A0A');
 }
 
 const Sun = () => (
@@ -65,7 +65,7 @@ export function ThemeToggle({ lang }: { lang: Lang }) {
                 setTheme(value);
                 storage.saveTheme(value);
               }}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-[14px] font-semibold transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-sm font-semibold transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
                 on ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >

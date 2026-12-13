@@ -3,19 +3,19 @@ import { ChatBubble, messageText, TypingBubble } from './components/ChatBubble';
 import { ComposerDock } from './components/ComposerDock';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { FieldChecklist } from './components/FieldChecklist';
-import { AlertIcon, BackIcon, PhoneIcon, RestartIcon, SpeakerIcon } from './components/Icons';
+import { AlertIcon, ArrowIcon, BackIcon, PhoneIcon, RestartIcon, SpeakerIcon } from './components/Icons';
 import { TrustChips } from './components/TrustChips';
 import { LanguagePicker } from './components/LanguagePicker';
 import type { MicState } from './components/MicButton';
 import { PrivacyNote } from './components/PrivacyNote';
 import { ProgressStrip } from './components/ProgressStrip';
 import { SampleButton } from './components/SampleButton';
-import { Hero } from './components/site/Hero';
+import { GoldenBand, Hero } from './components/site/Hero';
 import { FaqSection, FeaturesSection, HowSection, LanguagesSection, SafetySection, StatsBand } from './components/site/Sections';
 import { SiteFooter } from './components/site/SiteFooter';
 import { SiteHeader } from './components/site/SiteHeader';
 import { ContentPage } from './components/site/Pages';
-import { useRoute } from './lib/route';
+import { link, useRoute } from './lib/route';
 import { useProgressive } from './lib/progressive';
 import { StepIndicator } from './components/StepIndicator';
 import { TrustBanner } from './components/TrustBanner';
@@ -24,12 +24,12 @@ import { askChat, buildChatRequest } from './lib/ai';
 import { initialAssist, storyForComplaint, type AssistState } from './lib/assist/state';
 import { buildAssistRequest, streamAssist } from './lib/assist/ai';
 import { initialState, reducer, type FlowState } from './lib/flow';
-import { t } from './lib/i18n';
+import { fraudLabel, t } from './lib/i18n';
 import { getSample } from './lib/samples';
 import { loadLocale } from './locales';
 import { isRecognitionSupported, isRecorderSupported, listen, listenServer, setServerVoice, speak, stopSpeaking, type Listening, type MicError } from './lib/speech';
 import * as storage from './lib/storage';
-import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type Lang } from './lib/types';
+import { LANGS, SPEECH_LOCALE, type AskField, type Fields, type FraudType, type Lang } from './lib/types';
 
 const params = new URLSearchParams(window.location.search);
 const DEMO_HOOK = params.get('demo') === '1';
@@ -46,6 +46,12 @@ const WAKE_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'focusin'] as const
 /** The result screen (complaint, call script, bank letter) is not needed for first paint either. */
 const loadResult = () => import('./components/ResultScreen');
 const ResultScreen = lazy(() => loadResult().then((m) => ({ default: m.ResultScreen })));
+
+/** Three common problems as one-tap starts on the home screen (labels already translated in all 11 languages). */
+const QUICK_PROBLEMS: FraudType[] = ['fake_bank_call', 'otp_shared', 'phishing_link'];
+
+/** Below the home hero: privacy note (and the AI switch when a key works), then the footer. */
+const HOME_BLOCKS = 1;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -529,7 +535,14 @@ export default function App() {
   const showStrip = !isHome && flow.phase !== 'result' && !checklistInView;
 
   // home page: the first screen paints alone, the sections below follow in small idle steps
-  const shown = useProgressive(6, route === '/' && isHome);
+  const shown = useProgressive(HOME_BLOCKS, route === '/' && isHome);
+  useEffect(() => {
+    if (route !== '/how-it-works') return;
+    document.title = `${t(lang, 'nav.how')} · Saathi`;
+    return () => {
+      document.title = 'Saathi · Report UPI and bank-call fraud in the golden hour';
+    };
+  }, [route, lang]);
 
   const dock = (
     <ComposerDock
@@ -550,12 +563,12 @@ export default function App() {
       onSkip={(label) => dispatch({ type: 'SKIP', label })}
       onPrepare={() => dispatch({ type: 'CONFIRM' })}
       size={isHome ? 'lg' : 'md'}
-      tone={isHome ? 'dark' : 'light'}
+      tone="light"
     />
   );
 
   return (
-    <div className="app-shell flex min-h-screen flex-col bg-[#F3F2EF]">
+    <div className="app-shell flex min-h-screen flex-col bg-mist-50">
       <a
         href="#main"
         className="sr-only z-50 rounded-xl bg-white px-4 py-3 font-semibold text-ink-900 focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:ring-4 focus:ring-brand-100"
@@ -597,7 +610,34 @@ export default function App() {
       <div className="flex flex-1 flex-col" style={scale !== 1 ? { zoom: scale } : undefined} data-scale={scale}>
         <TrustBanner lang={lang} scale={scale} />
         {/* the home page is a full-width website; the chat, complaint and result screens are one readable column */}
-        {route !== '/' ? (
+        {route === '/how-it-works' ? (
+          // everything that used to sit below the mic on the home page, on its own page
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none" data-testid="page-how-it-works">
+            <section aria-labelledby="hiw-title" className="border-b border-slate-200 bg-white">
+              <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:py-12 lg:px-8">
+                <h1 id="hiw-title" className="text-balance font-display text-2xl font-bold leading-tight text-ink-900 sm:text-3xl">
+                  {t(lang, 'nav.how')}
+                </h1>
+                <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-slate-700">{t(lang, 'hero.body')}</p>
+                <div className="mt-6">
+                  <GoldenBand lang={lang} />
+                </div>
+              </div>
+            </section>
+            <StatsBand lang={lang} />
+            <HowSection lang={lang} />
+            <FeaturesSection lang={lang} />
+            <LanguagesSection lang={lang} onLang={setLang} />
+            <SafetySection lang={lang}>
+              <TrustChips lang={lang} />
+              <p className="flex items-start gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-snug text-ink-900">
+                <AlertIcon size={18} className="mt-0.5 shrink-0 text-slate-600" />
+                {t(lang, 'home.urgent')}
+              </p>
+            </SafetySection>
+            <FaqSection lang={lang} />
+          </main>
+        ) : route !== '/' ? (
           // the website's content pages: the problem, why voice, who it's for, demo, demo video
           <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
             <ContentPage route={route} lang={lang} />
@@ -605,7 +645,7 @@ export default function App() {
         ) : (
         <div className={isHome ? 'flex flex-1 flex-col' : 'mx-auto flex w-full max-w-[720px] flex-1 flex-col'}>
         {!online && (
-          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-[15px] leading-snug text-ink-900">
+          <p role="status" data-testid="offline-banner" className="flex items-start gap-2 border-b border-warn-500/40 bg-warn-50 px-4 py-2 text-sm leading-snug text-ink-900">
             <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
             {t(lang, 'net.offline')}
           </p>
@@ -621,7 +661,7 @@ export default function App() {
                 stopSpeaking();
                 setMode('assist');
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-brand-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <BackIcon size={16} /> {t(lang, 'assist.backToChat')}
             </button>
@@ -641,7 +681,7 @@ export default function App() {
                   type="button"
                   data-testid="assist-restart"
                   onClick={() => setAsking('assist')}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'assist.startOver')}
                 </button>
@@ -666,7 +706,7 @@ export default function App() {
                   ))}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           ) : flow.phase === 'result' ? (
             <Suspense fallback={<p className="py-10 text-center text-slate-700" role="status">…</p>}>
@@ -689,51 +729,63 @@ export default function App() {
                 lang={lang}
                 scale={scale}
                 tool={
-                  <div className="rounded-[28px] border border-white/10 bg-white/[0.04] p-4 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)] sm:p-6">
-                    <h2 className="font-display text-[24px] font-bold leading-tight tracking-[-0.01em] text-white sm:text-[26px]">{t(lang, 'home.title')}</h2>
-                    <div className="mt-3">
-                      <LanguagePicker lang={lang} onChange={setLang} tone="dark" />
+                  <div className="glass rounded-3xl p-4 text-center shadow-lift sm:p-6">
+                    <h2 className="font-display text-xl font-bold leading-tight text-ink-900">{t(lang, 'home.title')}</h2>
+                    <div className="mt-4">
+                      <LanguagePicker lang={lang} onChange={setLang} tone="light" />
                     </div>
-                    <div className="relative mt-4">{dock}</div>
-                    {micState === 'listening' && <p className="mt-2 text-[16px] font-semibold text-red-200">{t(lang, 'home.listening')}</p>}
-                    <div className="mt-5">
-                      <TrustChips lang={lang} tone="dark" />
+                    <div className="mt-4">{dock}</div>
+                    {micState === 'listening' && <p className="mt-2 text-sm font-semibold text-brand-700">{t(lang, 'home.listening')}</p>}
+                    {/* one-tap starts for the three most common stories; they go through the same path as speaking or typing */}
+                    <div className="mt-4 border-t border-slate-200 pt-4" role="group" aria-label={t(lang, 'chip.tapOne')}>
+                      <p className="text-sm text-slate-600" aria-hidden>
+                        {t(lang, 'chip.tapOne')}
+                      </p>
+                      <div className="mt-2 flex flex-wrap justify-center gap-2">
+                        {QUICK_PROBLEMS.map((f) => (
+                          <button
+                            key={f}
+                            type="button"
+                            data-testid={`quick-${f}`}
+                            disabled={demo !== null || micState === 'processing'}
+                            onClick={() => (inAssist ? submitAssist : submit)(fraudLabel(lang, f))}
+                            className="glass min-h-[44px] max-w-full rounded-full px-4 text-sm font-semibold text-ink-900 shadow-card transition-[transform,box-shadow] duration-150 ease-out [overflow-wrap:anywhere] hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400"
+                          >
+                            {fraudLabel(lang, f)}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 }
                 actions={
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1">
                     <SampleButton lang={lang} running={demo !== null} onClick={() => void runSample(lang)} onStop={stopSample} />
                     <a
                       href="tel:1930"
                       data-testid="home-call-1930"
-                      className="flex min-h-[96px] flex-col justify-between rounded-3xl bg-gradient-to-br from-danger-600 to-danger-700 p-4 text-white shadow-card transition hover:brightness-110 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/40"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold text-danger-700 transition-colors hover:bg-danger-50 active:bg-danger-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger-600/30"
                     >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20" aria-hidden>
-                        <PhoneIcon size={20} />
-                      </span>
-                      <span className="text-left font-display text-[18px] font-bold leading-tight">{t(lang, 'home.callNow')}</span>
+                      <PhoneIcon size={16} />
+                      {t(lang, 'home.callNow')}
+                    </a>
+                    <a
+                      {...link('/how-it-works')}
+                      data-testid="home-more"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+                    >
+                      {t(lang, 'nav.how')}
+                      <ArrowIcon size={16} />
                     </a>
                   </div>
                 }
               />
-              {shown > 0 && <StatsBand lang={lang} />}
-              {shown > 1 && <HowSection lang={lang} />}
-              {shown > 2 && <FeaturesSection lang={lang} />}
-              {shown > 3 && <LanguagesSection lang={lang} onLang={setLang} />}
-              {shown > 4 && (
-              <SafetySection lang={lang}>
-                <div className="space-y-4">
-                  <p className="flex items-start gap-2 rounded-2xl border border-warn-500/30 bg-warn-50 px-4 py-3 text-[15px] leading-snug text-ink-900">
-                    <AlertIcon size={18} className="mt-0.5 shrink-0 text-warn-700" />
-                    {t(lang, 'home.urgent')}
-                  </p>
+              {shown > 0 && (
+                <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-8">
                   <AiStatus lang={lang} available={aiAvailable} sarvam={ttsAvailable} on={aiOn} setOn={setAiOn} />
+                  <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
                 </div>
-                <PrivacyNote lang={lang} aiOn={Boolean(aiAvailable && aiOn)} sarvamOn={Boolean(ttsAvailable && aiOn)} onDelete={() => { storage.clearAll(); setAck(''); resetAssist(); }} />
-              </SafetySection>
               )}
-              {shown > 5 && <FaqSection lang={lang} />}
             </div>
           ) : (
             <div className="flex flex-1 flex-col gap-4" data-testid="chat">
@@ -742,7 +794,7 @@ export default function App() {
                   type="button"
                   data-testid="chat-restart"
                   onClick={confirmReset}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-slate-700 hover:bg-white hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
                 >
                   <RestartIcon size={16} /> {t(lang, 'btn.startOver')}
                 </button>
@@ -768,14 +820,14 @@ export default function App() {
                 {flow.phase === 'extracting' && <TypingBubble lang={lang} />}
                 <div ref={chatEnd} />
               </div>
-              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(24,25,26,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-auto rounded-t-3xl border-t border-slate-200 bg-white/95 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:bottom-4 md:mx-0 md:mb-0 md:rounded-3xl md:border">{dock}</div>
             </div>
           )}
         </main>
         </div>
         )}
         {/* on the home page the footer waits for the sections, so it never flashes up under the hero; during a chat it stays out of the way */}
-        {shown >= 6 && !(route === '/' && !isHome && flow.phase !== 'result') && <SiteFooter lang={lang} />}
+        {shown >= HOME_BLOCKS && !(route === '/' && !isHome && flow.phase !== 'result') && <SiteFooter lang={lang} />}
       </div>
       <ConfirmDialog
         open={asking !== null}

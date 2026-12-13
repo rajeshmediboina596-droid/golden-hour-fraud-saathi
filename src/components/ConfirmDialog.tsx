@@ -91,10 +91,10 @@ export function ConfirmDialog({
       }}
       // The dialog itself is the full-screen dim layer (::backdrop paints inconsistently across
       // browsers and screenshots). open:flex only: a closed <dialog> must stay display:none.
-      className="confirm-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-[rgba(24,25,26,0.55)] p-0 text-slate-700 backdrop:bg-transparent open:flex"
+      className="confirm-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-[rgba(15,23,42,0.55)] p-0 text-slate-700 backdrop:bg-transparent open:flex"
     >
       <div className="flex w-full items-end justify-center sm:items-center sm:px-4">
-        <div className="w-full sm:max-w-md rounded-t-3xl border border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(24,25,26,0.18)] motion-safe:animate-rise sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-6 sm:shadow-[0_24px_60px_rgba(24,25,26,0.25)]">
+        <div className="w-full sm:max-w-md rounded-t-3xl border border-slate-200 bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_40px_rgba(15,23,42,0.18)] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-6 sm:shadow-[0_24px_60px_rgba(15,23,42,0.25)]">
           {/* grab handle: says "sheet" on phones */}
           <div
             className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden"
@@ -110,14 +110,14 @@ export function ConfirmDialog({
             <div className="min-w-0 flex-1 pt-0.5">
               <h2
                 id={titleId}
-                className="text-[19px] leading-snug text-ink-900 [text-wrap:balance]"
+                className="text-lg leading-snug text-ink-900 [text-wrap:balance]"
               >
                 {title}
               </h2>
               {body && (
                 <p
                   id={bodyId}
-                  className="mt-1.5 text-[16px] leading-relaxed text-slate-700"
+                  className="mt-1.5 text-sm leading-relaxed text-slate-700"
                 >
                   {body}
                 </p>
@@ -130,7 +130,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onCancel}
               data-testid={`${testId}-cancel`}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-[16px] font-semibold text-ink-900 transition hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-semibold text-ink-900 transition hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
             >
               {cancelLabel}
             </button>
@@ -138,7 +138,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               data-testid={`${testId}-confirm`}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 text-[16px] font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/40"
             >
               {confirmLabel}
             </button>

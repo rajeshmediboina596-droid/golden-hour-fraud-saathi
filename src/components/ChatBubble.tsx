@@ -24,15 +24,15 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
   const text = messageText(message, lang);
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end motion-safe:animate-rise" data-testid="bubble-user">
-        <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-gradient-to-br from-brand-600 to-brand-700 px-4 py-2.5 text-[17px] leading-relaxed text-white shadow-sm">{text}</p>
+      <div className="flex justify-end" data-testid="bubble-user">
+        <p className="min-w-0 max-w-[85%] whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl rounded-br-md bg-brand-600 px-4 py-2.5 text-base leading-relaxed text-white shadow-sm">{text}</p>
       </div>
     );
   }
   const warn = message.tone === 'warn';
   return (
     <div
-      className={`flex items-end gap-2 motion-safe:animate-rise ${grouped ? '-mb-1.5' : ''}`}
+      className={`flex items-end gap-2 ${grouped ? '-mb-1.5' : ''}`}
       data-testid="bubble-assistant"
       data-key={message.key}
       data-ai={message.aiLang ? '1' : undefined}
@@ -71,7 +71,7 @@ export function ChatBubble({ message, lang, onReplay, grouped = false }: Props) 
 /** Shown while the parser works, so the user knows they were heard. */
 export function TypingBubble({ lang }: { lang: Lang }) {
   return (
-    <div className="flex items-end gap-2 motion-safe:animate-rise" data-testid="typing-bubble">
+    <div className="flex items-end gap-2" data-testid="typing-bubble">
       <span className="mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900 text-brand-100" aria-hidden>
         <ShieldIcon size={18} />
       </span>
@@ -81,7 +81,7 @@ export function TypingBubble({ lang }: { lang: Lang }) {
             <span key={i} className="h-2 w-2 rounded-full bg-brand-600 motion-safe:animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />
           ))}
         </span>
-        <span className="min-w-0 text-[15px] text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'chat.thinking')}</span>
+        <span className="min-w-0 text-sm text-slate-700 [overflow-wrap:anywhere]">{t(lang, 'chat.thinking')}</span>
       </div>
     </div>
   );
