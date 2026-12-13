@@ -48,11 +48,28 @@ export function Hero({ lang, scale, tool, actions }: HeroProps) {
       style={scale !== 1 ? { zoom: 1 / scale } : undefined}
       data-testid="hero"
     >
+      {/* screens 1280px and wider: what Saathi pulls out of a spoken story, as glass tiles floating in 3D beside the voice card */}
+      <div className="pointer-events-none absolute inset-0 mx-auto hidden w-full max-w-[1280px] [perspective:1000px] xl:block" aria-hidden>
+        <div className="tile-3d absolute left-[48%] top-[14%] w-[164px]" style={{ transform: 'rotateY(22deg) rotateX(10deg) rotateZ(-6deg)' }}>
+          <span className="block text-xs text-slate-600">₹</span>
+          <span className="nums block font-display text-lg font-bold">24,999 · SBI</span>
+        </div>
+        <div className="tile-3d absolute left-[49.5%] top-[50%] w-[164px]" style={{ transform: 'rotateY(26deg) rotateX(-8deg) rotateZ(3deg)' }}>
+          <span className="block text-xs text-slate-600">UTR</span>
+          <span className="nums block font-display text-sm font-bold tracking-[0.02em]">6331 1234 5678</span>
+        </div>
+        <div className="tile-3d absolute bottom-[12%] left-[51%] flex items-center gap-2" style={{ transform: 'rotateY(18deg) rotateX(12deg) rotateZ(-3deg)' }}>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ok-600 text-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+          </span>
+          <span className="nums font-display text-base font-bold">1930</span>
+        </div>
+      </div>
       {/* minmax(0, …) lets long Tamil / Malayalam words and the chip row shrink instead of widening the page */}
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 px-4 pb-8 pt-4 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,448px)] lg:px-8 lg:py-16">
+      <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 px-4 pb-8 pt-4 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,448px)] lg:px-8 lg:py-16">
         <div className="min-w-0">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 shadow-card ring-1 ring-brand-100">
-            <span className="h-2 w-2 rounded-full bg-ok-400" aria-hidden />
+          <p className="glass mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold text-ink-900 shadow-card">
+            <span className="h-2 w-2 rounded-full bg-ok-600" aria-hidden />
             {t(lang, 'home.badge')}
           </p>
           <h1

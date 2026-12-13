@@ -729,7 +729,7 @@ export default function App() {
                 lang={lang}
                 scale={scale}
                 tool={
-                  <div className="rounded-3xl border border-brand-100 bg-white p-4 text-center shadow-lift sm:p-6">
+                  <div className="glass rounded-3xl p-4 text-center shadow-lift sm:p-6">
                     <h2 className="font-display text-xl font-bold leading-tight text-ink-900">{t(lang, 'home.title')}</h2>
                     <div className="mt-4">
                       <LanguagePicker lang={lang} onChange={setLang} tone="light" />
@@ -749,7 +749,7 @@ export default function App() {
                             data-testid={`quick-${f}`}
                             disabled={demo !== null || micState === 'processing'}
                             onClick={() => (inAssist ? submitAssist : submit)(fraudLabel(lang, f))}
-                            className="min-h-[44px] max-w-full rounded-full border border-brand-100 bg-brand-50 px-4 text-sm font-semibold text-brand-700 transition-[background-color,border-color,transform] duration-150 ease-out [overflow-wrap:anywhere] hover:-translate-y-0.5 hover:border-brand-200 hover:bg-brand-100 active:translate-y-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
+                            className="glass min-h-[44px] max-w-full rounded-full px-4 text-sm font-semibold text-ink-900 shadow-card transition-[transform,box-shadow] duration-150 ease-out [overflow-wrap:anywhere] hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400"
                           >
                             {fraudLabel(lang, f)}
                           </button>

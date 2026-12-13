@@ -13,7 +13,7 @@ interface Props {
   tone?: 'light' | 'dark';
 }
 
-/** The primary control everywhere: a flat blue circle; while listening it shows a stop icon and a gentle pulse. */
+/** The primary control everywhere: a glossy black sphere; while listening it shows a stop icon and a gentle pulse. */
 export function MicButton({ state, onClick, label, caption, size = 'lg', disabled, tone = 'light' }: Props) {
   const dark = tone === 'dark';
   const lg = size === 'lg';
@@ -26,9 +26,9 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
     <div className={`flex flex-col items-center ${lg ? 'gap-6' : 'gap-3'}`}>
       <div className="relative flex items-center justify-center">
         {/* the only motion on the page: a gentle pulse while the mic is listening (none with reduced motion) */}
-        {/* a still halo frames the mic; while listening a gentle teal pulse is the only motion (none with reduced motion) */}
-        {!listening && <span className={`pointer-events-none absolute rounded-full ${dark ? 'bg-white/10' : 'bg-brand-100'} ${lg ? '-inset-3' : '-inset-1.5'}`} aria-hidden />}
-        {listening && <span className="pointer-events-none absolute inset-0 rounded-full bg-ok-400/40 motion-safe:animate-pulsering" aria-hidden />}
+        {/* a still glass ring frames the sphere; while listening a gentle pulse is the only motion (none with reduced motion) */}
+        {!listening && <span className={`pointer-events-none absolute rounded-full border ${dark ? 'border-white/15 bg-white/5' : 'border-white bg-white/60 shadow-card'} ${lg ? '-inset-3' : '-inset-1.5'}`} aria-hidden />}
+        {listening && <span className="pointer-events-none absolute inset-0 rounded-full bg-brand-400/40 motion-safe:animate-pulsering" aria-hidden />}
         <button
           type="button"
           onClick={onClick}
@@ -39,10 +39,10 @@ export function MicButton({ state, onClick, label, caption, size = 'lg', disable
           data-state={state}
           className={`relative ${dim} rounded-full text-white transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
             listening
-              ? 'bg-brand-700 shadow-glow'
+              ? 'mic-orb scale-[1.03]'
               : state === 'error'
                 ? 'bg-slate-600 hover:bg-slate-700 active:scale-95'
-                : 'bg-brand-600 shadow-glow hover:bg-brand-700 active:scale-95'
+                : 'mic-orb hover:scale-[1.02] active:scale-95'
           }`}
         >
           <span className="flex h-full w-full items-center justify-center">

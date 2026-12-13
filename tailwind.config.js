@@ -7,16 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        // soft modern: cool neutral greys (slate), deep-indigo ink, one indigo brand, teal for "done"
-        slate: colors.slate,
-        // ink: header, hero card, headings (indigo 950 / 900 / 800)
-        ink: { 900: '#1E1B4B', 800: '#272463', 700: '#312E81' },
-        // brand indigo: primary actions, links, focus (#4F46E5 is 6.3:1 on white, #4338CA 7.9:1)
-        brand: { 50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE', 400: '#818CF8', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA' },
+        // black and white glass: neutral zinc greys, near-black ink, black primary actions, teal only for "done"
+        slate: colors.zinc,
+        // ink: header, panels, headings
+        ink: { 900: '#0A0A0A', 800: '#171717', 700: '#262626' },
+        // brand = black: primary actions, links, focus (#18181B is 17:1 on white)
+        brand: { 50: '#F4F4F5', 100: '#E4E4E7', 200: '#D4D4D8', 400: '#A1A1AA', 500: '#3F3F46', 600: '#18181B', 700: '#27272A' },
         // teal: success, collected ticks, the listening pulse (#0F766E is 5.5:1 on white)
         ok: { 50: '#F0FDFA', 100: '#CCFBF1', 400: '#2DD4BF', 600: '#0F766E', 700: '#115E59' },
-        // the page: a very light lavender grey
-        mist: { 50: '#F6F6FB', 100: '#EEEEF7' },
+        // the page: near white
+        mist: { 50: '#FAFAFA', 100: '#F4F4F5' },
         warn: { 50: '#FFFBEB', 500: '#F59E0B', 700: '#B45309' },
         danger: { 50: '#FEF2F2', 500: '#EF4444', 600: '#DC2626', 700: '#B91C1C' },
       },
@@ -59,11 +59,11 @@ export default {
         '5xl': ['48px', '1.05'],
       },
       boxShadow: {
-        // soft, layered elevation tinted with the ink colour
-        card: '0 1px 2px rgba(30,27,75,0.04), 0 8px 24px -12px rgba(30,27,75,0.14)',
-        lift: '0 2px 4px rgba(30,27,75,0.06), 0 16px 40px -16px rgba(30,27,75,0.22)',
-        // the mic: a soft indigo glow under the primary action
-        glow: '0 12px 32px -8px rgba(79,70,229,0.55)',
+        // glass depth: a white rim on top, a soft neutral drop below
+        card: 'inset 0 1px 0 rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px -14px rgba(0,0,0,0.18)',
+        lift: 'inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 6px rgba(0,0,0,0.05), 0 24px 48px -20px rgba(0,0,0,0.28)',
+        // the mic sphere's floor shadow
+        glow: '0 22px 40px -14px rgba(0,0,0,0.55)',
       },
       keyframes: {
         fill: {

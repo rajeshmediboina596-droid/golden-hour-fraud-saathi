@@ -78,10 +78,10 @@ export function SiteHeader({ lang, onLang, sound, onSound, scale, onScale, nav, 
     'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900 text-white" data-testid="site-header">
+    <header className="glass-dark sticky top-0 z-40 border-b border-white/10 text-white" data-testid="site-header">
       <div ref={barRef} className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-0.5 px-2 min-[360px]:gap-1 min-[360px]:px-3 min-[390px]:gap-1.5 sm:px-4 lg:gap-2 lg:px-8">
         <a ref={brandRef} {...link('/')} className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="Saathi">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600" aria-hidden>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ink-900" aria-hidden>
             <ShieldIcon size={22} />
           </span>
           <span className="hidden min-[420px]:block">
