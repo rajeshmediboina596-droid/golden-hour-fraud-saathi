@@ -2,6 +2,8 @@
 
 | Path | What it is |
 |---|---|
+| [`SUBMISSION.md`](SUBMISSION.md) | Finale submission: the three links for the form, which slide covers each scored area, the live-demo run sheet and short answers to the mentors' questions. |
+| [`pitch/saathi-finale.pptx`](pitch/saathi-finale.pptx) | The finale PowerPoint: 11 slides on the jury's four criteria, speaker notes on every slide. |
 | [`pitch/pitch-deck.md`](pitch/pitch-deck.md) · [`pitch-deck.pdf`](pitch/pitch-deck.pdf) | The pitch: problem and solution, who it is for, competition and moat, dependencies, launch plan, risks, impact. The PDF is a 10-slide deck with all key points as real text. |
 | [`pitch/project-document.pdf`](pitch/project-document.pdf) | The same story as a short A4 project document. |
 | [`pitch/source/`](pitch/source) | HTML sources of the two PDFs. Rebuild with `npm run deck:pdf` and `npm run doc:pdf`. |

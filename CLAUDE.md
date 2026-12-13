@@ -13,7 +13,7 @@ Live: https://golden-hour-fraud-saathi.vercel.app · Source: https://github.com/
 
 The product described below is built, deployed and tested. When you change it, keep these true:
 
-- **Verify before saying done:** `npm run typecheck && npm run lint`, `npm test` (694 unit), `npm run e2e` (133, build first; use `--workers=2` or `1`, the dev laptop has ~7 GB RAM). Docker: `docker compose up --build`.
+- **Verify before saying done:** `npm run typecheck && npm run lint`, `npm test` (700 unit), `npm run e2e` (134, build first; use `--workers=2` or `1`, the dev laptop has ~7 GB RAM). Docker: `docker compose up --build`.
 - **Beyond section 6:** the result screen also has a **Call companion** (`src/lib/companion.ts`, `CallCompanion.tsx`: listens to the 1930 officer and shows the answer asked for; refuses OTP/PIN requests) and a **One-tap send kit** (`src/lib/ncrp.ts`, `SendKit.tsx`: cybercrime.gov.in fields in portal order, bank letter as `mailto:`, WhatsApp to family). Saathi still **never files** anything; calling or filing on the user's behalf was rejected on purpose (1930 must hear the account holder; the portal needs the victim's OTP and captcha).
 - **Languages:** en/hi/te/kn hand-written; ta/ml/mr/bn/gu/pa/or are machine-translated and tagged **Beta** in the UI. Never hand-edit `src/locales/*`: put manual strings in `scripts/i18n/manual/<lang>.json` (keys prefixed `ui.`) or `scripts/i18n/overrides.json`, then run `npx tsx scripts/i18n/build-corpus.ts` and `node scripts/i18n/translate.mjs --offline` (see `scripts/i18n/README.md`).
 - **AI badge:** `/api/health` reports `sarvamStatus` (`ok`, `no-key`, `no-credits`, `bad-key`); the UI shows no badge or "key not set" notices (removed 12 Dec); only a working key adds an "AI assist" switch. On Vercel the Express app runs as a serverless function (`api/index.js`, `vercel.json`); `SARVAM_API_KEY` must be set in the Vercel project settings for AI mode there.
@@ -134,7 +134,7 @@ src/
     speech.ts  translate.ts  flow.ts  companion.ts  ncrp.ts  coach.ts  golden.ts  i18n.ts  route.ts  storage.ts  samples.ts ...
   data/playbooks/    55 playbooks (index, kwExtra), steps.ts, questions.ts
   locales/           ta ml mr bn gu pa or (generated, lazy-loaded)
-  tests/             unit tests and fixtures (694 tests)
+  tests/             unit tests and fixtures (700 tests)
 server/              index.ts (Express: static + /api/health, /api/assist, /api/stt, /api/tts, /api/translate, /api/chat,
                      /api/extract), sarvam.ts (client + status), assist.ts (prompt + stream), *.test.ts
 e2e/                 Playwright specs: flow, assist, ai-chat, companion, features, offline, pages, phone, responsive
